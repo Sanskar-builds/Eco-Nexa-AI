@@ -45,6 +45,10 @@ export async function register(req, res) {
     if (!name || !email || !password) {
       return res.status(400).json({ success: false, message: 'Name, email, and password are required' });
     }
+    const allowedRoles = ['student', 'staff', 'maintenance', 'admin'];
+    if (!allowedRoles.includes(role)) {
+      return res.status(400).json({ success: false, message: `Invalid role. Allowed: ${allowedRoles.join(', ')}` });
+    }
 
     const password_hash = await bcrypt.hash(password, 10);
 
