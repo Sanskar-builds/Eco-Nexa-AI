@@ -15,11 +15,12 @@ export function ChartCard({
   emptyDescription = 'Data will appear here once readings are recorded.',
   emptyIcon,
   footer,
+  fillHeight = false,
   className = '',
   children,
 }) {
   return (
-    <Card className={className}>
+    <Card className={`${fillHeight ? 'flex flex-col h-full min-h-0' : ''} ${className}`}>
       <CardHeader
         title={title}
         subtitle={subtitle}
@@ -38,12 +39,15 @@ export function ChartCard({
         />
       ) : (
         <>
-          <div style={{ height }} className="w-full">
+          <div
+            style={fillHeight ? undefined : { height }}
+            className={fillHeight ? 'w-full flex-1 min-h-[150px]' : 'w-full'}
+          >
             <ResponsiveContainer width="100%" height="100%">
               {children}
             </ResponsiveContainer>
           </div>
-          {footer && <div className="mt-3">{footer}</div>}
+          {footer && <div className="mt-3 shrink-0">{footer}</div>}
         </>
       )}
     </Card>

@@ -2,12 +2,18 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '../../lib/utils.js';
 import { EcoParticles } from './EcoParticles.jsx';
+import { LightStreaks } from './LightStreaks.jsx';
 
 /**
  * Aceternity UI-inspired Aurora + Spotlight Hero container.
  * Uses Framer Motion for smooth entrance & mouse-tracking radial spotlight.
  */
-export function SpotlightHero({ children, className = '', showParticles = true }) {
+export function SpotlightHero({
+  children,
+  className = '',
+  showParticles = true,
+  showStreaks = true,
+}) {
   const [spot, setSpot] = useState({ x: 320, y: 120, active: false });
 
   return (
@@ -60,8 +66,38 @@ export function SpotlightHero({ children, className = '', showParticles = true }
         }}
       />
 
+      {/* Falling Light Streaks Tunnel (Eco-Nexa AI Forest/Mint palette) */}
+      {showStreaks && (
+        <LightStreaks
+          colors={['#D8F3DC', '#95D5B2', '#52B788', '#FFFFFF']}
+          backgroundColor="#52B788"
+          speed={0.28}
+          streakCount={3}
+          streakWidth={0.8}
+          streakLength={1}
+          density={0.55}
+          twinkle={0.35}
+          glow={0.85}
+          backgroundGlow={0.14}
+          headGlow={0.65}
+          depth={0.55}
+          bloom={0.35}
+          zoom={3}
+          opacity={0.52}
+          mouseInteraction
+          mouseStrength={0.4}
+          mouseRadius={0.45}
+          mouseDampening={0.15}
+          lens={0.5}
+          holdToWarp
+          intro
+          fade={0.35}
+          mixBlendMode="screen"
+        />
+      )}
+
       {/* React Bits-style ambient particles */}
-      {showParticles && <EcoParticles count={30} />}
+      {showParticles && <EcoParticles count={24} />}
 
       <div className="relative z-10">{children}</div>
     </motion.section>
