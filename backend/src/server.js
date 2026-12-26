@@ -59,7 +59,18 @@ app.use('/api/waste', wasteRoutes);
 app.use('/api/impact', impactRoutes);
 app.use('/api/actions', actionRoutes);
 app.use('/api/rankings', rankingRoutes);
+app.use('/api/ranking', rankingRoutes);
 app.use('/api/ai', aiRoutes);
+
+// 404 & Error Handlers
+app.use((req, res) => {
+  res.status(404).json({ success: false, message: `Route not found: ${req.method} ${req.originalUrl}` });
+});
+
+app.use((err, _req, res, _next) => {
+  console.error('[Error]', err);
+  res.status(500).json({ success: false, message: err.message || 'Internal Server Error' });
+});
 
 // Socket.IO for Live IoT & Action Updates
 io.on('connection', (socket) => {

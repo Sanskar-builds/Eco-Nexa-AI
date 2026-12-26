@@ -1,4 +1,4 @@
-import { runAiAnalysis, generateMonthlyReport, chatWithEcoAi } from '../services/aiService.js';
+import { runAiAnalysis, generateMonthlyReport, chatWithEcoAi, runWasteAnalysis } from '../services/aiService.js';
 
 export async function getAiAnalysis(_req, res) {
   try {
@@ -27,6 +27,15 @@ export async function postAiChat(req, res) {
     }
     const data = await chatWithEcoAi(message);
     res.json({ success: true, ...data });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
+export async function postWasteAnalysis(req, res) {
+  try {
+    const data = await runWasteAnalysis(req.body || {});
+    res.json({ success: true, data });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

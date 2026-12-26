@@ -51,6 +51,19 @@ export async function listRewards(req, res) {
   }
 }
 
+export async function getDepartmentRanking(req, res) {
+  try {
+    const leaderboard = await getLeaderboard(req.query);
+    const dept = leaderboard.find((e) => Number(e.department_id) === Number(req.params.id));
+    if (!dept) {
+      return res.status(404).json({ success: false, message: 'Department ranking not found' });
+    }
+    res.json({ success: true, data: dept });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
 export async function submitRanking(req, res) {
   try {
     const { department_id, electricity_score, water_score, waste_score } = req.body;

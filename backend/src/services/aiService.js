@@ -156,3 +156,33 @@ export async function chatWithEcoAi(message) {
 
   return { source: 'gemini-ai', reply: response.text };
 }
+
+export async function runWasteAnalysis(customPayload = {}) {
+  const overview = await getCampusOverview();
+  const wasteData = { ...overview.waste, ...customPayload };
+  const ai = getClient();
+
+  if (!ai) {
+    return {
+      source: 'rule-based-fallback',
+      waste_summary: wasteData,
+      segregation_status: wasteData.recycling_rate_pct >= 50 ? 'Good' : 'Needs Improvement',
+      recycling_opportunities: [
+        'Compost wet canteen waste into organic fertilizer for campus lawns',
+        'Segregate dry paper & PET bottles for weekly MRF recycling pickup',
+      ],
+    };
+  }
+
+  const response = await ai.models.generateContent({
+    model: MODEL,
+    contents: `Analyze this campus waste data and return ONLY valid JSON with keys: "segregation_status" (string), "recycling_opportunities" (array of 3 strings), "estimated_monthly_diversion_kg" (number).\nData: ${JSON.stringify(wasteData)}`,
+  });
+
+  try {
+    const cleaned = response.text.replace(/```json|```/g, '').trim();
+    return { source: 'gemini-ai', waste_summary: wasteData, ...JSON.parse(cleaned) };
+  } catch {
+    return { source: 'gemini-ai-raw', waste_summary: wasteData, analysis: response.text };
+  }
+}
