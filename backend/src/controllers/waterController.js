@@ -20,6 +20,30 @@ export async function listWater(req, res) {
   }
 }
 
+export async function listWaterLeakages(req, res) {
+  try {
+    const records = await getWaterRecords({ ...req.query, leakage_only: 'true' });
+    res.json({ success: true, count: records.length, data: records });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
+export async function listWaterTanks(_req, res) {
+  try {
+    const records = await getWaterRecords();
+    const latestByTank = Object.values(
+      records.reduce((acc, r) => {
+        if (!acc[r.tank_name]) acc[r.tank_name] = r;
+        return acc;
+      }, {})
+    );
+    res.json({ success: true, count: latestByTank.length, data: latestByTank });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
 export async function addWater(req, res) {
   try {
     if (req.body.liters_consumed === undefined) {

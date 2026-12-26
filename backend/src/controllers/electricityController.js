@@ -11,6 +11,16 @@ export async function listElectricity(req, res) {
   }
 }
 
+export async function listUnusualElectricity(req, res) {
+  try {
+    const records = await getElectricityRecords(req.query);
+    const unusual = records.filter((r) => r.is_unusual);
+    res.json({ success: true, count: unusual.length, data: unusual });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
 export async function addElectricity(req, res) {
   try {
     const { room_number, month, kwh_used } = req.body;
