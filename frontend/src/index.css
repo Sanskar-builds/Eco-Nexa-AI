@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Forest Green & Light Green Brand Palette */
+  --color-forest-950: #0e241b;
+  --color-forest-900: #1b4332;
+  --color-forest-800: #235340;
+  --color-forest-700: #2d6a4f;
+  --color-forest-600: #40916c;
+  --color-forest-500: #52b788;
+  --color-leaf-300: #95d5b2;
+  --color-leaf-200: #b7e4c7;
+  --color-leaf-100: #d8f3dc;
+  --color-leaf-50: #eef9f0;
+
+  /* Neutral Surfaces */
+  --color-canvas: #f5f7f6;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8faf9;
+  --color-border-subtle: #e3e8e5;
+  --color-border-strong: #cdd6d1;
+  --color-ink: #12211b;
+  --color-ink-muted: #4b5d55;
+  --color-ink-faint: #73857d;
+
+  /* Keep eco-* mapped to Forest/Light Green for seamless consistency */
+  --color-eco-50: #eef9f0;
+  --color-eco-100: #d8f3dc;
+  --color-eco-200: #b7e4c7;
+  --color-eco-300: #95d5b2;
+  --color-eco-400: #52b788;
+  --color-eco-500: #40916c;
+  --color-eco-600: #2d6a4f;
+  --color-eco-700: #235340;
+  --color-eco-800: #1b4332;
+  --color-eco-900: #133124;
+  --color-eco-950: #0e241b;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
+  }
+
+  button,
+  a,
+  select {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Unified card elevation utility */
+.eco-card {
+  background-color: #ffffff;
+  border: 1px solid #e3e8e5;
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(27, 67, 50, 0.04), 0 4px 14px rgba(27, 67, 50, 0.03);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cdd6d1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9eb0a7;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(216, 243, 220, 0.2);
+}
+
+@keyframes eco-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.25);
+  }
+}
+
+.animate-eco-pulse {
+  animation: eco-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-toast-in {
+  animation: slide-in-right 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in-up 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-dropdown-in {
+  animation: dropdown-in 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes water-shimmer {
+  0% {
+    transform: translateX(-25%);
+  }
+  50% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-25%);
+  }
+}
+
+.water-surface {
+  animation: water-shimmer 4s ease-in-out infinite;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-full {
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
