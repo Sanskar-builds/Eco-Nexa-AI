@@ -1,4 +1,7 @@
 import { runAiAnalysis, generateMonthlyReport, chatWithEcoAi, runWasteAnalysis } from '../services/aiService.js';
+import { getCampusOverview } from '../services/trackingService.js';
+import { getLeaderboard } from '../services/rankingService.js';
+import { listComplaints } from '../services/actionService.js';
 
 export async function getAiAnalysis(_req, res) {
   try {
@@ -36,6 +39,42 @@ export async function postWasteAnalysis(req, res) {
   try {
     const data = await runWasteAnalysis(req.body || {});
     res.json({ success: true, data });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
+export async function exportReport(req, res) {
+  try {
+    const month = req.query.month || '2026-12';
+    const format = (req.query.format || 'csv').toLowerCase();
+    const [overview, leaderboard, complaints] = await Promise.all([
+      getCampusOverview(),
+      getLeaderboard({ month }),
+      listComplaints(),
+    ]);
+
+    if (format === 'json') {
+      res.setHeader('Content-Disposition', `attachment; filename="ecocampus-report-${month}.json"`);
+      return res.json({ success: true, month, overview, leaderboard, complaints });
+    }
+
+    const lines = [
+      'Section,Metric/Item,Value,Details',
+      `Electricity,Total Consumption (kWh),${overview.electricity.total_kwh},Unusual Alerts: ${overview.electricity.unusual_alerts_count}`,
+      `Water,Total Consumed (Liters),${overview.water.total_liters_consumed},Wasted: ${overview.water.total_liters_wasted} L | Leakages: ${overview.water.leakage_alerts_count}`,
+      `Waste,Wet / Dry (kg),${overview.waste.total_wet_kg} / ${overview.waste.total_dry_kg},Recycling Rate: ${overview.waste.recycling_rate_pct}%`,
+      '',
+      'Rank,Department,Eco Score,Badge',
+      ...leaderboard.map((r) => `${r.rank},"${r.department_name}",${r.total_eco_score},"${r.badge}"`),
+      '',
+      'Complaint ID,Title,Location,Status',
+      ...complaints.map((c) => `${c.id},"${c.title.replace(/"/g, '""')}","${c.location}",${c.status}`),
+    ];
+
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', `attachment; filename="ecocampus-report-${month}.csv"`);
+    return res.send(lines.join('\n'));
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

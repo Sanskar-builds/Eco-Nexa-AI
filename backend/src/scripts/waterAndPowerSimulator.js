@@ -1,5 +1,6 @@
 import { evaluateClassroomPower } from '../services/classroomEnergyService.js';
 import { detectApplianceState } from '../services/trackingService.js';
+import { createAutoComplaintIfMissing } from '../services/actionService.js';
 
 const TANKS = [
   { department_id: 1, department_code: 'CSE', tank_name: 'Tank-A1', location: 'Block A Roof' },
@@ -47,10 +48,17 @@ export function startWaterAndPowerSimulator(io) {
       };
 
       if (leakage_detected) {
-        io.emit('water-leakage-alert', {
-          ...reading,
-          message: `Leakage detected in ${t.tank_name} (${t.department_code}): ${liters_wasted} L wasted, tank at ${tank_level_percent}%`,
-        });
+        const message = `Leakage detected in ${t.tank_name} (${t.department_code}): ${liters_wasted} L wasted, tank at ${tank_level_percent}%`;
+        io.emit('water-leakage-alert', { ...reading, message });
+        createAutoComplaintIfMissing({
+          location: `${t.tank_name} (${t.location})`,
+          title: `Auto-Alert: Water leakage in ${t.tank_name}`,
+          category: 'water_wastage',
+          description: message,
+          department_id: t.department_id,
+          priority: 'critical',
+          io,
+        }).catch(() => {});
       }
 
       return reading;

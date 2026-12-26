@@ -60,3 +60,35 @@ export async function updateComplaintStatus(id, { status, remarks, updated_by = 
 export async function getActionHistory(complaintId) {
   return Action.findHistoryByComplaint(complaintId);
 }
+
+/**
+ * Creates an automatic IoT complaint only if no open complaint already exists for that location.
+ */
+export async function createAutoComplaintIfMissing({
+  location,
+  title,
+  category,
+  description,
+  department_id = null,
+  priority = 'high',
+  io = null,
+}) {
+  const existing = await Complaint.findAll();
+  const alreadyOpen = existing.some(
+    (c) => c.location === location && c.status !== 'Resolved'
+  );
+  if (alreadyOpen) return null;
+
+  const created = await createComplaint({
+    title,
+    category,
+    description,
+    department_id,
+    location,
+    reported_by: 'EcoCampus IoT Bot',
+    reporter_role: 'admin',
+    priority,
+  });
+  io?.emit('action:new_complaint', created);
+  return created;
+}

@@ -1,4 +1,5 @@
 import { seedStore } from '../data/seedStore.js';
+import { createAutoComplaintIfMissing } from './actionService.js';
 
 /**
  * Checks if a given HH:MM time (or Date) falls inside a scheduled class slot for the room.
@@ -61,6 +62,17 @@ export function evaluateClassroomPower({ room_number, watts, timestamp, check_ti
 
     seedStore.classroom_alerts.unshift(alert);
     io?.emit('classroom-power-alert', alert);
+
+    // Zero-touch automation: auto-log a maintenance complaint if none is open for this room
+    createAutoComplaintIfMissing({
+      location: room_number,
+      title: `Auto-Alert: Left-on device in ${room_number} (${powerWatts}W)`,
+      category: powerWatts >= 45 ? 'unnecessary_fans' : 'unnecessary_lights',
+      description: alert.message,
+      priority: 'high',
+      io,
+    }).catch(() => {});
+
     return alert;
   }
 
