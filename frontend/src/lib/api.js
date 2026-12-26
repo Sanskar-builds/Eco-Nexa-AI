@@ -94,8 +94,10 @@ export const api = {
 
   // AI
   getAiAnalysis: () => http.get('/ai/analysis'),
+  getAiSuggestions: () => http.get('/ai/suggestions'),
+  runWasteAnalysis: (payload = {}) => http.post('/ai/waste-analysis', payload),
   getMonthlyReport: (month) =>
-    http.get('/ai/report', { params: cleanParams({ month }) }),
+    http.get('/ai/report/monthly', { params: cleanParams({ month }) }),
   chatAi: (message) => http.post('/ai/chat', { message }),
 
   // Rankings / Leaderboard
