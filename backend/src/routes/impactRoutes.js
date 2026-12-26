@@ -3,6 +3,7 @@ import { getImpactRecords, previewImpact, createImpact, verifyImpact } from '../
 
 const router = Router();
 router.get('/', getImpactRecords);
+router.get('/summary', getImpactRecords);
 router.post('/calculate', previewImpact);
 router.post('/', createImpact);
 router.patch('/:id/verify', verifyImpact);
