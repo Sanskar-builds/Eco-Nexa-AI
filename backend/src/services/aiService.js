@@ -1,7 +1,9 @@
 import { GoogleGenAI } from '@google/genai';
-import { getCampusOverview } from './trackingService.js';
+import { getCampusOverview, getElectricityRecords } from './trackingService.js';
 import { listComplaints } from './actionService.js';
 import { getLeaderboard } from './rankingService.js';
+import { listImpactRecords } from './impactService.js';
+import { getClassroomAlertHistory } from './classroomEnergyService.js';
 
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
 
@@ -126,16 +128,82 @@ ${JSON.stringify({ overview, complaints, leaderboard })}
   }
 }
 
+function buildSmartChatFallback(message, isHindi, ctx) {
+  const q = message.toLowerCase();
+  const { overview, leaderboard, openComplaints, classroomAlerts, impactTotals } = ctx;
+
+  if (/\b(rank|leaderboard|top|best|score|badge|department|विभाग|रैंक|लीडरबोर्ड)\b/i.test(q)) {
+    const top = leaderboard[0];
+    const second = leaderboard[1];
+    return isHindi
+      ? `ग्रीन लीडरबोर्ड में ${top?.department_name} (${top?.department_code}) ${top?.total_eco_score} Eco Score और "${top?.badge}" बैज के साथ नंबर 1 पर है। दूसरे स्थान पर ${second?.department_code} (${second?.total_eco_score}) है।`
+      : `On the Green Leaderboard, ${top?.department_name} (${top?.department_code}) ranks #1 with an Eco Score of ${top?.total_eco_score} (${top?.badge}), followed by ${second?.department_code} at ${second?.total_eco_score}.`;
+  }
+
+  if (/\b(water|tank|leak|pani|पानी|लीकेज|टैंक)\b/i.test(q)) {
+    const leak = overview.water.alerts[0];
+    return isHindi
+      ? `कुल पानी की खपत ${overview.water.total_liters_consumed} लीटर है और ${overview.water.total_liters_wasted} लीटर पानी बर्बाद हुआ। ${leak ? `${leak.department_code} के ${leak.tank_name} में लीकेज अलर्ट है (${leak.liters_wasted} लीटर बर्बाद, टैंक लेवल ${leak.tank_level_percent}%)।` : 'अभी कोई सक्रिय लीकेज नहीं है।'}`
+      : `Total water consumed is ${overview.water.total_liters_consumed} L with ${overview.water.total_liters_wasted} L wasted. ${leak ? `Active leakage alert at ${leak.department_code} ${leak.tank_name} (${leak.liters_wasted} L wasted, tank at ${leak.tank_level_percent}%).` : 'No active leakages detected.'}`;
+  }
+
+  if (/\b(electric|power|kwh|fan|light|bijli|बिजली|पंखा|लाइट|स्पइक)\b/i.test(q)) {
+    const spike = overview.electricity.alerts[0];
+    return isHindi
+      ? `कुल बिजली खपत ${overview.electricity.total_kwh} kWh है और ${overview.electricity.unusual_alerts_count} असामान्य अलर्ट हैं। ${spike ? `${spike.department_code} के ${spike.room_number} में ${spike.kwh_used} kWh खपत दर्ज हुई है।` : ''} क्लासरूम शेड्यूल के बाहर ${classroomAlerts.length} पावर अलर्ट लॉग हैं।`
+      : `Total electricity usage is ${overview.electricity.total_kwh} kWh with ${overview.electricity.unusual_alerts_count} unusual alert(s). ${spike ? `Highest spike is in ${spike.department_code} ${spike.room_number} (${spike.kwh_used} kWh).` : ''} ${classroomAlerts.length} unscheduled classroom power alert(s) logged.`;
+  }
+
+  if (/\b(waste|bin|dustbin|wet|dry|recycl|kachra|कचरा|गीला|सूखा)\b/i.test(q)) {
+    return isHindi
+      ? `कैंपस में कुल ${overview.waste.total_wet_kg} किग्रा गीला कचरा और ${overview.waste.total_dry_kg} किग्रा सूखा कचरा दर्ज हुआ है। रीसाइक्लिंग दर ${overview.waste.recycling_rate_pct}% (${overview.waste.total_recyclable_kg} किग्रा रीसाइक्लेबल) है।`
+      : `Campus waste totals ${overview.waste.total_wet_kg} kg wet and ${overview.waste.total_dry_kg} kg dry waste, with a ${overview.waste.recycling_rate_pct}% recycling rate (${overview.waste.total_recyclable_kg} kg recyclable).`;
+  }
+
+  if (/\b(complaint|action|issue|pending|tap|maintenance|शिकायत|नल|पेंडिंग)\b/i.test(q)) {
+    const latest = openComplaints[0];
+    return isHindi
+      ? `अभी ${openComplaints.length} शिकायतें पेंडिंग या प्रोग्रेस में हैं। ${latest ? `ताज़ा शिकायत: "${latest.title}" (${latest.location}, स्थिति: ${latest.status})।` : 'सभी शिकायतें हल हो चुकी हैं।'}`
+      : `There are currently ${openComplaints.length} open complaints. ${latest ? `Latest: "${latest.title}" at ${latest.location} (${latest.status}).` : 'All complaints are resolved.'}`;
+  }
+
+  if (/\b(impact|save|saving|cost|co2|money|बचत|पैसे)\b/i.test(q)) {
+    return isHindi
+      ? `इम्पैक्ट कैलकुलेटर के अनुसार अनुमानित बिजली बचत ${impactTotals.estimated_kwh_saved} kWh, पानी बचत ${impactTotals.estimated_water_saved_liters} लीटर, और कुल आर्थिक बचत ₹${impactTotals.estimated_cost_savings_inr} (CO2 में ${impactTotals.co2_reduced_kg} किग्रा कमी) है।`
+      : `Impact Calculator shows ${impactTotals.estimated_kwh_saved} kWh electricity savings, ${impactTotals.estimated_water_saved_liters} L water savings, ₹${impactTotals.estimated_cost_savings_inr} cost savings, and ${impactTotals.co2_reduced_kg} kg CO2 reduced.`;
+  }
+
+  return isHindi
+    ? `Pramsathi AI सारांश: कुल बिजली खपत ${overview.electricity.total_kwh} kWh (${overview.electricity.unusual_alerts_count} अलर्ट), पानी ${overview.water.total_liters_consumed} लीटर (${overview.water.leakage_alerts_count} लीकेज), रीसाइक्लिंग दर ${overview.waste.recycling_rate_pct}%, और पेंडिंग शिकायतें ${openComplaints.length} हैं।`
+    : `Pramsathi AI Summary: Electricity is ${overview.electricity.total_kwh} kWh (${overview.electricity.unusual_alerts_count} alert), water is ${overview.water.total_liters_consumed} L (${overview.water.leakage_alerts_count} leakage), recycling rate is ${overview.waste.recycling_rate_pct}%, and ${openComplaints.length} complaints are open.`;
+}
+
 export async function chatWithEcoAi(message, language = 'auto') {
-  const overview = await getCampusOverview();
+  const [overview, leaderboard, complaints, electricity, impactData] = await Promise.all([
+    getCampusOverview(),
+    getLeaderboard(),
+    listComplaints(),
+    getElectricityRecords(),
+    listImpactRecords(),
+  ]);
+  const openComplaints = complaints.filter((c) => c.status !== 'Resolved');
+  const classroomAlerts = getClassroomAlertHistory();
+  const context = {
+    overview,
+    leaderboard,
+    openComplaints,
+    classroomAlertsCount: classroomAlerts.length,
+    classroomAlerts: classroomAlerts.slice(0, 5),
+    fansOnRooms: electricity.filter((e) => e.fan_status === 'ON').map((e) => e.room_number),
+    impactTotals: impactData.totals,
+  };
+
   const isHindi =
     language === 'hi-IN' ||
     /[\u0900-\u097F]/.test(message) ||
-    /\b(kya|kitna|kitni|kaun|kaise|bijli|pani|kachra|batao|hai|mein)\b/i.test(message);
+    /\b(kya|kitna|kitni|kaun|kaise|bijli|pani|kachra|batao|hai|mein|kaunsa|sabse)\b/i.test(message);
 
-  const fallbackReply = isHindi
-    ? `Pramsathi AI सारांश: कुल बिजली खपत ${overview.electricity.total_kwh} kWh है (${overview.electricity.unusual_alerts_count} alert), पानी की खपत ${overview.water.total_liters_consumed} लीटर है (${overview.water.leakage_alerts_count} leakage alert), और कचरा रीसाइक्लिंग दर ${overview.waste.recycling_rate_pct}% है।`
-    : `Pramsathi AI Summary: Total electricity is ${overview.electricity.total_kwh} kWh (${overview.electricity.unusual_alerts_count} alert), water consumed is ${overview.water.total_liters_consumed} L (${overview.water.leakage_alerts_count} leakage alert), and waste recycling rate is ${overview.waste.recycling_rate_pct}%.`;
+  const fallbackReply = buildSmartChatFallback(message, isHindi, context);
 
   const ai = getClient();
   if (!ai) return { source: 'rule-based-fallback', reply: fallbackReply };
@@ -143,15 +211,20 @@ export async function chatWithEcoAi(message, language = 'auto') {
   try {
     const response = await ai.models.generateContent({
       model: MODEL,
-      contents: `You are Pramsathi AI, a helpful bilingual voice & chat assistant for EcoCampus AI.
-Language rule: If the user speaks/writes in Hindi or Hinglish (or selected language is ${language}), reply in clear, natural Hindi (Devanagari script). If the user asks in English, reply in English.
-Format rule: Keep it concise (2-4 sentences) and plain text without markdown asterisks so it sounds natural when spoken aloud.
-Live campus context: ${JSON.stringify(overview)}
+      contents: `You are Pramsathi AI, an accurate bilingual (Hindi & English) voice & chat assistant for EcoCampus AI.
+Rules:
+1. Answer ONLY using the exact numbers and facts in the Live Campus Data below. Do NOT guess or invent data.
+2. If the user asks in Hindi or Hinglish (or selected language is ${language}), reply in clear, natural Hindi (Devanagari). If in English, reply in English.
+3. Keep the answer concise (2-4 sentences) and plain text (no markdown asterisks) so it sounds natural when spoken aloud.
+
+Live Campus Data:
+${JSON.stringify(context)}
+
 User question: ${message}`,
     });
     return { source: 'gemini-ai', reply: response.text };
   } catch (err) {
-    console.warn('[AI Chat] Gemini unavailable, using fallback:', err.message);
+    console.warn('[AI Chat] Gemini unavailable, using smart fallback:', err.message);
     return { source: 'rule-based-fallback', reply: fallbackReply };
   }
 }

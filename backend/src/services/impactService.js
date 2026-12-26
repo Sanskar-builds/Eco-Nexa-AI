@@ -34,6 +34,10 @@ export function calculateImpactPreview({
     estimated_cost_savings_inr,
     co2_reduced_kg,
     trees_equivalent: +(co2_reduced_kg / 21).toFixed(1),
+    annual_kwh_saved: +(estimated_kwh_saved * 12).toFixed(2),
+    annual_water_saved_liters: +(estimated_water_saved_liters * 12).toFixed(2),
+    annual_cost_savings_inr: +(estimated_cost_savings_inr * 12).toFixed(2),
+    annual_co2_reduced_kg: +(co2_reduced_kg * 12).toFixed(2),
   };
 }
 

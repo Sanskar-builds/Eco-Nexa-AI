@@ -47,7 +47,32 @@ export function ImpactPage() {
     proposed_water_reduction_pct: 20,
   });
   const [preview, setPreview] = useState(null);
+  const [projectionMode, setProjectionMode] = useState('monthly');
   const [saving, setSaving] = useState(false);
+
+  const PRESETS = [
+    { label: 'Auto-Off Fans & Lights', elec: 25, water: 5 },
+    { label: 'Tap Aerators + Leak Fix', elec: 5, water: 35 },
+    { label: 'Solar + Rainwater Harvest', elec: 45, water: 40 },
+    { label: 'Full Green Campus', elec: 50, water: 45 },
+  ];
+
+  async function loadLiveBaseline() {
+    try {
+      const res = await api.overview();
+      const ov = res.data;
+      if (ov) {
+        setSim((prev) => ({
+          ...prev,
+          baseline_kwh: Math.round(ov.electricity?.total_kwh || prev.baseline_kwh),
+          baseline_water_liters: Math.round(ov.water?.total_liters_consumed || prev.baseline_water_liters),
+        }));
+        pushToast('Live Baseline Loaded', 'Populated simulator with current campus electricity & water usage.', 'success');
+      }
+    } catch (err) {
+      pushToast('Load Failed', err.message, 'danger');
+    }
+  }
 
   // Verify modal
   const [verifyTarget, setVerifyTarget] = useState(null);
@@ -184,10 +209,38 @@ export function ImpactPage() {
         <Card className="xl:col-span-3">
           <CardHeader
             title="Live What-If Impact Simulator"
-            subtitle="Adjust reduction targets to estimate real financial & carbon savings"
+            subtitle="Adjust reduction targets or pick a quick preset to estimate financial & carbon savings"
             icon={Calculator}
             iconTone="emerald"
+            action={
+              <button
+                type="button"
+                onClick={loadLiveBaseline}
+                className="rounded-lg border border-[#B7E4C7] bg-[#EEF9F0] hover:bg-[#D8F3DC] px-2.5 py-1 text-[11px] font-bold text-[#1B4332] transition-colors"
+              >
+                Use Live Campus Data
+              </button>
+            }
           />
+          <div className="mb-4 flex flex-wrap gap-1.5">
+            {PRESETS.map((p) => (
+              <button
+                key={p.label}
+                type="button"
+                onClick={() =>
+                  setSim((prev) => ({
+                    ...prev,
+                    scenario_name: p.label,
+                    proposed_electricity_reduction_pct: p.elec,
+                    proposed_water_reduction_pct: p.water,
+                  }))
+                }
+                className="rounded-full border border-[#D4DDD8] bg-[#F8FAF9] hover:border-[#2D6A4F] hover:bg-[#EEF9F0] px-3 py-1 text-[11px] font-semibold text-[#1B4332] transition-colors"
+              >
+                {p.label} (-{p.elec}% / -{p.water}%)
+              </button>
+            ))}
+          </div>
           <form onSubmit={handleSaveScenario} className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label="Scenario Name" required>
@@ -283,16 +336,44 @@ export function ImpactPage() {
         {/* Live Preview Panel */}
         <Card className="xl:col-span-2 bg-gradient-to-br from-[#1B4332] via-[#235340] to-[#2D6A4F] !border-[#1B4332] text-white flex flex-col justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300 mb-1">
-              Live Impact Preview
-            </p>
-            <h3 className="text-lg font-bold text-white mb-5">Projected Monthly Savings</h3>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                Live Impact Preview
+              </p>
+              <div className="inline-flex rounded-lg bg-white/10 p-0.5 text-[10.5px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setProjectionMode('monthly')}
+                  className={`px-2 py-0.5 rounded-md transition-colors ${
+                    projectionMode === 'monthly' ? 'bg-white text-[#1B4332]' : 'text-emerald-100'
+                  }`}
+                >
+                  Monthly
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setProjectionMode('annual')}
+                  className={`px-2 py-0.5 rounded-md transition-colors ${
+                    projectionMode === 'annual' ? 'bg-white text-[#1B4332]' : 'text-emerald-100'
+                  }`}
+                >
+                  Annual (12x)
+                </button>
+              </div>
+            </div>
+            <h3 className="text-lg font-bold text-white mb-5">
+              {projectionMode === 'annual' ? 'Projected Annual Savings' : 'Projected Monthly Savings'}
+            </h3>
 
             <div className="space-y-3.5">
               <div className="rounded-xl bg-white/[0.08] border border-white/[0.1] p-4 flex items-center justify-between">
                 <span className="text-xs text-emerald-100/80">Total Cost Savings</span>
                 <span className="text-2xl font-extrabold text-emerald-300 tabular-nums">
-                  {formatINR(preview?.estimated_cost_savings_inr || 0)}
+                  {formatINR(
+                    projectionMode === 'annual'
+                      ? preview?.annual_cost_savings_inr ?? (preview?.estimated_cost_savings_inr || 0) * 12
+                      : preview?.estimated_cost_savings_inr || 0
+                  )}
                 </span>
               </div>
 
@@ -300,13 +381,21 @@ export function ImpactPage() {
                 <div className="rounded-xl bg-white/[0.07] border border-white/[0.1] p-3.5">
                   <p className="text-[11px] text-emerald-100/70">Energy Saved</p>
                   <p className="text-lg font-bold tabular-nums mt-0.5">
-                    {formatNumber(preview?.estimated_kwh_saved || 0)} kWh
+                    {formatNumber(
+                      projectionMode === 'annual'
+                        ? preview?.annual_kwh_saved ?? (preview?.estimated_kwh_saved || 0) * 12
+                        : preview?.estimated_kwh_saved || 0
+                    )} kWh
                   </p>
                 </div>
                 <div className="rounded-xl bg-white/[0.07] border border-white/[0.1] p-3.5">
                   <p className="text-[11px] text-emerald-100/70">Water Saved</p>
                   <p className="text-lg font-bold tabular-nums mt-0.5">
-                    {formatNumber(preview?.estimated_water_saved_liters || 0)} L
+                    {formatNumber(
+                      projectionMode === 'annual'
+                        ? preview?.annual_water_saved_liters ?? (preview?.estimated_water_saved_liters || 0) * 12
+                        : preview?.estimated_water_saved_liters || 0
+                    )} L
                   </p>
                 </div>
               </div>
@@ -315,7 +404,12 @@ export function ImpactPage() {
                 <div className="rounded-xl bg-white/[0.07] border border-white/[0.1] p-3.5">
                   <p className="text-[11px] text-emerald-100/70">CO₂ Avoided</p>
                   <p className="text-lg font-bold tabular-nums mt-0.5 text-violet-200">
-                    {formatNumber(preview?.co2_reduced_kg || 0, 1)} kg
+                    {formatNumber(
+                      projectionMode === 'annual'
+                        ? preview?.annual_co2_reduced_kg ?? (preview?.co2_reduced_kg || 0) * 12
+                        : preview?.co2_reduced_kg || 0,
+                      1
+                    )} kg
                   </p>
                 </div>
                 <div className="rounded-xl bg-emerald-500/20 border border-emerald-400/30 p-3.5">
@@ -323,7 +417,12 @@ export function ImpactPage() {
                     <Trees className="w-3.5 h-3.5" /> Trees Equiv.
                   </p>
                   <p className="text-lg font-bold tabular-nums mt-0.5 text-emerald-300">
-                    {formatNumber(preview?.trees_equivalent || 0, 1)} trees
+                    {formatNumber(
+                      projectionMode === 'annual'
+                        ? (preview?.trees_equivalent || 0) * 12
+                        : preview?.trees_equivalent || 0,
+                      1
+                    )} trees
                   </p>
                 </div>
               </div>

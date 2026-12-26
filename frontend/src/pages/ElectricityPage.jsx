@@ -5,15 +5,10 @@ import {
   AlertTriangle,
   IndianRupee,
   Filter,
-  Fan,
-  Lightbulb,
-  Monitor,
-  AirVent,
   FlaskConical,
   Building2,
   GraduationCap,
   TrendingUp,
-  Power,
   DoorOpen,
 } from 'lucide-react';
 import {
@@ -65,20 +60,6 @@ export function ElectricityPage() {
   const [classFilter, setClassFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
   const [selectedDate, setSelectedDate] = useState('2026-12-27');
-
-  // Local device relay overrides (so users can interactively test ON/OFF status)
-  const [deviceStates, setDeviceStates] = useState(() => {
-    const map = {};
-    DEMO_ELECTRICITY_UNITS.forEach((u) => {
-      map[u.id] = {
-        fan: u.devices.fans_on > 0,
-        light: u.devices.lights_on > 0,
-        ac: u.devices.ac_on > 0,
-        device: u.devices.pcs_on > 0,
-      };
-    });
-    return map;
-  });
 
   // Log reading modal (wired to real POST /api/electricity)
   const [modalOpen, setModalOpen] = useState(false);
@@ -164,13 +145,6 @@ export function ElectricityPage() {
     () => filteredUnits.filter((u) => u.isUnusual),
     [filteredUnits]
   );
-  const activeDevicesCount = useMemo(() => {
-    return filteredUnits.reduce((sum, u) => {
-      const s = deviceStates[u.id];
-      if (!s) return sum;
-      return sum + (s.fan ? 1 : 0) + (s.light ? 1 : 0) + (s.ac ? 1 : 0) + (s.device ? 1 : 0);
-    }, 0);
-  }, [filteredUnits, deviceStates]);
 
   // BTech CSIT Sections A, B, C, D breakdown
   const csitSections = useMemo(
@@ -222,16 +196,6 @@ export function ElectricityPage() {
       baseline: +(pt.baseline * ratio).toFixed(1),
     }));
   }, [period, scaledUnits, totalKwh, selectedDate]);
-
-  function toggleDevice(unitId, key) {
-    setDeviceStates((prev) => ({
-      ...prev,
-      [unitId]: {
-        ...prev[unitId],
-        [key]: !prev[unitId]?.[key],
-      },
-    }));
-  }
 
   function resetFilters() {
     setPeriod('monthly');
@@ -330,13 +294,13 @@ export function ElectricityPage() {
           badgeTone={highAlerts.length > 0 ? 'danger' : 'success'}
         />
         <StatCard
-          label="Active Device Groups"
-          value={formatNumber(activeDevicesCount)}
-          unit={`/ ${filteredUnits.length * 4}`}
-          icon={Power}
+          label="Monitored Spaces"
+          value={formatNumber(filteredUnits.length)}
+          unit="rooms"
+          icon={DoorOpen}
           tone="sky"
-          sublabel="Fans, lights, ACs & devices ON"
-          badge="Relay Sim"
+          sublabel="Filtered classrooms & labs"
+          badge="Active"
           badgeTone="info"
         />
       </div>
@@ -475,7 +439,6 @@ export function ElectricityPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {csitSections.map((sec) => {
             const isSelected = classFilter === sec.class_section;
-            const s = deviceStates[sec.id] || {};
             return (
               <button
                 key={sec.id}
@@ -511,18 +474,6 @@ export function ElectricityPage() {
                   <span className="text-xs text-[#61736B]">kWh</span>
                   <span className="ml-auto text-[11px] text-[#73857D] tabular-nums">
                     Base: {formatNumber(sec.baseline, period === 'daily' ? 1 : 0)}
-                  </span>
-                </div>
-
-                <div className="mt-3 pt-2.5 border-t border-[#EDF1EF] flex items-center gap-1.5 flex-wrap">
-                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${s.fan ? 'bg-[#D8F3DC] text-[#1B4332]' : 'bg-[#F2F5F3] text-[#73857D]'}`}>
-                    Fan {s.fan ? 'ON' : 'OFF'}
-                  </span>
-                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${s.light ? 'bg-amber-100 text-amber-800' : 'bg-[#F2F5F3] text-[#73857D]'}`}>
-                    Light {s.light ? 'ON' : 'OFF'}
-                  </span>
-                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${s.ac ? 'bg-sky-100 text-sky-800' : 'bg-[#F2F5F3] text-[#73857D]'}`}>
-                    AC {s.ac ? 'ON' : 'OFF'}
                   </span>
                 </div>
               </button>
@@ -640,81 +591,6 @@ export function ElectricityPage() {
           )}
         </Card>
       </div>
-
-      {/* Fan, Light & Device ON/OFF Monitoring Grid */}
-      <Card>
-        <CardHeader
-          title="Lab & Classroom Device Control Status"
-          subtitle="Simulated relay status for Fans, Lights, ACs & Devices (click pills to toggle DEMO state)"
-          icon={Power}
-          iconTone="emerald"
-          action={<Badge tone="amber">DEMO Relays</Badge>}
-        />
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filteredUnits.map((u) => {
-            const state = deviceStates[u.id] || {};
-            const controls = [
-              { key: 'fan', label: 'Fans', icon: Fan, count: `${state.fan ? u.devices.fans_on : 0}/${u.devices.fans_total}`, activeCls: 'bg-[#D8F3DC] text-[#1B4332] border-[#95D5B2]' },
-              { key: 'light', label: 'Lights', icon: Lightbulb, count: `${state.light ? u.devices.lights_on : 0}/${u.devices.lights_total}`, activeCls: 'bg-amber-50 text-amber-800 border-amber-300' },
-              ...(u.devices.ac_total > 0
-                ? [{ key: 'ac', label: 'ACs', icon: AirVent, count: `${state.ac ? u.devices.ac_on : 0}/${u.devices.ac_total}`, activeCls: 'bg-sky-50 text-sky-800 border-sky-300' }]
-                : []),
-              { key: 'device', label: u.room_type === 'Lab' ? 'PCs' : 'Projector', icon: Monitor, count: `${state.device ? u.devices.pcs_on : 0}/${u.devices.pcs_total}`, activeCls: 'bg-violet-50 text-violet-800 border-violet-300' },
-            ];
-            return (
-              <div
-                key={u.id}
-                className={`rounded-2xl border p-4 transition-colors ${
-                  u.isUnusual ? 'border-rose-200 bg-rose-50/25' : 'border-[#E3E8E5] bg-[#FAFBFB]'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2 mb-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-[#12211B]">{u.room_number}</span>
-                      <Badge tone={u.room_type === 'Lab' ? 'sky' : 'slate'}>{u.room_type}</Badge>
-                    </div>
-                    <p className="text-[11.5px] text-[#61736B] mt-0.5">
-                      {u.class_section} · {u.last_updated}
-                    </p>
-                  </div>
-                  <span className="text-xs font-extrabold tabular-nums text-[#12211B]">
-                    {formatNumber(u.kwh, period === 'daily' ? 1 : 0)} kWh
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  {controls.map((ctrl) => {
-                    const Icon = ctrl.icon;
-                    const isOn = Boolean(state[ctrl.key]);
-                    return (
-                      <button
-                        key={ctrl.key}
-                        type="button"
-                        onClick={() => toggleDevice(u.id, ctrl.key)}
-                        aria-pressed={isOn}
-                        className={`flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-2 text-left transition-all ${
-                          isOn
-                            ? ctrl.activeCls
-                            : 'bg-white text-[#73857D] border-[#DCE4DF] hover:bg-[#F2F5F3]'
-                        }`}
-                      >
-                        <span className="inline-flex items-center gap-1.5 min-w-0">
-                          <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span className="text-[11px] font-bold truncate">{ctrl.label}</span>
-                        </span>
-                        <span className="text-[10px] font-extrabold uppercase shrink-0">
-                          {isOn ? 'ON' : 'OFF'}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </Card>
 
       {/* Complete Room & Section Table */}
       <DataTable
