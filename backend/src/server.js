@@ -8,6 +8,7 @@ import { initDb, isMySqlConnected } from './config/db.js';
 import { getCampusOverview, getDepartments } from './services/trackingService.js';
 import { startWasteSimulator } from './scripts/wasteSimulator.js';
 import { startWaterAndPowerSimulator } from './scripts/waterAndPowerSimulator.js';
+import { startWeeklyReportScheduler } from './services/aiService.js';
 
 import authRoutes from './routes/authRoutes.js';
 import electricityRoutes from './routes/electricityRoutes.js';
@@ -89,5 +90,6 @@ initDb().then(() => {
     console.log(`[Server] EcoCampus AI Backend running on http://localhost:${PORT}`);
     startWasteSimulator(io);
     startWaterAndPowerSimulator(io);
+    startWeeklyReportScheduler(io);
   });
 });

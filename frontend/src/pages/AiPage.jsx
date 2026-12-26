@@ -17,6 +17,10 @@ import {
   RefreshCw,
   ServerOff,
   Building2,
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   BarChart,
@@ -44,7 +48,7 @@ const TABS = [
   { id: 'suggestions', label: 'AI Suggestions', icon: Lightbulb },
   { id: 'waste', label: 'Waste Analysis', icon: Recycle },
   { id: 'report', label: 'AI Report Generator', icon: FileText },
-  { id: 'chat', label: 'AI Chatbot', icon: MessageSquare },
+  { id: 'chat', label: 'Pramsathi AI', icon: MessageSquare },
   { id: 'combined', label: 'Combined Analysis', icon: Layers },
 ];
 
@@ -109,6 +113,10 @@ export function AiPage() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+  const [voiceLang, setVoiceLang] = useState('hi-IN');
+  const [listening, setListening] = useState(false);
+  const [voiceReplyEnabled, setVoiceReplyEnabled] = useState(true);
+  const recognitionRef = useRef(null);
   const chatEndRef = useRef(null);
 
   // 5. Combined Resource Analysis (live /api/ai/analysis + /api/electricity + /api/water + /api/waste)
@@ -150,14 +158,46 @@ export function AiPage() {
   function fetchReport(targetMonth) {
     setLoadingReport(true);
     setReportError('');
-    api
-      .getMonthlyReport(targetMonth)
-      .then((res) => setReport(res.data || null))
+    Promise.all([api.getMonthlyReport(targetMonth), api.getWeeklyReport().catch(() => null)])
+      .then(([monthlyRes, weeklyRes]) => {
+        const baseReport = monthlyRes.data || null;
+        if (weeklyRes?.data && baseReport) {
+          baseReport.weeklyMeta = {
+            last_updated_at: weeklyRes.data.last_updated_at,
+            next_auto_update_at: weeklyRes.data.next_auto_update_at,
+            trigger_mode: weeklyRes.data.trigger_mode,
+          };
+        }
+        setReport(baseReport);
+      })
       .catch((err) => {
         setReport(null);
         setReportError(err.message);
       })
       .finally(() => setLoadingReport(false));
+  }
+
+  async function handleManualReportRefresh() {
+    setLoadingReport(true);
+    setReportError('');
+    try {
+      const res = await api.refreshWeeklyReport();
+      const updated = res.data?.report || null;
+      if (updated) {
+        updated.weeklyMeta = {
+          last_updated_at: res.data.last_updated_at,
+          next_auto_update_at: res.data.next_auto_update_at,
+          trigger_mode: res.data.trigger_mode,
+        };
+      }
+      setReport(updated);
+      pushToast('Report Updated', 'Weekly sustainability report manually regenerated.', 'success');
+    } catch (err) {
+      setReportError(err.message);
+      pushToast('Update Failed', err.message, 'danger');
+    } finally {
+      setLoadingReport(false);
+    }
   }
 
   function fetchCombined() {
@@ -196,14 +236,63 @@ export function AiPage() {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, sending]);
 
-  async function sendMessage(text) {
+  function speakReply(text) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) return;
+    window.speechSynthesis.cancel();
+    const cleanText = text.replace(/[*#`_]/g, '');
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    const hasDevanagari = /[\u0900-\u097F]/.test(cleanText);
+    utterance.lang = hasDevanagari ? 'hi-IN' : voiceLang === 'hi-IN' ? 'en-IN' : voiceLang;
+    utterance.rate = 1;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function toggleVoiceListening() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      pushToast('Voice Not Supported', 'Please use Chrome or Edge for Hindi/English voice input.', 'warning');
+      return;
+    }
+
+    if (listening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setListening(false);
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = voiceLang;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => setListening(true);
+    recognition.onend = () => setListening(false);
+    recognition.onerror = (event) => {
+      setListening(false);
+      if (event.error !== 'no-speech' && event.error !== 'aborted') {
+        pushToast('Voice Error', `Mic error: ${event.error}`, 'danger');
+      }
+    };
+    recognition.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript?.trim();
+      if (transcript) {
+        setInput(transcript);
+        sendMessage(transcript, true);
+      }
+    };
+
+    recognitionRef.current = recognition;
+    recognition.start();
+  }
+
+  async function sendMessage(text, fromVoice = false) {
     const trimmed = (text ?? input).trim();
     if (!trimmed || sending) return;
     setMessages((prev) => [...prev, { role: 'user', text: trimmed }]);
     setInput('');
     setSending(true);
     try {
-      const res = await api.chatAi(trimmed);
+      const res = await api.chatAi(trimmed, fromVoice ? voiceLang : 'auto');
       setMessages((prev) => [
         ...prev,
         {
@@ -212,6 +301,9 @@ export function AiPage() {
           text: res.reply,
         },
       ]);
+      if (voiceReplyEnabled && (fromVoice || tab === 'chat')) {
+        speakReply(res.reply);
+      }
     } catch (err) {
       setMessages((prev) => [
         ...prev,
@@ -557,9 +649,25 @@ export function AiPage() {
                   Reporting period: {report.month || month} · Source: backend API
                 </p>
               </div>
-              <div className="text-right">
-                <p className="text-xs font-bold text-[#1B4332]">Eco-Nexa AI</p>
-                <p className="text-[11px] text-[#73857D]">Monthly Audit</p>
+              <div className="flex flex-col items-end gap-2">
+                <div className="text-right">
+                  <p className="text-xs font-bold text-[#1B4332]">Eco-Nexa AI</p>
+                  <p className="text-[11px] text-[#73857D]">Auto-Weekly + Manual Audit</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleManualReportRefresh}
+                  disabled={loadingReport}
+                  className="no-print inline-flex items-center gap-1.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${loadingReport ? 'animate-spin' : ''}`} />
+                  Update Report Now
+                </button>
+                {report.weeklyMeta?.last_updated_at && (
+                  <p className="text-[10.5px] text-[#61736B]">
+                    Updated: {new Date(report.weeklyMeta.last_updated_at).toLocaleString()} ({report.weeklyMeta.trigger_mode})
+                  </p>
+                )}
               </div>
             </div>
 
@@ -655,19 +763,46 @@ export function AiPage() {
       {/* 4. AI CHATBOT */}
       {tab === 'chat' && (
         <Card className="p-0 overflow-hidden flex flex-col h-[560px] max-w-4xl mx-auto">
-          <div className="px-5 py-4 border-b border-[#EDF1EF] flex items-center justify-between bg-[#F8FAF9]">
+          <div className="px-5 py-4 border-b border-[#EDF1EF] flex flex-wrap items-center justify-between gap-2 bg-[#F8FAF9]">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-[#1B4332] text-[#D8F3DC] flex items-center justify-center">
                 <Bot className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#12211B]">Eco-Nexa AI Chatbot</h3>
+                <h3 className="text-sm font-bold text-[#12211B]">Pramsathi AI — Voice &amp; Chat Assistant</h3>
                 <p className="text-[11.5px] text-[#61736B]">
-                  Live endpoint: <code className="font-mono">POST /api/ai/chat</code>
+                  Speak or type in <strong>Hindi / English</strong> · <code className="font-mono">POST /api/ai/chat</code>
                 </p>
               </div>
             </div>
-            <Badge tone="emerald" dot>Backend Linked</Badge>
+            <div className="flex items-center gap-2">
+              <select
+                value={voiceLang}
+                onChange={(e) => setVoiceLang(e.target.value)}
+                aria-label="Voice language"
+                className="rounded-lg border border-[#D4DDD8] bg-white px-2.5 py-1 text-xs font-semibold text-[#12211B]"
+              >
+                <option value="hi-IN">हिंदी (Hindi)</option>
+                <option value="en-IN">English (IN)</option>
+              </select>
+              <button
+                type="button"
+                onClick={() => {
+                  if (voiceReplyEnabled) window.speechSynthesis?.cancel();
+                  setVoiceReplyEnabled((v) => !v);
+                }}
+                title={voiceReplyEnabled ? 'Mute voice replies' : 'Enable voice replies'}
+                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  voiceReplyEnabled
+                    ? 'border-[#B7E4C7] bg-[#EEF9F0] text-[#1B4332]'
+                    : 'border-[#D4DDD8] bg-white text-[#61736B]'
+                }`}
+              >
+                {voiceReplyEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+                {voiceReplyEnabled ? 'Voice ON' : 'Voice OFF'}
+              </button>
+              <Badge tone="emerald" dot>Backend Linked</Badge>
+            </div>
           </div>
 
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
@@ -676,7 +811,7 @@ export function AiPage() {
                 <div className="w-12 h-12 rounded-2xl bg-[#EEF9F0] border border-[#D8F3DC] text-[#1B4332] flex items-center justify-center mb-3">
                   <MessageSquare className="w-6 h-6" />
                 </div>
-                <p className="text-sm font-bold text-[#12211B]">Ask Eco-Nexa AI a question</p>
+                <p className="text-sm font-bold text-[#12211B]">Ask Pramsathi AI a question</p>
                 <p className="text-xs text-[#61736B] mt-1 max-w-md">
                   Every reply comes directly from the backend AI service using live campus metrics. Select one of the quick admin prompts below or type your own.
                 </p>
@@ -706,8 +841,17 @@ export function AiPage() {
                     <p className="whitespace-pre-wrap">{m.text}</p>
                   </div>
                   {m.source && (
-                    <div className="pl-1">
+                    <div className="pl-1 flex items-center gap-2">
                       <EngineBadge source={m.source} />
+                      {m.role === 'assistant' && !m.isError && (
+                        <button
+                          type="button"
+                          onClick={() => speakReply(m.text)}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1B4332] hover:underline"
+                        >
+                          <Volume2 className="w-3 h-3" /> Listen
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -752,11 +896,24 @@ export function AiPage() {
             }}
             className="p-4 border-t border-[#E3E8E5] bg-white flex items-center gap-2.5"
           >
+            <button
+              type="button"
+              onClick={toggleVoiceListening}
+              disabled={sending}
+              title={listening ? 'Stop listening' : 'Speak in Hindi or English'}
+              className={`shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-xl border transition-all ${
+                listening
+                  ? 'border-rose-400 bg-rose-600 text-white animate-pulse'
+                  : 'border-[#D4DDD8] bg-[#F8FAF9] text-[#1B4332] hover:bg-[#EEF9F0] hover:border-[#2D6A4F]'
+              }`}
+            >
+              {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            </button>
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about electricity usage, water consumption, or sustainability..."
+              placeholder={listening ? 'Listening... बोलिए या English में पूछें...' : 'Ask or speak in Hindi / English about electricity, water, waste...'}
               aria-label="Ask AI Chatbot"
               className="flex-1 rounded-xl border border-[#D4DDD8] px-4 py-2.5 text-sm text-[#12211B] focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]/25 focus:border-[#2D6A4F]"
             />

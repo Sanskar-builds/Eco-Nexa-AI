@@ -181,11 +181,14 @@ export function ElectricityPage() {
     [scaledUnits]
   );
 
-  // Department-wise bar chart data
+  // Department-wise bar chart data (responds to active filters)
   const deptChartData = useMemo(() => {
     const map = new Map();
-    DEMO_DEPARTMENTS.forEach((d) => map.set(d.code, { code: d.code, kwh: 0, baseline: 0 }));
-    scaledUnits.forEach((u) => {
+    const activeDepts = deptFilter
+      ? DEMO_DEPARTMENTS.filter((d) => d.code === deptFilter)
+      : DEMO_DEPARTMENTS;
+    activeDepts.forEach((d) => map.set(d.code, { code: d.code, kwh: 0, baseline: 0 }));
+    filteredUnits.forEach((u) => {
       const entry = map.get(u.department_code);
       if (entry) {
         entry.kwh = +(entry.kwh + u.kwh).toFixed(1);
@@ -193,7 +196,7 @@ export function ElectricityPage() {
       }
     });
     return Array.from(map.values());
-  }, [scaledUnits]);
+  }, [filteredUnits, deptFilter]);
 
   // Room-wise bar chart data
   const roomChartData = useMemo(
@@ -207,7 +210,18 @@ export function ElectricityPage() {
     [filteredUnits]
   );
 
-  const historySeries = HISTORICAL_SERIES[period] || HISTORICAL_SERIES.monthly;
+  const historySeries = useMemo(() => {
+    const baseSeries = HISTORICAL_SERIES[period] || HISTORICAL_SERIES.monthly;
+    const totalScaled = scaledUnits.reduce((s, u) => s + u.kwh, 0) || 1;
+    const ratio = totalKwh / totalScaled;
+    const dateDay = Number((selectedDate || '2026-12-27').split('-')[2] || 27);
+    const dateFactor = 0.92 + ((dateDay % 7) * 0.025);
+    return baseSeries.map((pt) => ({
+      ...pt,
+      kwh: +(pt.kwh * ratio * dateFactor).toFixed(1),
+      baseline: +(pt.baseline * ratio).toFixed(1),
+    }));
+  }, [period, scaledUnits, totalKwh, selectedDate]);
 
   function toggleDevice(unitId, key) {
     setDeviceStates((prev) => ({
@@ -220,10 +234,12 @@ export function ElectricityPage() {
   }
 
   function resetFilters() {
+    setPeriod('monthly');
     setDeptFilter('');
     setRoomFilter('');
     setClassFilter('');
     setTypeFilter('All');
+    setSelectedDate('2026-12-27');
   }
 
   async function handleSubmit(e) {

@@ -1,4 +1,11 @@
-import { runAiAnalysis, generateMonthlyReport, chatWithEcoAi, runWasteAnalysis } from '../services/aiService.js';
+import {
+  runAiAnalysis,
+  generateMonthlyReport,
+  chatWithEcoAi,
+  runWasteAnalysis,
+  getWeeklyReport,
+  refreshWeeklyReport,
+} from '../services/aiService.js';
 import { getCampusOverview } from '../services/trackingService.js';
 import { getLeaderboard } from '../services/rankingService.js';
 import { listComplaints } from '../services/actionService.js';
@@ -24,11 +31,11 @@ export async function getMonthlyReport(req, res) {
 
 export async function postAiChat(req, res) {
   try {
-    const { message } = req.body;
+    const { message, language } = req.body;
     if (!message) {
       return res.status(400).json({ success: false, message: 'message is required' });
     }
-    const data = await chatWithEcoAi(message);
+    const data = await chatWithEcoAi(message, language);
     res.json({ success: true, ...data });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -75,6 +82,25 @@ export async function exportReport(req, res) {
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader('Content-Disposition', `attachment; filename="ecocampus-report-${month}.csv"`);
     return res.send(lines.join('\n'));
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
+export async function getWeeklyReportHandler(_req, res) {
+  try {
+    const data = await getWeeklyReport();
+    res.json({ success: true, data });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
+export async function refreshWeeklyReportHandler(req, res) {
+  try {
+    const io = req.app.get('io');
+    const data = await refreshWeeklyReport('manual', io);
+    res.json({ success: true, message: 'Weekly report manually updated', data });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

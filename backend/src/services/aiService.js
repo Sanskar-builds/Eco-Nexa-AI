@@ -126,9 +126,16 @@ ${JSON.stringify({ overview, complaints, leaderboard })}
   }
 }
 
-export async function chatWithEcoAi(message) {
+export async function chatWithEcoAi(message, language = 'auto') {
   const overview = await getCampusOverview();
-  const fallbackReply = `EcoCampus AI Summary: Total electricity is ${overview.electricity.total_kwh} kWh (${overview.electricity.unusual_alerts_count} alert), water consumed is ${overview.water.total_liters_consumed} L (${overview.water.leakage_alerts_count} leakage alert), and waste recycling rate is ${overview.waste.recycling_rate_pct}%.`;
+  const isHindi =
+    language === 'hi-IN' ||
+    /[\u0900-\u097F]/.test(message) ||
+    /\b(kya|kitna|kitni|kaun|kaise|bijli|pani|kachra|batao|hai|mein)\b/i.test(message);
+
+  const fallbackReply = isHindi
+    ? `Pramsathi AI सारांश: कुल बिजली खपत ${overview.electricity.total_kwh} kWh है (${overview.electricity.unusual_alerts_count} alert), पानी की खपत ${overview.water.total_liters_consumed} लीटर है (${overview.water.leakage_alerts_count} leakage alert), और कचरा रीसाइक्लिंग दर ${overview.waste.recycling_rate_pct}% है।`
+    : `Pramsathi AI Summary: Total electricity is ${overview.electricity.total_kwh} kWh (${overview.electricity.unusual_alerts_count} alert), water consumed is ${overview.water.total_liters_consumed} L (${overview.water.leakage_alerts_count} leakage alert), and waste recycling rate is ${overview.waste.recycling_rate_pct}%.`;
 
   const ai = getClient();
   if (!ai) return { source: 'rule-based-fallback', reply: fallbackReply };
@@ -136,7 +143,11 @@ export async function chatWithEcoAi(message) {
   try {
     const response = await ai.models.generateContent({
       model: MODEL,
-      contents: `You are EcoCampus AI assistant. Live campus context: ${JSON.stringify(overview)}.\nUser question: ${message}`,
+      contents: `You are Pramsathi AI, a helpful bilingual voice & chat assistant for EcoCampus AI.
+Language rule: If the user speaks/writes in Hindi or Hinglish (or selected language is ${language}), reply in clear, natural Hindi (Devanagari script). If the user asks in English, reply in English.
+Format rule: Keep it concise (2-4 sentences) and plain text without markdown asterisks so it sounds natural when spoken aloud.
+Live campus context: ${JSON.stringify(overview)}
+User question: ${message}`,
     });
     return { source: 'gemini-ai', reply: response.text };
   } catch (err) {
@@ -172,4 +183,50 @@ export async function runWasteAnalysis(customPayload = {}) {
     console.warn('[AI Waste] Gemini unavailable, using fallback:', err.message);
     return fallbackWaste;
   }
+}
+
+const WEEKLY_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
+let weeklyReportState = {
+  report: null,
+  last_updated_at: null,
+  next_auto_update_at: null,
+  trigger_mode: 'auto-weekly',
+};
+
+export async function refreshWeeklyReport(triggerMode = 'manual', io = null) {
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const report = await generateMonthlyReport(currentMonth);
+  const now = new Date();
+  weeklyReportState = {
+    report: {
+      ...report,
+      title: `EcoCampus AI Weekly Sustainability Report (${now.toISOString().slice(0, 10)})`,
+    },
+    last_updated_at: now.toISOString(),
+    next_auto_update_at: new Date(now.getTime() + WEEKLY_INTERVAL_MS).toISOString(),
+    trigger_mode: triggerMode,
+  };
+  io?.emit('report:weekly-updated', weeklyReportState);
+  return weeklyReportState;
+}
+
+export async function getWeeklyReport() {
+  if (!weeklyReportState.report) {
+    return refreshWeeklyReport('auto-weekly');
+  }
+  return weeklyReportState;
+}
+
+export function startWeeklyReportScheduler(io) {
+  // Generate initial weekly report on startup, then auto-refresh every 7 days
+  refreshWeeklyReport('auto-weekly', io).catch((err) =>
+    console.warn('[Weekly Report Scheduler] Initial generation failed:', err.message)
+  );
+  const intervalId = setInterval(() => {
+    refreshWeeklyReport('auto-weekly', io).catch((err) =>
+      console.warn('[Weekly Report Scheduler] Weekly refresh failed:', err.message)
+    );
+  }, WEEKLY_INTERVAL_MS);
+  console.log('[Weekly Report] Auto-scheduler active (updates every 7 days; manual refresh available anytime)');
+  return intervalId;
 }
