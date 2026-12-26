@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { getImpactRecords, previewImpact, createImpact, verifyImpact } from '../controllers/impactController.js';
+
+const router = Router();
+router.get('/', getImpactRecords);
+router.post('/calculate', previewImpact);
+router.post('/', createImpact);
+router.patch('/:id/verify', verifyImpact);
+
+export default router;
