@@ -25,7 +25,7 @@ export const seedStore = {
       name: 'Campus Admin',
       email: 'admin@ecocampus.edu',
       // password: "password123"
-      password_hash: '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+      password_hash: '$2a$10$zU0HTzHVuFGFDF6Y6QrJ0.GdFvO6oUet0NavXXJAl8gQB2XmUny9u',
       role: 'admin',
       department_id: 1,
     },
@@ -33,7 +33,7 @@ export const seedStore = {
       id: 2,
       name: 'Aarav Sharma',
       email: 'student@ecocampus.edu',
-      password_hash: '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+      password_hash: '$2a$10$zU0HTzHVuFGFDF6Y6QrJ0.GdFvO6oUet0NavXXJAl8gQB2XmUny9u',
       role: 'student',
       department_id: 1,
     },

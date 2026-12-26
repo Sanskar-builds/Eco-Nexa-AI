@@ -9,8 +9,8 @@ INSERT IGNORE INTO departments (id, name, code, building) VALUES
 
 -- 2. Demo Users (password for both: "password123")
 INSERT IGNORE INTO users (id, name, email, password_hash, role, department_id) VALUES
-(1, 'Campus Admin', 'admin@ecocampus.edu', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'admin', 1),
-(2, 'Aarav Sharma', 'student@ecocampus.edu', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'student', 1);
+(1, 'Campus Admin', 'admin@ecocampus.edu', '$2a$10$zU0HTzHVuFGFDF6Y6QrJ0.GdFvO6oUet0NavXXJAl8gQB2XmUny9u', 'admin', 1),
+(2, 'Aarav Sharma', 'student@ecocampus.edu', '$2a$10$zU0HTzHVuFGFDF6Y6QrJ0.GdFvO6oUet0NavXXJAl8gQB2XmUny9u', 'student', 1);
 
 -- 3. Electricity Tracking Records
 INSERT INTO electricity_records (department_id, room_number, month, kwh_used, baseline_kwh, cost_inr, is_unusual, alert_message) VALUES
