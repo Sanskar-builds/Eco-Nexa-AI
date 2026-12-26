@@ -8,6 +8,9 @@ import {
   Building2,
   RefreshCw,
   ServerOff,
+  FlaskConical,
+  Radio,
+  RotateCcw,
 } from 'lucide-react';
 import {
   BarChart,
@@ -27,6 +30,9 @@ import { ChartCard } from '../components/ui/ChartCard.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
+import { AnimatedWaterTankCard } from '../components/water/AnimatedWaterTankCard.jsx';
+import { TankHistoryModal } from '../components/water/TankHistoryModal.jsx';
+import { LOW_LEVEL_THRESHOLD } from '../lib/waterTankMeta.js';
 import {
   EmptyState,
   FormField,
@@ -52,6 +58,10 @@ export function WaterPage() {
   // Backend-supported query filters
   const [deptFilter, setDeptFilter] = useState('');
   const [leakageOnly, setLeakageOnly] = useState(false);
+
+  // Local simulation overrides (never mutate backend; clearly labelled SIM)
+  const [simLevels, setSimLevels] = useState({});
+  const [historyTank, setHistoryTank] = useState(null);
 
   // Modal
   const [modalOpen, setModalOpen] = useState(false);
@@ -82,12 +92,48 @@ export function WaterPage() {
           }
         );
         const allTanks = tRes.data || [];
+        const allRecords = wRes.data || [];
+        const allLeakages = lRes.data || [];
+
+        // Enrich each tank with its latest reading by record_date & active leakage alert
+        const latestByTank = new Map();
+        allRecords.forEach((rec) => {
+          const prev = latestByTank.get(rec.tank_name);
+          if (!prev || String(rec.record_date) > String(prev.record_date)) {
+            latestByTank.set(rec.tank_name, rec);
+          }
+        });
+        const leakByTank = new Map();
+        allLeakages.forEach((lk) => {
+          const prev = leakByTank.get(lk.tank_name);
+          if (!prev || String(lk.record_date) >= String(prev.record_date)) {
+            leakByTank.set(lk.tank_name, lk);
+          }
+        });
+
+        const mergedTanks = allTanks.map((t) => {
+          const latest = latestByTank.get(t.tank_name);
+          const leak = leakByTank.get(t.tank_name);
+          const base =
+            latest && String(latest.record_date) > String(t.record_date)
+              ? { ...t, ...latest }
+              : t;
+          if (leak && !base.leakage_detected) {
+            return {
+              ...base,
+              leakage_detected: true,
+              liters_wasted: Math.max(Number(base.liters_wasted || 0), Number(leak.liters_wasted || 0)),
+            };
+          }
+          return base;
+        });
+
         setTanks(
           deptFilter
-            ? allTanks.filter((t) => String(t.department_id) === String(deptFilter))
-            : allTanks
+            ? mergedTanks.filter((t) => String(t.department_id) === String(deptFilter))
+            : mergedTanks
         );
-        setLeakages(lRes.data || []);
+        setLeakages(allLeakages);
       })
       .catch((err) => setError(err.message || 'Failed to load water telemetry.'))
       .finally(() => setLoading(false));
@@ -101,6 +147,30 @@ export function WaterPage() {
     () => (leakageOnly ? tanks.filter((t) => t.leakage_detected) : tanks),
     [tanks, leakageOnly]
   );
+
+  const lowLevelTanks = useMemo(
+    () =>
+      displayedTanks.filter((t) => {
+        const eff = simLevels[t.tank_name] ?? Number(t.tank_level_percent || 0);
+        return eff < LOW_LEVEL_THRESHOLD;
+      }),
+    [displayedTanks, simLevels]
+  );
+
+  const hasSimOverrides = Object.keys(simLevels).length > 0;
+
+  const handleSimulateDelta = useCallback((tankName, currentPct, delta) => {
+    const next = Math.max(0, Math.min(100, Math.round(currentPct + delta)));
+    setSimLevels((prev) => ({ ...prev, [tankName]: next }));
+  }, []);
+
+  const handleResetSimulated = useCallback((tankName) => {
+    setSimLevels((prev) => {
+      const next = { ...prev };
+      delete next[tankName];
+      return next;
+    });
+  }, []);
 
   const deptChartData = useMemo(() => {
     const map = new Map();
@@ -244,11 +314,44 @@ export function WaterPage() {
         </Card>
       ) : (
         <>
-          {/* Live Overhead Tanks */}
-          <div>
-            <h2 className="text-sm font-bold text-[#12211B] mb-3">
-              Latest Tank Levels (from <code className="font-mono text-xs text-[#1B4332]">/api/water/tanks</code>)
-            </h2>
+          {/* Animated Multi-Tank Monitoring Grid (animates ONLY on data change) */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold text-[#12211B]">
+                  Animated Water Tank Monitoring
+                </h2>
+                <p className="text-xs text-[#61736B]">
+                  Animates only when level data changes — click <span className="font-semibold">−10% / +10%</span> to preview transitions or <span className="font-semibold">History</span> for trends
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF9F0] border border-[#B7E4C7] px-2.5 py-1 text-[10.5px] font-bold text-[#1B4332]">
+                  <Radio className="w-3 h-3" />
+                  LIVE: Level, Used &amp; Leaks
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-300 px-2.5 py-1 text-[10.5px] font-bold text-amber-800">
+                  <FlaskConical className="w-3 h-3" />
+                  SIM: Capacity, Stored L &amp; Flow
+                </span>
+                {lowLevelTanks.length > 0 && (
+                  <Badge tone="amber" dot>
+                    {lowLevelTanks.length} Low Level
+                  </Badge>
+                )}
+                {hasSimOverrides && (
+                  <button
+                    type="button"
+                    onClick={() => setSimLevels({})}
+                    className="inline-flex items-center gap-1 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-900 transition-colors"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    Reset Sim Preview
+                  </button>
+                )}
+              </div>
+            </div>
+
             {displayedTanks.length === 0 ? (
               <Card>
                 <EmptyState
@@ -258,66 +361,21 @@ export function WaterPage() {
                 />
               </Card>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {displayedTanks.map((tank) => {
-                  const pct = Math.max(0, Math.min(100, Number(tank.tank_level_percent || 0)));
-                  const fillClass = tank.leakage_detected
-                    ? 'from-rose-500 to-rose-400'
-                    : pct < 45
-                    ? 'from-amber-500 to-amber-400'
-                    : 'from-sky-600 to-cyan-400';
-
-                  return (
-                    <Card
-                      key={tank.tank_name}
-                      className={tank.leakage_detected ? '!border-rose-300 ring-1 ring-rose-100' : ''}
-                    >
-                      <div className="flex items-start justify-between gap-2 mb-3">
-                        <div>
-                          <p className="text-sm font-bold text-[#12211B]">{tank.tank_name}</p>
-                          <p className="text-[11px] text-[#61736B]">{tank.department_code}</p>
-                        </div>
-                        {tank.leakage_detected ? (
-                          <Badge tone="rose" dot>Leakage</Badge>
-                        ) : (
-                          <Badge tone={pct < 45 ? 'amber' : 'sky'}>{pct < 45 ? 'Low' : 'Normal'}</Badge>
-                        )}
-                      </div>
-
-                      <div className="flex items-end gap-4">
-                        <div className="relative w-16 h-28 rounded-xl border-2 border-[#D4DDD8] bg-[#F2F5F3] overflow-hidden shrink-0">
-                          <div
-                            className={`absolute inset-x-0 bottom-0 bg-gradient-to-t ${fillClass} transition-all duration-700`}
-                            style={{ height: `${Math.max(pct, 2)}%` }}
-                          >
-                            {pct > 8 && (
-                              <div className="water-surface absolute -top-1.5 left-0 w-[160%] h-3 rounded-full bg-white/30" />
-                            )}
-                          </div>
-                          <div className="absolute inset-0 flex items-center justify-center">
-                            <span className={`text-sm font-extrabold tabular-nums ${pct > 45 ? 'text-white' : 'text-[#12211B]'}`}>
-                              {pct}%
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="space-y-2 text-xs flex-1 min-w-0">
-                          <div>
-                            <p className="text-[#73857D] text-[10px] uppercase font-semibold">Consumed</p>
-                            <p className="font-bold text-[#12211B] tabular-nums">{formatNumber(tank.liters_consumed)} L</p>
-                          </div>
-                          <div>
-                            <p className="text-[#73857D] text-[10px] uppercase font-semibold">Wasted</p>
-                            <p className={`font-bold tabular-nums ${tank.leakage_detected ? 'text-rose-600' : 'text-[#4B5D55]'}`}>
-                              {formatNumber(tank.liters_wasted)} L
-                            </p>
-                          </div>
-                          <p className="text-[10.5px] text-[#73857D]">{formatDate(tank.record_date)}</p>
-                        </div>
-                      </div>
-                    </Card>
-                  );
-                })}
+              <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-4">
+                {displayedTanks.map((tank) => (
+                  <AnimatedWaterTankCard
+                    key={tank.tank_name}
+                    tank={tank}
+                    simulatedLevel={
+                      Object.prototype.hasOwnProperty.call(simLevels, tank.tank_name)
+                        ? simLevels[tank.tank_name]
+                        : null
+                    }
+                    onSimulateDelta={handleSimulateDelta}
+                    onResetSimulated={handleResetSimulated}
+                    onOpenHistory={(t) => setHistoryTank(t)}
+                  />
+                ))}
               </div>
             )}
           </div>
@@ -403,6 +461,13 @@ export function WaterPage() {
           />
         </>
       )}
+
+      {/* Tank History Modal (Live API + clearly labelled Simulated trend fallback) */}
+      <TankHistoryModal
+        tank={historyTank}
+        liveRecords={records}
+        onClose={() => setHistoryTank(null)}
+      />
 
       {/* Log Reading Modal */}
       <Modal

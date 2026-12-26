@@ -19,7 +19,7 @@ export function DataTable({
   className = '',
 }) {
   return (
-    <Card className={`${fillHeight ? 'flex flex-col h-full min-h-0' : ''} ${className}`}>
+    <Card className={`min-w-0 max-w-full ${fillHeight ? 'flex flex-col h-full min-h-0' : ''} ${className}`}>
       {(title || subtitle || action) && (
         <CardHeader
           title={title}
