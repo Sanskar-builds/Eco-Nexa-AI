@@ -1,0 +1,78 @@
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
+import { ShieldAlert, ArrowRight } from 'lucide-react';
+import { AuthProvider, useAuth } from './context/AuthContext.jsx';
+import { CampusProvider } from './context/CampusContext.jsx';
+import { Layout } from './components/Layout.jsx';
+import { ToastContainer } from './components/ToastContainer.jsx';
+import { Card } from './components/ui/Card.jsx';
+import { primaryBtnClass, secondaryBtnClass } from './components/ui/EmptyState.jsx';
+import { canAccessRoute, getRoleConfig } from './lib/roles.js';
+
+import { OverviewPage } from './pages/OverviewPage.jsx';
+import { ElectricityPage } from './pages/ElectricityPage.jsx';
+import { WaterPage } from './pages/WaterPage.jsx';
+import { WastePage } from './pages/WastePage.jsx';
+import { AiPage } from './pages/AiPage.jsx';
+import { LeaderboardPage } from './pages/LeaderboardPage.jsx';
+import { ImpactPage } from './pages/ImpactPage.jsx';
+import { ActionsPage } from './pages/ActionsPage.jsx';
+import { LoginPage } from './pages/LoginPage.jsx';
+
+function ShellRoute({ children }) {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+
+  if (user && !canAccessRoute(user.role, pathname)) {
+    const roleCfg = getRoleConfig(user.role);
+    return (
+      <Layout>
+        <div className="max-w-lg mx-auto py-12">
+          <Card className="p-8 text-center">
+            <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center mx-auto mb-4">
+              <ShieldAlert className="w-6 h-6" />
+            </div>
+            <h2 className="text-lg font-bold text-[#12211B]">Restricted Workspace</h2>
+            <p className="text-sm text-[#54675F] mt-2 leading-relaxed">
+              You are signed in as <strong>{roleCfg.label}</strong>. This section is outside your assigned department permissions.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link to={roleCfg.defaultRoute} className={primaryBtnClass}>
+                Go to {roleCfg.shortLabel} Workspace
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link to="/login" className={secondaryBtnClass}>
+                Switch Role
+              </Link>
+            </div>
+          </Card>
+        </div>
+      </Layout>
+    );
+  }
+
+  return <Layout>{children}</Layout>;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <CampusProvider>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/" element={<ShellRoute><OverviewPage /></ShellRoute>} />
+            <Route path="/electricity" element={<ShellRoute><ElectricityPage /></ShellRoute>} />
+            <Route path="/water" element={<ShellRoute><WaterPage /></ShellRoute>} />
+            <Route path="/waste" element={<ShellRoute><WastePage /></ShellRoute>} />
+            <Route path="/ai" element={<ShellRoute><AiPage /></ShellRoute>} />
+            <Route path="/leaderboard" element={<ShellRoute><LeaderboardPage /></ShellRoute>} />
+            <Route path="/impact" element={<ShellRoute><ImpactPage /></ShellRoute>} />
+            <Route path="/actions" element={<ShellRoute><ActionsPage /></ShellRoute>} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+          <ToastContainer />
+        </CampusProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}

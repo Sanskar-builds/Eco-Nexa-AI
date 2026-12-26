@@ -1,0 +1,95 @@
+import { Card, CardHeader } from './Card.jsx';
+import { LoadingState, EmptyState } from './EmptyState.jsx';
+
+export function DataTable({
+  title,
+  subtitle,
+  icon,
+  iconTone = 'emerald',
+  action,
+  columns = [],
+  rows = [],
+  keyField = 'id',
+  loading = false,
+  emptyIcon,
+  emptyTitle = 'No records found',
+  emptyDescription = 'Try adjusting your filters or add a new entry.',
+  rowClassName,
+  className = '',
+}) {
+  return (
+    <Card className={className}>
+      {(title || subtitle || action) && (
+        <CardHeader
+          title={title}
+          subtitle={subtitle}
+          icon={icon}
+          iconTone={iconTone}
+          action={action}
+        />
+      )}
+
+      {loading ? (
+        <LoadingState label="Loading records..." />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          icon={emptyIcon || icon}
+          title={emptyTitle}
+          description={emptyDescription}
+        />
+      ) : (
+        <div className="overflow-x-auto -mx-5 px-5">
+          <table className="w-full text-sm border-collapse">
+            <thead>
+              <tr className="bg-[#F6F8F7] border-y border-[#E3E8E5] text-left text-[11px] font-bold uppercase tracking-wider text-[#54675F]">
+                {columns.map((col, idx) => (
+                  <th
+                    key={col.key || idx}
+                    className={`py-2.5 px-3 whitespace-nowrap ${
+                      col.align === 'right'
+                        ? 'text-right'
+                        : col.align === 'center'
+                        ? 'text-center'
+                        : 'text-left'
+                    } ${col.headerClassName || ''}`}
+                  >
+                    {col.header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EFF3F1]">
+              {rows.map((row, rowIndex) => {
+                const key = row[keyField] ?? rowIndex;
+                const extraRowClass = rowClassName
+                  ? rowClassName(row)
+                  : 'hover:bg-[#F8FAF9]';
+                return (
+                  <tr
+                    key={key}
+                    className={`transition-colors ${extraRowClass}`}
+                  >
+                    {columns.map((col, colIndex) => (
+                      <td
+                        key={col.key || colIndex}
+                        className={`py-3 px-3 ${
+                          col.align === 'right'
+                            ? 'text-right'
+                            : col.align === 'center'
+                            ? 'text-center'
+                            : 'text-left'
+                        } ${col.cellClassName || ''}`}
+                      >
+                        {col.render ? col.render(row, rowIndex) : row[col.key]}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  );
+}
