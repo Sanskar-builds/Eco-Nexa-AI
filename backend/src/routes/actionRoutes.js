@@ -5,6 +5,8 @@ import {
   assignAction,
   changeActionStatus,
   listActionHistory,
+  getQrRoomTemplate,
+  submitQrComplaint,
 } from '../controllers/actionController.js';
 
 const router = Router();
@@ -24,5 +26,7 @@ router.put('/complaints/:id/status', changeActionStatus);
 router.patch('/complaints/:id/status', changeActionStatus);
 
 router.get('/history', listActionHistory);
+router.get('/qr/:room', getQrRoomTemplate);
+router.post('/qr/:room', submitQrComplaint);
 
 export default router;
