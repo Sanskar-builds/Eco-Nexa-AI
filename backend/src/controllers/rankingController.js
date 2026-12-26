@@ -9,6 +9,48 @@ export async function listRankings(req, res) {
   }
 }
 
+export async function listDepartmentRankings(req, res) {
+  try {
+    const leaderboard = await getLeaderboard(req.query);
+    res.json({ success: true, count: leaderboard.length, data: leaderboard });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
+export async function listClassRankings(req, res) {
+  try {
+    const leaderboard = await getLeaderboard(req.query);
+    const classes = leaderboard.map((entry) => ({
+      rank: entry.rank,
+      class_or_room: entry.class_or_room,
+      department_code: entry.department_code,
+      total_eco_score: entry.total_eco_score,
+      badge: entry.badge,
+    }));
+    res.json({ success: true, count: classes.length, data: classes });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
+export async function listRewards(req, res) {
+  try {
+    const leaderboard = await getLeaderboard(req.query);
+    const rewards = leaderboard.map((entry) => ({
+      rank: entry.rank,
+      department_name: entry.department_name,
+      department_code: entry.department_code,
+      badge: entry.badge,
+      reward_title: entry.reward_title,
+      total_eco_score: entry.total_eco_score,
+    }));
+    res.json({ success: true, data: rewards });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
 export async function submitRanking(req, res) {
   try {
     const { department_id, electricity_score, water_score, waste_score } = req.body;

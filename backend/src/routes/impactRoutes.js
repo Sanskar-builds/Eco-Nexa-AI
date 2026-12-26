@@ -6,5 +6,6 @@ router.get('/', getImpactRecords);
 router.post('/calculate', previewImpact);
 router.post('/', createImpact);
 router.patch('/:id/verify', verifyImpact);
+router.put('/:id/verify', verifyImpact);
 
 export default router;
