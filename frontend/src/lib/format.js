@@ -49,13 +49,23 @@ export function formatMonth(ym) {
   return d.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
 }
 
+export const ACTION_CATEGORIES = {
+  water_leakage: 'Water Leakage',
+  lights_left_on: 'Lights Left ON',
+  fans_left_on: 'Fans Left ON',
+  waste_collection: 'Waste Collection',
+  other_resource_issues: 'Other Resource Issues',
+};
+
 export const CATEGORY_LABELS = {
-  leaking_tap: 'Leaking Tap',
-  unnecessary_lights: 'Unnecessary Lights',
-  waste_overflow: 'Waste Overflow',
-  broken_equipment: 'Broken Equipment',
-  water_shortage: 'Water Shortage',
-  other: 'Other',
+  ...ACTION_CATEGORIES,
+  // Backward compatibility with existing backend seeded records
+  leaking_tap: 'Water Leakage',
+  unnecessary_lights: 'Lights Left ON',
+  waste_overflow: 'Waste Collection',
+  broken_equipment: 'Other Resource Issues',
+  water_shortage: 'Water Leakage',
+  other: 'Other Resource Issues',
 };
 
 export function labelizeCategory(cat) {
