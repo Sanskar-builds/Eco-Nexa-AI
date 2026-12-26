@@ -50,15 +50,32 @@ export async function getElectricityRecords({ department_id, month } = {}) {
   return attachDepartmentName(rows);
 }
 
+export function detectApplianceState({ watts, current_amps, voltage = 230, occupancy }) {
+  const powerWatts = watts !== undefined ? Number(watts) : current_amps !== undefined ? +(Number(current_amps) * Number(voltage)).toFixed(1) : 0;
+  const fan_status = powerWatts >= 45 ? 'ON' : 'OFF';
+  const estimated_fans_running = fan_status === 'ON' ? Math.max(1, Math.round(powerWatts / 75)) : 0;
+  const occ = occupancy !== undefined ? Number(occupancy) : null;
+  const waste_alert = fan_status === 'ON' && occ === 0;
+  return { watts: powerWatts, occupancy: occ, fan_status, estimated_fans_running, waste_alert };
+}
+
 export async function createElectricityRecord(data) {
   const department_id = Number(data.department_id || 1);
   const kwh_used = Number(data.kwh_used);
   const baseline_kwh = Number(data.baseline_kwh || 1800);
   const cost_inr = Number(data.cost_inr ?? +(kwh_used * 8).toFixed(2));
-  const is_unusual = kwh_used > baseline_kwh * 1.2;
-  const alert_message = is_unusual
-    ? `Unusual spike: ${kwh_used} kWh exceeds baseline (${baseline_kwh} kWh) by ${Math.round(((kwh_used - baseline_kwh) / baseline_kwh) * 100)}%`
-    : null;
+  const appliance = detectApplianceState({
+    watts: data.watts,
+    current_amps: data.current_amps,
+    voltage: data.voltage,
+    occupancy: data.occupancy,
+  });
+  const is_unusual = kwh_used > baseline_kwh * 1.2 || appliance.waste_alert;
+  const alert_message = appliance.waste_alert
+    ? `Fan ON (${appliance.watts}W, ~${appliance.estimated_fans_running} fan(s)) in empty ${data.room_number || 'room'}`
+    : is_unusual
+      ? `Unusual spike: ${kwh_used} kWh exceeds baseline (${baseline_kwh} kWh) by ${Math.round(((kwh_used - baseline_kwh) / baseline_kwh) * 100)}%`
+      : null;
 
   if (isMySqlConnected()) {
     const [result] = await getPool().query(
@@ -67,7 +84,7 @@ export async function createElectricityRecord(data) {
       [department_id, data.room_number, data.month, kwh_used, baseline_kwh, cost_inr, is_unusual, alert_message]
     );
     const [rows] = await getPool().query('SELECT * FROM electricity_records WHERE id = ?', [result.insertId]);
-    return rows[0];
+    return { ...rows[0], ...appliance };
   }
 
   const record = {
@@ -77,6 +94,7 @@ export async function createElectricityRecord(data) {
     month: data.month || new Date().toISOString().slice(0, 7),
     kwh_used,
     baseline_kwh,
+    ...appliance,
     cost_inr,
     is_unusual,
     alert_message,

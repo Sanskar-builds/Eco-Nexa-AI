@@ -10,7 +10,30 @@ export const seedStore = {
     actionHistory: 5,
     rankings: 5,
     users: 3,
+    schedules: 5,
+    classroomAlerts: 2,
   },
+
+  class_schedules: [
+    { id: 1, room_number: 'Lab-101', subject: 'Data Structures Lab', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start_time: '09:00', end_time: '12:00' },
+    { id: 2, room_number: 'Workshop-02', subject: 'Thermodynamics Practical', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start_time: '11:00', end_time: '13:00' },
+    { id: 3, room_number: 'VLSI-Lab', subject: 'Digital Electronics', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start_time: '14:00', end_time: '16:00' },
+    { id: 4, room_number: 'CAD-Hall', subject: 'AutoCAD Studio', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start_time: '10:00', end_time: '12:00' },
+  ],
+
+  classroom_alerts: [
+    {
+      id: 1,
+      room_number: 'Lab-101',
+      watts: 4,
+      is_scheduled: false,
+      alert_triggered: true,
+      status: 'Alert: Unnecessary Power Consumption',
+      message: 'No scheduled class, but power is being consumed. Possible left-on fan/light/device.',
+      suggested_action: 'Please check and switch off unused devices.',
+      timestamp: '2026-12-26T18:30:00.000Z',
+    },
+  ],
 
   departments: [
     { id: 1, name: 'Computer Science & Engineering', code: 'CSE', building: 'Block A' },
@@ -40,12 +63,12 @@ export const seedStore = {
   ],
 
   electricity_records: [
-    { id: 1, department_id: 1, room_number: 'Lab-101', month: '2026-10', kwh_used: 1850, baseline_kwh: 1800, cost_inr: 14800, is_unusual: false, alert_message: null },
-    { id: 2, department_id: 1, room_number: 'Lab-101', month: '2026-11', kwh_used: 1920, baseline_kwh: 1800, cost_inr: 15360, is_unusual: false, alert_message: null },
-    { id: 3, department_id: 1, room_number: 'Lab-101', month: '2026-12', kwh_used: 2450, baseline_kwh: 1800, cost_inr: 19600, is_unusual: true, alert_message: '36% spike above baseline in CSE Lab-101' },
-    { id: 4, department_id: 2, room_number: 'Workshop-02', month: '2026-12', kwh_used: 2100, baseline_kwh: 2000, cost_inr: 16800, is_unusual: false, alert_message: null },
-    { id: 5, department_id: 3, room_number: 'VLSI-Lab', month: '2026-12', kwh_used: 1420, baseline_kwh: 1500, cost_inr: 11360, is_unusual: false, alert_message: null },
-    { id: 6, department_id: 4, room_number: 'CAD-Hall', month: '2026-12', kwh_used: 1180, baseline_kwh: 1250, cost_inr: 9440, is_unusual: false, alert_message: null },
+    { id: 1, department_id: 1, room_number: 'Lab-101', month: '2026-10', kwh_used: 1850, baseline_kwh: 1800, watts: 420, occupancy: 12, fan_status: 'ON', estimated_fans_running: 4, waste_alert: false, cost_inr: 14800, is_unusual: false, alert_message: null },
+    { id: 2, department_id: 1, room_number: 'Lab-101', month: '2026-11', kwh_used: 1920, baseline_kwh: 1800, watts: 15, occupancy: 0, fan_status: 'OFF', estimated_fans_running: 0, waste_alert: false, cost_inr: 15360, is_unusual: false, alert_message: null },
+    { id: 3, department_id: 1, room_number: 'Lab-101', month: '2026-12', kwh_used: 2450, baseline_kwh: 1800, watts: 310, occupancy: 0, fan_status: 'ON', estimated_fans_running: 4, waste_alert: true, cost_inr: 19600, is_unusual: true, alert_message: '36% spike above baseline in CSE Lab-101 (Fans ON in empty room)' },
+    { id: 4, department_id: 2, room_number: 'Workshop-02', month: '2026-12', kwh_used: 2100, baseline_kwh: 2000, watts: 520, occupancy: 18, fan_status: 'ON', estimated_fans_running: 5, waste_alert: false, cost_inr: 16800, is_unusual: false, alert_message: null },
+    { id: 5, department_id: 3, room_number: 'VLSI-Lab', month: '2026-12', kwh_used: 1420, baseline_kwh: 1500, watts: 10, occupancy: 0, fan_status: 'OFF', estimated_fans_running: 0, waste_alert: false, cost_inr: 11360, is_unusual: false, alert_message: null },
+    { id: 6, department_id: 4, room_number: 'CAD-Hall', month: '2026-12', kwh_used: 1180, baseline_kwh: 1250, watts: 145, occupancy: 0, fan_status: 'ON', estimated_fans_running: 2, waste_alert: true, cost_inr: 9440, is_unusual: false, alert_message: 'Fans ON in empty CAD-Hall' },
   ],
 
   water_records: [
