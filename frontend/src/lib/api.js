@@ -98,7 +98,9 @@ export const api = {
   runWasteAnalysis: (payload = {}) => http.post('/ai/waste-analysis', payload),
   getMonthlyReport: (month) =>
     http.get('/ai/report/monthly', { params: cleanParams({ month }) }),
-  chatAi: (message) => http.post('/ai/chat', { message }),
+  getWeeklyReport: () => http.get('/ai/report/weekly'),
+  refreshWeeklyReport: () => http.post('/ai/report/weekly/refresh'),
+  chatAi: (message, language) => http.post('/ai/chat', { message, language }),
 
   // Rankings / Leaderboard
   getLeaderboard: (params) =>

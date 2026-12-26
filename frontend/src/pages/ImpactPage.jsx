@@ -71,7 +71,25 @@ export function ImpactPage() {
   });
   const [selectedPresets, setSelectedPresets] = useState(['led', 'sensors', 'aerators']);
   const [preview, setPreview] = useState(null);
+  const [projectionMode, setProjectionMode] = useState('monthly');
   const [saving, setSaving] = useState(false);
+
+  async function loadLiveBaseline() {
+    try {
+      const res = await api.overview();
+      const ov = res.data;
+      if (ov) {
+        setSim((prev) => ({
+          ...prev,
+          baseline_kwh: Math.round(ov.electricity?.total_kwh || prev.baseline_kwh),
+          baseline_water_liters: Math.round(ov.water?.total_liters_consumed || prev.baseline_water_liters),
+        }));
+        pushToast('Live Baseline Loaded', 'Populated simulator with current campus electricity & water usage.', 'success');
+      }
+    } catch (err) {
+      pushToast('Load Failed', err.message, 'danger');
+    }
+  }
 
   // Verify modal (records actual measured & verified savings via PATCH /api/impact/:id/verify)
   const [verifyTarget, setVerifyTarget] = useState(null);
@@ -341,8 +359,16 @@ export function ImpactPage() {
             subtitle="Choose improvement presets or customize baseline & target reduction inputs"
             icon={SlidersHorizontal}
             iconTone="emerald"
+            action={
+              <button
+                type="button"
+                onClick={loadLiveBaseline}
+                className="rounded-lg border border-[#B7E4C7] bg-[#EEF9F0] hover:bg-[#D8F3DC] px-2.5 py-1 text-[11px] font-bold text-[#1B4332] transition-colors"
+              >
+                Use Live Campus Data
+              </button>
+            }
           />
-
           {/* Preset Improvement Chips */}
           <div className="mb-5">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#54675F] mb-2">
@@ -494,14 +520,35 @@ export function ImpactPage() {
         {/* Estimated Potential Preview + Before/After Summary */}
         <Card className="xl:col-span-2 bg-gradient-to-br from-[#1B4332] via-[#235340] to-[#2D6A4F] !border-[#1B4332] text-white flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-300/20 border border-amber-200/35 text-amber-100 text-[10.5px] font-bold uppercase tracking-wide">
                 <FlaskConical className="w-3 h-3" />
                 Estimated Potential
               </span>
-              <span className="text-[11px] text-[#D8F3DC]/70">Monthly preview</span>
+              <div className="inline-flex rounded-lg bg-white/10 p-0.5 text-[10.5px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setProjectionMode('monthly')}
+                  className={`px-2 py-0.5 rounded-md transition-colors ${
+                    projectionMode === 'monthly' ? 'bg-white text-[#1B4332]' : 'text-emerald-100'
+                  }`}
+                >
+                  Monthly
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setProjectionMode('annual')}
+                  className={`px-2 py-0.5 rounded-md transition-colors ${
+                    projectionMode === 'annual' ? 'bg-white text-[#1B4332]' : 'text-emerald-100'
+                  }`}
+                >
+                  Annual (12x)
+                </button>
+              </div>
             </div>
-            <h3 className="text-lg font-bold text-white mb-4">Projected Results Summary</h3>
+            <h3 className="text-lg font-bold text-white mb-4">
+              {projectionMode === 'annual' ? 'Projected Annual Results' : 'Projected Results Summary'}
+            </h3>
 
             <div className="space-y-3">
               <div className="rounded-xl bg-white/[0.1] border border-white/[0.14] p-4 flex items-center justify-between">
@@ -509,7 +556,11 @@ export function ImpactPage() {
                   <IndianRupee className="w-4 h-4" /> Est. Cost Savings
                 </span>
                 <span className="text-2xl font-extrabold text-[#D8F3DC] tabular-nums">
-                  {formatINR(preview?.estimated_cost_savings_inr || 0)}
+                  {formatINR(
+                    projectionMode === 'annual'
+                      ? preview?.annual_cost_savings_inr ?? (preview?.estimated_cost_savings_inr || 0) * 12
+                      : preview?.estimated_cost_savings_inr || 0
+                  )}
                 </span>
               </div>
 
@@ -517,13 +568,21 @@ export function ImpactPage() {
                 <div className="rounded-xl bg-white/[0.08] border border-white/[0.12] p-3">
                   <p className="text-[10.5px] text-[#D8F3DC]/75">Est. Energy Saved</p>
                   <p className="text-lg font-bold tabular-nums mt-0.5">
-                    {formatNumber(preview?.estimated_kwh_saved || 0)} kWh
+                    {formatNumber(
+                      projectionMode === 'annual'
+                        ? preview?.annual_kwh_saved ?? (preview?.estimated_kwh_saved || 0) * 12
+                        : preview?.estimated_kwh_saved || 0
+                    )} kWh
                   </p>
                 </div>
                 <div className="rounded-xl bg-white/[0.08] border border-white/[0.12] p-3">
                   <p className="text-[10.5px] text-[#D8F3DC]/75">Est. Water Saved</p>
                   <p className="text-lg font-bold tabular-nums mt-0.5">
-                    {formatNumber(preview?.estimated_water_saved_liters || 0)} L
+                    {formatNumber(
+                      projectionMode === 'annual'
+                        ? preview?.annual_water_saved_liters ?? (preview?.estimated_water_saved_liters || 0) * 12
+                        : preview?.estimated_water_saved_liters || 0
+                    )} L
                   </p>
                 </div>
               </div>
@@ -534,7 +593,12 @@ export function ImpactPage() {
                     <CloudOff className="w-3.5 h-3.5" /> Est. CO₂ Avoided
                   </p>
                   <p className="text-lg font-bold tabular-nums mt-0.5 text-[#95D5B2]">
-                    {formatNumber(preview?.co2_reduced_kg || 0, 1)} kg
+                    {formatNumber(
+                      projectionMode === 'annual'
+                        ? preview?.annual_co2_reduced_kg ?? (preview?.co2_reduced_kg || 0) * 12
+                        : preview?.co2_reduced_kg || 0,
+                      1
+                    )} kg
                   </p>
                 </div>
                 <div className="rounded-xl bg-[#D8F3DC]/18 border border-[#B7E4C7]/35 p-3">
@@ -542,7 +606,12 @@ export function ImpactPage() {
                     <Trees className="w-3.5 h-3.5" /> Trees Equivalent
                   </p>
                   <p className="text-lg font-bold tabular-nums mt-0.5 text-white">
-                    {formatNumber(preview?.trees_equivalent || 0, 1)} trees
+                    {formatNumber(
+                      projectionMode === 'annual'
+                        ? (preview?.trees_equivalent || 0) * 12
+                        : preview?.trees_equivalent || 0,
+                      1
+                    )} trees
                   </p>
                 </div>
               </div>

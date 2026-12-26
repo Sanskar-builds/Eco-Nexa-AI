@@ -32,12 +32,18 @@ async function tick() {
   const leak = Math.random() < 0.2;
 
   try {
+    const occupancy = Math.random() < 0.4 ? 0 : rand(5, 30);
+    const fanOn = Math.random() < 0.7;
+    const watts = fanOn ? rand(75, 380) : rand(5, 20);
+
     const elec = await postJson('/electricity', {
       department_id: dept.id,
       room_number: dept.room,
       month,
       kwh_used: spike ? rand(2300, 2700) : rand(1400, 1950),
       baseline_kwh: 1800,
+      watts,
+      occupancy,
     });
 
     const water = await postJson('/water', {
