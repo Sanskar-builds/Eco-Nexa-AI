@@ -79,6 +79,12 @@ export const api = {
     http.get('/electricity', { params: cleanParams(params) }),
   getUnusualElectricity: (params) =>
     http.get('/electricity/unusual', { params: cleanParams(params) }),
+  getApplianceStatus: () => http.get('/electricity/appliances'),
+  getElectricitySchedules: () => http.get('/electricity/schedules'),
+  addElectricitySchedule: (payload) => http.post('/electricity/schedules', payload),
+  getClassroomAlerts: (room_number) =>
+    http.get('/electricity/classroom-alerts', { params: cleanParams({ room_number }) }),
+  checkClassroomReadings: (payload) => http.post('/electricity/classroom-check', payload),
   addElectricity: (payload) => http.post('/electricity', payload),
 
   // Water
@@ -100,6 +106,10 @@ export const api = {
     http.get('/ai/report/monthly', { params: cleanParams({ month }) }),
   getWeeklyReport: () => http.get('/ai/report/weekly'),
   refreshWeeklyReport: () => http.post('/ai/report/weekly/refresh'),
+  exportReportCsvUrl: (month) => {
+    const qs = month ? `?month=${encodeURIComponent(month)}` : '';
+    return `${API_BASE}/ai/report/export${qs}`;
+  },
   chatAi: (message, language) => http.post('/ai/chat', { message, language }),
 
   // Rankings / Leaderboard
@@ -131,4 +141,8 @@ export const api = {
     http.get('/actions/history', {
       params: cleanParams({ complaint_id: complaintId }),
     }),
+  getQrRoomTemplate: (room) =>
+    http.get(`/actions/qr/${encodeURIComponent(room)}`),
+  submitQrComplaint: (room, payload) =>
+    http.post(`/actions/qr/${encodeURIComponent(room)}`, payload),
 };

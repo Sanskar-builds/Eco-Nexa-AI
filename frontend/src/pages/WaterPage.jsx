@@ -42,7 +42,15 @@ import {
 } from '../components/ui/EmptyState.jsx';
 
 export function WaterPage() {
-  const { departments, refreshTick, pushToast, triggerRefresh } = useCampus();
+  const {
+    departments,
+    refreshTick,
+    pushToast,
+    triggerRefresh,
+    liveWaterTanks,
+    socketConnected,
+  } = useCampus();
+  const [streamMode, setStreamMode] = useState(false);
 
   const [records, setRecords] = useState([]);
   const [tanks, setTanks] = useState([]);
@@ -143,10 +151,19 @@ export function WaterPage() {
     loadData();
   }, [loadData, refreshTick]);
 
-  const displayedTanks = useMemo(
-    () => (leakageOnly ? tanks.filter((t) => t.leakage_detected) : tanks),
-    [tanks, leakageOnly]
-  );
+  const displayedTanks = useMemo(() => {
+    let source = tanks;
+    if (streamMode && liveWaterTanks.length > 0) {
+      source = liveWaterTanks.map((lt) => ({
+        ...lt,
+        record_date: lt.timestamp ? lt.timestamp.slice(0, 10) : new Date().toISOString().slice(0, 10),
+      }));
+      if (deptFilter) {
+        source = source.filter((t) => String(t.department_id) === String(deptFilter));
+      }
+    }
+    return leakageOnly ? source.filter((t) => t.leakage_detected) : source;
+  }, [tanks, liveWaterTanks, streamMode, deptFilter, leakageOnly]);
 
   const lowLevelTanks = useMemo(
     () =>
@@ -326,6 +343,20 @@ export function WaterPage() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setStreamMode((v) => !v)}
+                  disabled={!socketConnected && liveWaterTanks.length === 0}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-bold border transition-colors ${
+                    streamMode
+                      ? 'bg-[#1B4332] text-white border-[#1B4332]'
+                      : 'bg-white text-[#1B4332] border-[#B7E4C7] hover:bg-[#EEF9F0]'
+                  }`}
+                  title="Switch between REST API snapshot and live 10s Socket.IO water-live-data stream"
+                >
+                  <Radio className={`w-3 h-3 ${streamMode ? 'animate-pulse text-[#95D5B2]' : ''}`} />
+                  {streamMode ? '10s Live Stream ON' : 'Use 10s Live Stream'}
+                </button>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF9F0] border border-[#B7E4C7] px-2.5 py-1 text-[10.5px] font-bold text-[#1B4332]">
                   <Radio className="w-3 h-3" />
                   LIVE: Level, Used &amp; Leaks

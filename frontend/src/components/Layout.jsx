@@ -10,6 +10,7 @@ import {
   Trophy,
   Calculator,
   ClipboardCheck,
+  Bell,
   Leaf,
   Menu,
   X,
@@ -50,6 +51,7 @@ const NAV_GROUPS = [
     items: [
       { to: '/leaderboard', label: 'Green Leaderboard', icon: Trophy },
       { to: '/actions', label: 'Actions & Issues', icon: ClipboardCheck },
+      { to: '/notifications', label: 'Notifications', icon: Bell },
     ],
   },
 ];
@@ -63,6 +65,7 @@ const PAGE_TITLES = {
   '/impact': { title: 'Impact Calculator', subtitle: 'Simulate savings, CO₂ reduction & verify outcomes' },
   '/leaderboard': { title: 'Green Leaderboard', subtitle: 'Department & class eco scores, badges & rewards' },
   '/actions': { title: 'Actions & Complaints', subtitle: 'Track reported issues from log to resolution' },
+  '/notifications': { title: 'Notification Center', subtitle: 'Live Socket.IO alerts, unread inbox & alert history' },
 };
 
 export function Layout({ children }) {

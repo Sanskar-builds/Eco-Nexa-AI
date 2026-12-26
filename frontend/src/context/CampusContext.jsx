@@ -13,6 +13,11 @@ export function CampusProvider({ children }) {
   const [refreshTick, setRefreshTick] = useState(0);
   const [toasts, setToasts] = useState([]);
   const [liveEvents, setLiveEvents] = useState([]);
+  // Live 10-second simulator streams from backend Socket.IO
+  const [liveBins, setLiveBins] = useState([]);
+  const [liveWaterTanks, setLiveWaterTanks] = useState([]);
+  const [liveElectricityRooms, setLiveElectricityRooms] = useState([]);
+  const [lastStreamAt, setLastStreamAt] = useState(null);
 
   const dismissToast = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -114,11 +119,55 @@ export function CampusProvider({ children }) {
       triggerRefresh();
     };
 
+    const onWasteLiveData = (bins) => {
+      if (Array.isArray(bins)) {
+        setLiveBins(bins);
+        setLastStreamAt(new Date().toISOString());
+      }
+    };
+
+    const onWaterLiveData = (tanks) => {
+      if (Array.isArray(tanks)) {
+        setLiveWaterTanks(tanks);
+        setLastStreamAt(new Date().toISOString());
+      }
+    };
+
+    const onElectricityLiveData = (rooms) => {
+      if (Array.isArray(rooms)) {
+        setLiveElectricityRooms(rooms);
+        setLastStreamAt(new Date().toISOString());
+      }
+    };
+
+    const onWaterLeakageAlert = (alert) => {
+      pushLiveEvent(
+        'water',
+        `Leakage alert: ${alert?.tank_name || 'Tank'}`,
+        alert?.message || `${alert?.liters_wasted || 0} L wasted`,
+        'danger'
+      );
+    };
+
+    const onClassroomPowerAlert = (alert) => {
+      pushLiveEvent(
+        'electricity',
+        `Classroom alert: ${alert?.room_number || 'Room'}`,
+        alert?.message || 'Power active outside schedule',
+        'warning'
+      );
+    };
+
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('iot:electricity', onElectricity);
     socket.on('iot:water', onWater);
     socket.on('iot:waste', onWaste);
+    socket.on('waste-live-data', onWasteLiveData);
+    socket.on('water-live-data', onWaterLiveData);
+    socket.on('electricity-live-data', onElectricityLiveData);
+    socket.on('water-leakage-alert', onWaterLeakageAlert);
+    socket.on('classroom-power-alert', onClassroomPowerAlert);
     socket.on('action:new_complaint', onNewComplaint);
     socket.on('action:updated', onActionUpdated);
 
@@ -130,6 +179,11 @@ export function CampusProvider({ children }) {
       socket.off('iot:electricity', onElectricity);
       socket.off('iot:water', onWater);
       socket.off('iot:waste', onWaste);
+      socket.off('waste-live-data', onWasteLiveData);
+      socket.off('water-live-data', onWaterLiveData);
+      socket.off('electricity-live-data', onElectricityLiveData);
+      socket.off('water-leakage-alert', onWaterLeakageAlert);
+      socket.off('classroom-power-alert', onClassroomPowerAlert);
       socket.off('action:new_complaint', onNewComplaint);
       socket.off('action:updated', onActionUpdated);
     };
@@ -145,6 +199,10 @@ export function CampusProvider({ children }) {
         socketConnected,
         refreshTick,
         liveEvents,
+        liveBins,
+        liveWaterTanks,
+        liveElectricityRooms,
+        lastStreamAt,
         toasts,
         dismissToast,
         pushToast,

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   Sparkles,
   Lightbulb,
@@ -8,8 +8,20 @@ import {
   Layers,
   LayoutDashboard,
   RefreshCw,
+  AlertTriangle,
 } from 'lucide-react';
 import { api } from '../lib/api.js';
+import {
+  createChatSession,
+  deriveSessionTitle,
+  loadChatSessions,
+  saveChatSessions,
+} from '../lib/aiChatStorage.js';
+import {
+  loadReviewedAlerts,
+  saveReviewedAlerts,
+  normalizeBackendAlerts,
+} from '../lib/aiAlertsHelper.js';
 import { useCampus } from '../context/CampusContext.jsx';
 import { SpotlightHero } from '../components/effects/SpotlightHero.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
@@ -27,6 +39,7 @@ import { cn } from '../lib/utils.js';
 const TABS = [
   { id: 'overview', label: 'Command Center', icon: LayoutDashboard },
   { id: 'suggestions', label: 'AI Suggestions', icon: Lightbulb },
+  { id: 'alerts', label: 'Anomaly Alerts', icon: AlertTriangle },
   { id: 'waste', label: 'Waste Analysis', icon: Recycle },
   { id: 'report', label: 'Monthly Reports', icon: FileText },
   { id: 'chat', label: 'AI Chatbot', icon: MessageSquare },
@@ -48,24 +61,48 @@ export function AiPage() {
   const [wasteError, setWasteError] = useState('');
   const [loadingWaste, setLoadingWaste] = useState(false);
 
-  // 3. Monthly Report (GET /api/ai/report/monthly?month=...)
+  // 3. Monthly & Weekly Reports (GET /api/ai/report/monthly & /api/ai/report/weekly)
   const [month, setMonth] = useState('2026-12');
   const [report, setReport] = useState(null);
   const [reportError, setReportError] = useState('');
   const [loadingReport, setLoadingReport] = useState(false);
+  const [weeklyReport, setWeeklyReport] = useState(null);
+  const [loadingWeekly, setLoadingWeekly] = useState(false);
 
-  // 4. AI Chatbot (POST /api/ai/chat) — strictly backend replies only
-  const [messages, setMessages] = useState([]);
+  // 4. AI Chatbot with persistent local chat history (POST /api/ai/chat — strictly backend replies)
+  const [sessions, setSessions] = useState(() => loadChatSessions());
+  const [activeSessionId, setActiveSessionId] = useState('');
   const [chatInput, setChatInput] = useState('');
   const [sending, setSending] = useState(false);
 
-  // 5. Combined Analysis, Alerts & Forecast (GET /api/ai/analysis + resource lists)
+  const activeSession =
+    sessions.find((s) => s.id === activeSessionId) || sessions[0] || null;
+
+  useEffect(() => {
+    if (!activeSessionId && sessions[0]?.id) {
+      setActiveSessionId(sessions[0].id);
+    }
+  }, [activeSessionId, sessions]);
+
+  useEffect(() => {
+    saveChatSessions(sessions);
+  }, [sessions]);
+
+  // 5. Combined Analysis, Real Backend Alerts & Forecast
   const [combinedAnalysis, setCombinedAnalysis] = useState(null);
   const [elecRows, setElecRows] = useState([]);
   const [waterRows, setWaterRows] = useState([]);
   const [combinedWasteRows, setCombinedWasteRows] = useState([]);
+  const [unusualElecRows, setUnusualElecRows] = useState([]);
+  const [classroomAlertRows, setClassroomAlertRows] = useState([]);
+  const [waterLeakRows, setWaterLeakRows] = useState([]);
+  const [reviewedMap, setReviewedMap] = useState(() => loadReviewedAlerts());
   const [combinedError, setCombinedError] = useState('');
   const [loadingCombined, setLoadingCombined] = useState(true);
+
+  useEffect(() => {
+    saveReviewedAlerts(reviewedMap);
+  }, [reviewedMap]);
 
   const fetchSuggestions = useCallback(() => {
     setLoadingSuggestions(true);
@@ -116,12 +153,18 @@ export function AiPage() {
       api.getElectricity(),
       api.getWater(),
       api.getWaste(),
+      api.getUnusualElectricity().catch(() => ({ data: [] })),
+      api.getClassroomAlerts().catch(() => ({ data: [] })),
+      api.getWaterLeakages().catch(() => ({ data: [] })),
     ])
-      .then(([aRes, eRes, wRes, wsRes]) => {
+      .then(([aRes, eRes, wRes, wsRes, ueRes, caRes, wlRes]) => {
         setCombinedAnalysis(aRes.data || null);
         setElecRows(eRes.data || []);
         setWaterRows(wRes.data || []);
         setCombinedWasteRows(wsRes.data || []);
+        setUnusualElecRows(ueRes.data || []);
+        setClassroomAlertRows(caRes.data || []);
+        setWaterLeakRows(wlRes.data || []);
       })
       .catch((err) => {
         setCombinedAnalysis(null);
@@ -136,37 +179,133 @@ export function AiPage() {
     fetchCombined();
   }, [fetchSuggestions, fetchCombined, refreshTick]);
 
+  const fetchWeeklyReport = useCallback(() => {
+    setLoadingWeekly(true);
+    api
+      .getWeeklyReport()
+      .then((res) => setWeeklyReport(res.data || null))
+      .catch(() => setWeeklyReport(null))
+      .finally(() => setLoadingWeekly(false));
+  }, []);
+
+  const handleRefreshWeekly = useCallback(() => {
+    setLoadingWeekly(true);
+    api
+      .refreshWeeklyReport()
+      .then((res) => {
+        setWeeklyReport(res.data || null);
+        pushToast('Weekly Report Refreshed', 'Updated from live backend scheduler.', 'success');
+      })
+      .catch((err) => pushToast('Refresh Failed', err.message, 'danger'))
+      .finally(() => setLoadingWeekly(false));
+  }, [pushToast]);
+
   // Lazy-load heavier tabs when opened
   useEffect(() => {
     if (tab === 'waste') fetchWasteAnalysis();
-    if (tab === 'report') fetchReport(month);
-  }, [tab, month, fetchWasteAnalysis, fetchReport, refreshTick]);
+    if (tab === 'report') {
+      fetchReport(month);
+      fetchWeeklyReport();
+    }
+  }, [tab, month, fetchWasteAnalysis, fetchReport, fetchWeeklyReport, refreshTick]);
+
+  function handleNewSession() {
+    const fresh = createChatSession();
+    setSessions((prev) => [fresh, ...prev]);
+    setActiveSessionId(fresh.id);
+    setChatInput('');
+  }
+
+  function handleDeleteSession(id) {
+    setSessions((prev) => {
+      const remaining = prev.filter((s) => s.id !== id);
+      if (remaining.length === 0) {
+        const fresh = createChatSession();
+        setActiveSessionId(fresh.id);
+        return [fresh];
+      }
+      if (id === activeSessionId) {
+        setActiveSessionId(remaining[0].id);
+      }
+      return remaining;
+    });
+  }
+
+  function handleClearSession() {
+    if (!activeSession) return;
+    const now = new Date().toISOString();
+    setSessions((prev) =>
+      prev.map((s) =>
+        s.id === activeSession.id
+          ? { ...s, title: 'New conversation', messages: [], updatedAt: now }
+          : s
+      )
+    );
+    pushToast('Conversation Cleared', 'Messages removed from current chat.', 'info');
+  }
 
   async function sendMessage(text) {
     const trimmed = (text ?? chatInput).trim();
-    if (!trimmed || sending) return;
-    setMessages((prev) => [...prev, { role: 'user', text: trimmed }]);
+    if (!trimmed || sending || !activeSession) return;
+
+    const targetId = activeSession.id;
+    const now = new Date().toISOString();
+    const userMsg = {
+      id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      role: 'user',
+      text: trimmed,
+      timestamp: now,
+    };
+
+    setSessions((prev) =>
+      prev.map((s) =>
+        s.id === targetId
+          ? {
+              ...s,
+              title: s.messages.length === 0 ? deriveSessionTitle(trimmed) : s.title,
+              messages: [...s.messages, userMsg],
+              updatedAt: now,
+            }
+          : s
+      )
+    );
     setChatInput('');
     setSending(true);
+
     try {
       const res = await api.chatAi(trimmed);
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: 'assistant',
-          source: res.source,
-          text: res.reply,
-        },
-      ]);
+      const replyNow = new Date().toISOString();
+      const botMsg = {
+        id: `a-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        role: 'assistant',
+        source: res.source,
+        text: res.reply,
+        timestamp: replyNow,
+      };
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === targetId
+            ? { ...s, messages: [...s.messages, botMsg], updatedAt: replyNow }
+            : s
+        )
+      );
     } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: 'assistant',
-          isError: true,
-          text: `Backend AI request failed: ${err.message}`,
-        },
-      ]);
+      const errNow = new Date().toISOString();
+      const errMsg = {
+        id: `e-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        role: 'assistant',
+        isError: true,
+        retryPrompt: trimmed,
+        text: `Backend AI request failed: ${err.message}`,
+        timestamp: errNow,
+      };
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === targetId
+            ? { ...s, messages: [...s.messages, errMsg], updatedAt: errNow }
+            : s
+        )
+      );
       pushToast('AI Chat Error', err.message, 'danger');
     } finally {
       setSending(false);
@@ -183,7 +322,41 @@ export function AiPage() {
   const activeSource =
     combinedAnalysis?.source || suggestionsData?.source || wasteAnalysis?.source || report?.source;
 
-  const unusualAlerts = combinedAnalysis?.unusual_consumption || [];
+  const handleMarkReviewed = useCallback(
+    (id) => {
+      setReviewedMap((prev) => ({ ...prev, [id]: new Date().toISOString() }));
+      pushToast('Alert Reviewed', 'Moved to Alert History (saved locally).', 'success');
+    },
+    [pushToast]
+  );
+
+  const handleReopenAlert = useCallback(
+    (id) => {
+      setReviewedMap((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+      pushToast('Alert Reopened', 'Restored to Active Alerts.', 'info');
+    },
+    [pushToast]
+  );
+
+  const unusualAlerts = useMemo(
+    () =>
+      normalizeBackendAlerts({
+        electricityAlerts: unusualElecRows,
+        waterLeakages: waterLeakRows,
+        classroomAlerts: classroomAlertRows,
+        aiUnusual: combinedAnalysis?.unusual_consumption || [],
+        wasteAnalysis,
+      }),
+    [unusualElecRows, waterLeakRows, classroomAlertRows, combinedAnalysis, wasteAnalysis]
+  );
+  const activeAlertCount = useMemo(
+    () => unusualAlerts.filter((a) => !reviewedMap[a.id]).length,
+    [unusualAlerts, reviewedMap]
+  );
   const forecast = combinedAnalysis?.forecast_next_month || null;
 
   // Combine strictly backend-returned recommendations (never invent fake items)
@@ -216,7 +389,7 @@ export function AiPage() {
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <div className="rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-center min-w-[82px]">
               <p className="text-[10px] text-[#D8F3DC]/75 uppercase font-semibold">Alerts</p>
-              <p className="text-xl font-extrabold tabular-nums text-white">{unusualAlerts.length}</p>
+              <p className="text-xl font-extrabold tabular-nums text-white">{activeAlertCount}</p>
             </div>
             <div className="rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-center min-w-[82px]">
               <p className="text-[10px] text-[#D8F3DC]/75 uppercase font-semibold">Actions</p>
@@ -285,7 +458,11 @@ export function AiPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <UnusualConsumptionAlertsPanel
               alerts={unusualAlerts}
+              reviewedMap={reviewedMap}
+              onMarkReviewed={handleMarkReviewed}
+              onReopen={handleReopenAlert}
               loading={loadingCombined}
+              compact
             />
             <RecommendedActionsPanel
               actions={recommendedActions}
@@ -305,11 +482,30 @@ export function AiPage() {
       )}
 
       {tab === 'suggestions' && (
-        <AiSuggestionsPanel
-          data={suggestionsData}
-          loading={loadingSuggestions}
-          error={suggestionsError}
-          onRetry={fetchSuggestions}
+        <div className="space-y-5">
+          <AiSuggestionsPanel
+            data={suggestionsData}
+            loading={loadingSuggestions}
+            error={suggestionsError}
+            onRetry={fetchSuggestions}
+          />
+          <UnusualConsumptionAlertsPanel
+            alerts={unusualAlerts}
+            reviewedMap={reviewedMap}
+            onMarkReviewed={handleMarkReviewed}
+            onReopen={handleReopenAlert}
+            loading={loadingCombined}
+          />
+        </div>
+      )}
+
+      {tab === 'alerts' && (
+        <UnusualConsumptionAlertsPanel
+          alerts={unusualAlerts}
+          reviewedMap={reviewedMap}
+          onMarkReviewed={handleMarkReviewed}
+          onReopen={handleReopenAlert}
+          loading={loadingCombined}
         />
       )}
 
@@ -330,16 +526,35 @@ export function AiPage() {
           report={report}
           loading={loadingReport}
           error={reportError}
-          onRetry={() => fetchReport(month)}
+          onGenerate={() => fetchReport(month)}
+          electricityRows={elecRows}
+          waterRows={waterRows}
+          wasteRows={combinedWasteRows}
+          weeklyReport={weeklyReport}
+          loadingWeekly={loadingWeekly}
+          onRefreshWeekly={handleRefreshWeekly}
+          onDownloadPdfToast={() =>
+            pushToast(
+              'Save as PDF Ready',
+              `Select "Save as PDF" in the print dialog for Eco-Nexa-AI-Report-${month}.pdf`,
+              'info'
+            )
+          }
         />
       )}
 
       {tab === 'chat' && (
         <AiChatbotPanel
-          messages={messages}
+          sessions={sessions}
+          activeSession={activeSession}
+          onSelectSession={setActiveSessionId}
+          onNewSession={handleNewSession}
+          onDeleteSession={handleDeleteSession}
+          onClearSession={handleClearSession}
           input={chatInput}
           onInputChange={setChatInput}
           onSend={sendMessage}
+          onRetry={sendMessage}
           sending={sending}
         />
       )}
@@ -363,7 +578,11 @@ export function AiPage() {
             </div>
             <UnusualConsumptionAlertsPanel
               alerts={unusualAlerts}
+              reviewedMap={reviewedMap}
+              onMarkReviewed={handleMarkReviewed}
+              onReopen={handleReopenAlert}
               loading={loadingCombined}
+              compact
             />
           </div>
           {combinedError && (

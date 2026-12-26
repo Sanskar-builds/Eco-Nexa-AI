@@ -75,7 +75,14 @@ const SCHEDULE_STATUS_TONE = {
 };
 
 export function WastePage() {
-  const { departments, refreshTick, pushToast, triggerRefresh } = useCampus();
+  const {
+    departments,
+    refreshTick,
+    pushToast,
+    triggerRefresh,
+    liveBins,
+    socketConnected,
+  } = useCampus();
   const { isDark } = useTheme();
   const pieColors = isDark ? PIE_COLORS_DARK : PIE_COLORS_LIGHT;
 
@@ -463,6 +470,54 @@ export function WastePage() {
             ))}
           </div>
         </div>
+      )}
+
+      {/* Live Backend Socket.IO Smart Dustbins Stream (waste-live-data every 10s) */}
+      {liveBins.length > 0 && (
+        <Card>
+          <CardHeader
+            title="Live Backend Smart-Bin Stream (5 Dustbins)"
+            subtitle="Real-time fill, wet & dry telemetry from Socket.IO waste-live-data (10s ticks)"
+            icon={Radio}
+            iconTone="emerald"
+            action={
+              <Badge tone={socketConnected ? 'emerald' : 'slate'} dot>
+                {socketConnected ? 'Live 10s Stream' : 'Reconnecting'}
+              </Badge>
+            }
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {liveBins.map((bin) => (
+              <div
+                key={bin.dustbinId}
+                className={`rounded-xl border p-3 text-xs space-y-1.5 ${
+                  bin.isFull
+                    ? 'bg-rose-50/70 border-rose-200'
+                    : 'bg-[#F8FAF9] border-[#E3E8E5]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="font-bold text-[#12211B] truncate">{bin.dustbinId}</span>
+                  <Badge tone={bin.isFull ? 'rose' : 'emerald'} className="!py-0 !px-1.5 !text-[10px]">
+                    {bin.fillLevel}%
+                  </Badge>
+                </div>
+                <p className="text-[10.5px] text-[#61736B] truncate">{bin.name}</p>
+                <div className="h-1.5 rounded-full bg-[#E3E8E5] overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      bin.isFull ? 'bg-rose-500' : bin.fillLevel >= 70 ? 'bg-amber-500' : 'bg-[#2D6A4F]'
+                    }`}
+                    style={{ width: `${Math.max(2, Math.min(100, bin.fillLevel || 0))}%` }}
+                  />
+                </div>
+                <p className="text-[10px] text-[#54675F] tabular-nums">
+                  W: {formatNumber(bin.wetWaste, 1)} · D: {formatNumber(bin.dryWaste, 1)} kg
+                </p>
+              </div>
+            ))}
+          </div>
+        </Card>
       )}
 
       {/* Animated Smart Bin Cards Section */}

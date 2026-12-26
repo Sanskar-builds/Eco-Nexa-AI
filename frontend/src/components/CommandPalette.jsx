@@ -11,6 +11,7 @@ import {
   Calculator,
   Trophy,
   ClipboardCheck,
+  Bell,
   LogIn,
   CornerDownLeft,
   AlertTriangle,
@@ -36,6 +37,7 @@ const COMMAND_ITEMS = [
   { id: 'page-impact', group: 'Pages', label: 'Impact Calculator', hint: 'Savings simulator & verified audits', route: '/impact', icon: Calculator, keywords: 'impact calculator savings co2 trees roi' },
   { id: 'page-leaderboard', group: 'Pages', label: 'Green Leaderboard', hint: 'Rankings, eco scores & rewards', route: '/leaderboard', icon: Trophy, keywords: 'leaderboard ranking green score badges rewards' },
   { id: 'page-actions', group: 'Pages', label: 'Actions & Issues', hint: 'Complaints, staff assign & history', route: '/actions', icon: ClipboardCheck, keywords: 'actions complaints tickets maintenance staff' },
+  { id: 'page-notifications', group: 'Pages', label: 'Notification Center', hint: 'Alerts, unread inbox & history', route: '/notifications', icon: Bell, keywords: 'notifications alerts bell unread history live' },
 
   // Dashboard Sections & Shortcuts
   { id: 'sec-alerts', group: 'Sections', label: 'Active Anomalies & Alerts', hint: 'Electricity spikes & water leakages', route: '/', icon: AlertTriangle, keywords: 'alerts anomalies spikes leakage warnings' },

@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react
 import { ShieldAlert, ArrowRight } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { CampusProvider } from './context/CampusContext.jsx';
+import { NotificationProvider } from './context/NotificationContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { Layout } from './components/Layout.jsx';
 import { ToastContainer } from './components/ToastContainer.jsx';
@@ -17,6 +18,7 @@ import { AiPage } from './pages/AiPage.jsx';
 import { LeaderboardPage } from './pages/LeaderboardPage.jsx';
 import { ImpactPage } from './pages/ImpactPage.jsx';
 import { ActionsPage } from './pages/ActionsPage.jsx';
+import { NotificationsPage } from './pages/NotificationsPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 
 function ShellRoute({ children }) {
@@ -60,19 +62,22 @@ export default function App() {
       <BrowserRouter>
         <AuthProvider>
           <CampusProvider>
-            <Routes>
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/" element={<ShellRoute><OverviewPage /></ShellRoute>} />
-              <Route path="/electricity" element={<ShellRoute><ElectricityPage /></ShellRoute>} />
-              <Route path="/water" element={<ShellRoute><WaterPage /></ShellRoute>} />
-              <Route path="/waste" element={<ShellRoute><WastePage /></ShellRoute>} />
-              <Route path="/ai" element={<ShellRoute><AiPage /></ShellRoute>} />
-              <Route path="/leaderboard" element={<ShellRoute><LeaderboardPage /></ShellRoute>} />
-              <Route path="/impact" element={<ShellRoute><ImpactPage /></ShellRoute>} />
-              <Route path="/actions" element={<ShellRoute><ActionsPage /></ShellRoute>} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-            <ToastContainer />
+            <NotificationProvider>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/" element={<ShellRoute><OverviewPage /></ShellRoute>} />
+                <Route path="/electricity" element={<ShellRoute><ElectricityPage /></ShellRoute>} />
+                <Route path="/water" element={<ShellRoute><WaterPage /></ShellRoute>} />
+                <Route path="/waste" element={<ShellRoute><WastePage /></ShellRoute>} />
+                <Route path="/ai" element={<ShellRoute><AiPage /></ShellRoute>} />
+                <Route path="/leaderboard" element={<ShellRoute><LeaderboardPage /></ShellRoute>} />
+                <Route path="/impact" element={<ShellRoute><ImpactPage /></ShellRoute>} />
+                <Route path="/actions" element={<ShellRoute><ActionsPage /></ShellRoute>} />
+                <Route path="/notifications" element={<ShellRoute><NotificationsPage /></ShellRoute>} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+              <ToastContainer />
+            </NotificationProvider>
           </CampusProvider>
         </AuthProvider>
       </BrowserRouter>

@@ -39,7 +39,14 @@ import {
 } from '../components/ui/EmptyState.jsx';
 
 export function ElectricityPage() {
-  const { departments, refreshTick, pushToast, triggerRefresh } = useCampus();
+  const {
+    departments,
+    refreshTick,
+    pushToast,
+    triggerRefresh,
+    liveElectricityRooms,
+    socketConnected,
+  } = useCampus();
 
   const [records, setRecords] = useState([]);
   const [unusualRecords, setUnusualRecords] = useState([]);
@@ -179,6 +186,57 @@ export function ElectricityPage() {
           badgeTone={unusualRecords.length > 0 ? 'danger' : 'success'}
         />
       </div>
+
+      {/* Live Backend Socket.IO Appliance Stream (electricity-live-data every 10s) */}
+      {liveElectricityRooms.length > 0 && (
+        <Card>
+          <CardHeader
+            title="Live Classroom Appliances (Socket.IO Stream)"
+            subtitle="Real-time fan/light/AC wattage & schedule check from electricity-live-data (10s ticks)"
+            icon={Zap}
+            iconTone="emerald"
+            action={
+              <Badge tone={socketConnected ? 'emerald' : 'slate'} dot>
+                {socketConnected ? 'Live 10s Stream' : 'Reconnecting'}
+              </Badge>
+            }
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {liveElectricityRooms.map((rm) => {
+              const isAlert = Boolean(rm.schedule_check?.alert_triggered);
+              const isOn = rm.appliance_state === 'ON' || Number(rm.watts || 0) > 0;
+              return (
+                <div
+                  key={`${rm.department_code}-${rm.room_number}`}
+                  className={`rounded-xl border p-3.5 text-xs space-y-1.5 ${
+                    isAlert
+                      ? 'bg-rose-50/70 border-rose-200'
+                      : 'bg-[#F8FAF9] border-[#E3E8E5]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-[#12211B] truncate">
+                      {rm.department_code} · {rm.room_number}
+                    </span>
+                    <Badge tone={isAlert ? 'rose' : isOn ? 'amber' : 'emerald'}>
+                      {isAlert ? 'After-Hours' : isOn ? 'ON' : 'OFF'}
+                    </Badge>
+                  </div>
+                  <p className="font-extrabold text-sm tabular-nums text-[#12211B]">
+                    {formatNumber(rm.watts || 0)} W{' '}
+                    <span className="text-[10.5px] font-normal text-[#61736B]">
+                      ({formatNumber(rm.kwh_used || 0, 1)} kWh est.)
+                    </span>
+                  </p>
+                  <p className="text-[10.5px] text-[#61736B] truncate">
+                    Occupancy: {rm.occupancy ?? 0} · {rm.status || rm.appliance_status || (isOn ? 'Active' : 'Idle')}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      )}
 
       {/* Interactive Electricity Room Heatmap (Simulated Sensor Data) */}
       <ElectricityRoomHeatmap />

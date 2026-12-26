@@ -1,7 +1,9 @@
-import { Lightbulb, RefreshCw } from 'lucide-react';
+import { Lightbulb, RefreshCw, ArrowRight, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Card, CardHeader } from '../ui/Card.jsx';
+import { Badge } from '../ui/Badge.jsx';
 import { LoadingState, EmptyState, secondaryBtnClass } from '../ui/EmptyState.jsx';
-import { EngineBadge, AiApiErrorState } from './AiShared.jsx';
+import { EngineBadge, EstimateBadge, AiApiErrorState } from './AiShared.jsx';
 
 export function AiSuggestionsPanel({ data, loading, error, onRetry }) {
   if (loading) {
@@ -48,6 +50,7 @@ export function AiSuggestionsPanel({ data, loading, error, onRetry }) {
         <div className="min-w-0 flex-1">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <EngineBadge source={data.source} />
+            <EstimateBadge label="Advisory · Verify Before Acting" />
           </div>
           <h2 className="text-xl font-bold tracking-tight">Resource-Saving AI Suggestions</h2>
           <p className="text-sm text-[#D8F3DC]/80 mt-1 max-w-2xl">
@@ -65,8 +68,8 @@ export function AiSuggestionsPanel({ data, loading, error, onRetry }) {
 
       <Card>
         <CardHeader
-          title="Actionable Recommendations"
-          subtitle="Returned live by GET /api/ai/suggestions"
+          title="Resource-Saving Suggestion Cards"
+          subtitle="Returned live by GET /api/ai/suggestions — recommendations are advisory, not verified savings"
           icon={Lightbulb}
           iconTone="emerald"
           action={
@@ -79,19 +82,38 @@ export function AiSuggestionsPanel({ data, loading, error, onRetry }) {
           }
         />
         {data.recommendations?.length > 0 ? (
-          <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {data.recommendations.map((rec, i) => (
-              <li
+              <div
                 key={i}
-                className="flex items-start gap-3 rounded-xl bg-[#F6FAF8] border border-[#E3E8E5] p-4 text-[13px] text-[#12211B]"
+                className="flex flex-col justify-between gap-3 rounded-2xl bg-[#F6FAF8] border border-[#E3E8E5] p-4 hover:border-[#2D6A4F]/50 transition-colors"
               >
-                <span className="w-7 h-7 rounded-lg bg-[#1B4332] text-[#D8F3DC] text-xs font-bold flex items-center justify-center shrink-0">
-                  {i + 1}
-                </span>
-                <span className="leading-relaxed">{rec}</span>
-              </li>
+                <div className="flex items-start gap-3">
+                  <span className="w-7 h-7 rounded-lg bg-[#1B4332] text-[#D8F3DC] text-xs font-bold flex items-center justify-center shrink-0">
+                    {i + 1}
+                  </span>
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge tone="emerald" className="!py-0 !px-1.5 !text-[10px]">
+                        <Sparkles className="w-2.5 h-2.5" aria-hidden="true" />
+                        Backend Suggestion
+                      </Badge>
+                    </div>
+                    <p className="text-[13px] text-[#12211B] leading-relaxed">{rec}</p>
+                  </div>
+                </div>
+                <div className="pt-2 border-t border-[#E3E8E5] flex items-center justify-between text-[11px]">
+                  <span className="text-[#73857D]">Estimate · Unverified</span>
+                  <Link
+                    to="/actions"
+                    className="inline-flex items-center gap-1 font-bold text-[#1B4332] hover:underline"
+                  >
+                    Create Action <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
             ))}
-          </ul>
+          </div>
         ) : (
           <EmptyState
             icon={Lightbulb}
