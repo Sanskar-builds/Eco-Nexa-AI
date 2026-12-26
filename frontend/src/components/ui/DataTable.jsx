@@ -15,10 +15,11 @@ export function DataTable({
   emptyTitle = 'No records found',
   emptyDescription = 'Try adjusting your filters or add a new entry.',
   rowClassName,
+  fillHeight = false,
   className = '',
 }) {
   return (
-    <Card className={className}>
+    <Card className={`${fillHeight ? 'flex flex-col h-full min-h-0' : ''} ${className}`}>
       {(title || subtitle || action) && (
         <CardHeader
           title={title}
@@ -38,7 +39,7 @@ export function DataTable({
           description={emptyDescription}
         />
       ) : (
-        <div className="overflow-x-auto -mx-5 px-5">
+        <div className={`overflow-auto -mx-5 px-5 ${fillHeight ? 'flex-1 min-h-0' : ''}`}>
           <table className="w-full text-sm border-collapse">
             <thead>
               <tr className="bg-[#F6F8F7] border-y border-[#E3E8E5] text-left text-[11px] font-bold uppercase tracking-wider text-[#54675F]">

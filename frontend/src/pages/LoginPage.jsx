@@ -221,12 +221,19 @@ export function LoginPage() {
               </p>
             </div>
 
-            {/* Clearly Labelled Demo Mode Banner */}
-            {isDemoAuth && (
+            {/* Auth Mode Banner */}
+            {isDemoAuth ? (
               <div className="mb-5 rounded-xl bg-[#EEF9F0] border border-[#B7E4C7] px-3.5 py-2.5 flex items-start gap-2.5">
                 <FlaskConical className="w-4 h-4 text-[#1B4332] shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="text-[11.5px] text-[#1B4332] leading-snug">
                   <strong className="font-bold">Demo Authentication Active:</strong> No real passwords are stored in the frontend. Select a role below or enter any valid email and 6+ character password.
+                </div>
+              </div>
+            ) : (
+              <div className="mb-5 rounded-xl bg-[#EEF9F0] border border-[#B7E4C7] px-3.5 py-2.5 flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#1B4332] shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="text-[11.5px] text-[#1B4332] leading-snug">
+                  <strong className="font-bold">Live Backend Auth Active:</strong> Authenticating via <code className="font-mono">POST /api/auth/login</code>. Seeded emails: <code className="font-mono">admin@ecocampus.edu</code> or <code className="font-mono">student@ecocampus.edu</code>.
                 </div>
               </div>
             )}
@@ -457,7 +464,7 @@ export function LoginPage() {
             )}
 
             <p className="mt-4 text-center text-[11px] text-[#73857D]">
-              Ready for real backend auth via <code className="font-mono bg-[#F2F5F3] px-1.5 py-0.5 rounded text-[#4B5D55]">VITE_AUTH_MODE=api</code>
+              Auth mode: <code className="font-mono bg-[#F2F5F3] px-1.5 py-0.5 rounded text-[#4B5D55]">VITE_AUTH_MODE={isDemoAuth ? 'demo' : 'api'}</code>
             </p>
           </div>
         </div>

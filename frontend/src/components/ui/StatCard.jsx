@@ -9,6 +9,7 @@ export function StatCard({
   tone = 'emerald',
   badge,
   badgeTone = 'neutral',
+  delay = 0,
 }) {
   const iconStyles = {
     emerald: 'bg-[#EEF9F0] text-[#1B4332] ring-[#D8F3DC]',
@@ -36,8 +37,10 @@ export function StatCard({
 
   return (
     <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, delay, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -2 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
       className="relative overflow-hidden bg-white rounded-2xl border border-[#E3E8E5] p-5 shadow-[0_1px_2px_rgba(27,67,50,0.04),0_4px_14px_rgba(27,67,50,0.03)] hover:border-[#B7E4C7] hover:shadow-[0_8px_24px_rgba(27,67,50,0.09)] transition-colors"
     >
       <span

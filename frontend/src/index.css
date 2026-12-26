@@ -26,7 +26,7 @@
   --color-ink-muted: #4b5d55;
   --color-ink-faint: #73857d;
 
-  /* Keep eco-* mapped to Forest/Light Green for seamless consistency */
+  /* eco-* semantic mapping */
   --color-eco-50: #eef9f0;
   --color-eco-100: #d8f3dc;
   --color-eco-200: #b7e4c7;
@@ -40,11 +40,60 @@
   --color-eco-950: #0e241b;
 }
 
+/* Semantic CSS variables for Light & Forest Night Dark Mode */
+:root {
+  --bg-canvas: #f5f7f6;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #f8faf9;
+  --bg-surface-subtle: #f2f5f3;
+  --bg-accent-soft: #eef9f0;
+  --bg-accent-soft-2: #d8f3dc;
+  --border-subtle: #e3e8e5;
+  --border-strong: #d4ddd8;
+  --border-accent: #2d6a4f;
+  --text-primary: #12211b;
+  --text-secondary: #4b5d55;
+  --text-muted: #61736b;
+  --text-faint: #73857d;
+  --chart-grid: #ebf1ee;
+  --chart-axis: #4b5d55;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: #dce4df;
+  --sidebar-bg: #1b4332;
+}
+
+html.dark {
+  --bg-canvas: #0a1511;
+  --bg-surface: #11211b;
+  --bg-surface-elevated: #162a22;
+  --bg-surface-subtle: #1a3027;
+  --bg-accent-soft: #173428;
+  --bg-accent-soft-2: #1f4435;
+  --border-subtle: #1f392f;
+  --border-strong: #2a4a3d;
+  --border-accent: #52b788;
+  --text-primary: #edf6f1;
+  --text-secondary: #b9cec4;
+  --text-muted: #93afa2;
+  --text-faint: #799689;
+  --chart-grid: #1e372d;
+  --chart-axis: #9eb9ac;
+  --chart-tooltip-bg: #13251e;
+  --chart-tooltip-border: #2a4a3d;
+  --sidebar-bg: #0c1b15;
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: var(--color-ink);
-    background-color: var(--color-canvas);
+    color: var(--text-primary);
+    background-color: var(--bg-canvas);
+  }
+
+  body {
+    color: var(--text-primary);
+    background-color: var(--bg-canvas);
+    transition: background-color 220ms ease, color 220ms ease;
   }
 
   button,
@@ -58,14 +107,256 @@
   }
 }
 
+/* Smooth theme transitions across surfaces, borders & text */
+html,
+body,
+header,
+main,
+aside,
+section,
+div,
+table,
+tr,
+td,
+th,
+input,
+select,
+textarea {
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+/* =========================================================================
+   Dark Mode Overrides (Forest Night SaaS Palette)
+   Keeps all existing Light Mode classes 100% untouched & readable in Dark!
+   ========================================================================= */
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/85 {
+  background-color: var(--bg-surface) !important;
+}
+
+html.dark .bg-\[\#F5F7F6\],
+html.dark .bg-\[\#F4F7F5\],
+html.dark .bg-\[\#F8FAF9\],
+html.dark .bg-\[\#F6F8F7\],
+html.dark .bg-\[\#F6FAF8\],
+html.dark .bg-\[\#F9FCFA\],
+html.dark .bg-\[\#FAFBFB\],
+html.dark .bg-\[\#F2F5F3\],
+html.dark .bg-\[\#F2F6F4\],
+html.dark .bg-\[\#EDF1EF\],
+html.dark .bg-\[\#EDF3F0\],
+html.dark .bg-\[\#FCFEFC\] {
+  background-color: var(--bg-surface-elevated) !important;
+}
+
+html.dark .bg-\[\#EEF9F0\],
+html.dark .bg-\[\#EEF9F0\]\/45,
+html.dark .bg-\[\#EEF9F0\]\/60,
+html.dark .bg-\[\#EEF9F0\]\/70 {
+  background-color: var(--bg-accent-soft) !important;
+}
+
+html.dark .hover\:bg-\[\#F5F7F6\]:hover,
+html.dark .hover\:bg-\[\#F8FAF9\]:hover,
+html.dark .hover\:bg-\[\#F2F5F3\]:hover,
+html.dark .hover\:bg-\[\#F2F6F4\]:hover,
+html.dark .hover\:bg-\[\#EEF9F0\]:hover {
+  background-color: var(--bg-surface-subtle) !important;
+}
+
+/* Dark sidebar stays deep pine */
+html.dark aside > div {
+  background-color: var(--sidebar-bg) !important;
+}
+
+/* Borders */
+html.dark .border-\[\#E3E8E5\],
+html.dark .border-\[\#E2EBE6\],
+html.dark .border-\[\#DCE4DF\],
+html.dark .border-\[\#D4DDD8\],
+html.dark .border-\[\#EDF1EF\],
+html.dark .border-\[\#EFF3F1\],
+html.dark .border-\[\#F0F4F2\],
+html.dark .border-\[\#D3E0D8\],
+html.dark .border-\[\#E7EFEA\],
+html.dark .border-\[\#D8E1DC\],
+html.dark .border-\[\#C7D6CE\],
+html.dark .border-\[\#D8F3DC\],
+html.dark .border-\[\#B7E4C7\] {
+  border-color: var(--border-subtle) !important;
+}
+
+html.dark .divide-\[\#F0F4F2\] > :not(:first-child),
+html.dark .divide-\[\#EFF3F1\] > :not(:first-child),
+html.dark .divide-\[\#EDF1EF\] > :not(:first-child) {
+  border-color: var(--border-subtle) !important;
+}
+
+/* Text colors (high contrast >= 4.5:1) */
+html.dark .text-\[\#12211B\],
+html.dark .text-\[\#0F241C\],
+html.dark .text-\[\#2E4038\],
+html.dark .text-\[\#374840\] {
+  color: var(--text-primary) !important;
+}
+
+html.dark .text-\[\#4B5D55\],
+html.dark .text-\[\#54675F\],
+html.dark .text-\[\#61736B\] {
+  color: var(--text-secondary) !important;
+}
+
+html.dark .text-\[\#73857D\],
+html.dark .text-\[\#8A9B93\],
+html.dark .text-\[\#A6B5AE\] {
+  color: var(--text-muted) !important;
+}
+
+html.dark .text-\[\#1B4332\],
+html.dark .text-\[\#2D6A4F\] {
+  color: #95d5b2 !important;
+}
+
+/* Keep light-green active sidebar pill text crisp & dark! */
+html.dark aside a.bg-\[\#D8F3DC\],
+html.dark aside a.bg-\[\#D8F3DC\] * {
+  color: #12211b !important;
+}
+
+/* Keep bright white buttons/text inside dark gradient cards readable */
+html.dark .bg-gradient-to-br .bg-white\/10,
+html.dark .bg-gradient-to-br .bg-white\/\[0\.08\],
+html.dark .bg-gradient-to-br .bg-white\/\[0\.1\],
+html.dark .bg-gradient-to-br .bg-white\/\[0\.12\],
+html.dark .bg-gradient-to-r .bg-white\/10 {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark .bg-\[\#D8F3DC\].text-\[\#1B4332\],
+html.dark .bg-\[\#D8F3DC\].text-\[\#1B4332\] * {
+  color: #12211b !important;
+}
+
+/* Semantic soft alert/status cards in dark mode */
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/70,
+html.dark .bg-rose-50\/50,
+html.dark .bg-rose-50\/45,
+html.dark .bg-rose-50\/25 {
+  background-color: rgba(159, 18, 57, 0.2) !important;
+}
+html.dark .border-rose-200,
+html.dark .border-rose-200\/80,
+html.dark .border-rose-200\/70,
+html.dark .border-rose-300 {
+  border-color: rgba(244, 63, 94, 0.4) !important;
+}
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-rose-900,
+html.dark .text-rose-950\/90 {
+  color: #fda4af !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/80,
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-50\/50,
+html.dark .bg-amber-50\/25 {
+  background-color: rgba(146, 64, 14, 0.22) !important;
+}
+html.dark .border-amber-200,
+html.dark .border-amber-200\/80,
+html.dark .border-amber-200\/70,
+html.dark .border-amber-300 {
+  border-color: rgba(245, 158, 11, 0.4) !important;
+}
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-900,
+html.dark .text-amber-950 {
+  color: #fcd34d !important;
+}
+
+html.dark .bg-sky-50,
+html.dark .bg-sky-50\/50 {
+  background-color: rgba(12, 74, 110, 0.28) !important;
+}
+html.dark .border-sky-200,
+html.dark .border-sky-200\/80,
+html.dark .border-sky-200\/70,
+html.dark .border-sky-300 {
+  border-color: rgba(56, 189, 248, 0.4) !important;
+}
+html.dark .text-sky-700,
+html.dark .text-sky-800,
+html.dark .text-sky-900 {
+  color: #7dd3fc !important;
+}
+
+html.dark .bg-violet-50 {
+  background-color: rgba(91, 33, 182, 0.24) !important;
+}
+html.dark .border-violet-200\/80,
+html.dark .border-violet-200\/70 {
+  border-color: rgba(167, 139, 250, 0.38) !important;
+}
+html.dark .text-violet-700,
+html.dark .text-violet-800 {
+  color: #c4b5fd !important;
+}
+
+/* Inputs, selects, textareas */
+html.dark input:not([type="checkbox"]):not([type="range"]),
+html.dark select,
+html.dark textarea {
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #7b988b;
+}
+
+/* Recharts dark-mode readability */
+html.dark .recharts-cartesian-grid line {
+  stroke: var(--chart-grid) !important;
+}
+
+html.dark .recharts-cartesian-axis-line {
+  stroke: var(--border-subtle) !important;
+}
+
+html.dark .recharts-cartesian-axis-tick-value,
+html.dark .recharts-text {
+  fill: var(--chart-axis) !important;
+}
+
+html.dark .recharts-legend-item-text {
+  color: #c5dad0 !important;
+}
+
+html.dark .recharts-default-tooltip {
+  background-color: var(--chart-tooltip-bg) !important;
+  border-color: var(--chart-tooltip-border) !important;
+  color: var(--text-primary) !important;
+}
+
+html.dark .recharts-tooltip-label,
+html.dark .recharts-tooltip-item {
+  color: var(--text-primary) !important;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Unified card elevation utility */
 .eco-card {
-  background-color: #ffffff;
-  border: 1px solid #e3e8e5;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 1rem;
   box-shadow: 0 1px 2px rgba(27, 67, 50, 0.04), 0 4px 14px rgba(27, 67, 50, 0.03);
 }
@@ -83,6 +374,10 @@
 ::-webkit-scrollbar-thumb {
   background: #cdd6d1;
   border-radius: 9999px;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #2b4a3d;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -169,9 +464,100 @@
   animation: water-shimmer 4s ease-in-out infinite;
 }
 
+/* =========================================================================
+   Customizable Dashboard Widgets (react-grid-layout)
+   Forest Green Light & Dark mode placeholder & resize handles
+   ========================================================================= */
+.eco-widget-grid .react-grid-item {
+  transition: transform 180ms ease, width 180ms ease, height 180ms ease;
+}
+
+.eco-widget-grid .react-grid-item.resizing,
+.eco-widget-grid .react-grid-item.react-draggable-dragging {
+  transition: none !important;
+  z-index: 25;
+}
+
+.eco-widget-grid .react-grid-item.react-draggable-dragging {
+  opacity: 0.94;
+  transform: scale(1.005);
+}
+
+.eco-widget-grid .react-grid-item.react-grid-placeholder {
+  background: rgba(82, 183, 136, 0.16) !important;
+  border: 2px dashed #2d6a4f !important;
+  border-radius: 1rem !important;
+  opacity: 1 !important;
+  z-index: 2;
+}
+
+html.dark .eco-widget-grid .react-grid-item.react-grid-placeholder {
+  background: rgba(82, 183, 136, 0.18) !important;
+  border-color: #74c69d !important;
+}
+
+.eco-widget-grid .react-grid-item > .react-resizable-handle {
+  width: 24px !important;
+  height: 24px !important;
+  right: 2px !important;
+  bottom: 2px !important;
+  opacity: 0;
+  z-index: 30;
+}
+
+.eco-widget-grid.widget-editing .react-grid-item > .react-resizable-handle {
+  opacity: 0.9 !important;
+}
+
+.eco-widget-grid:not(.widget-editing) .react-grid-item > .react-resizable-handle {
+  display: none !important;
+}
+
+.eco-widget-grid .react-grid-item > .react-resizable-handle::after {
+  content: "" !important;
+  right: 7px !important;
+  bottom: 7px !important;
+  width: 8px !important;
+  height: 8px !important;
+  border-right: 2.5px solid #2d6a4f !important;
+  border-bottom: 2.5px solid #2d6a4f !important;
+  border-radius: 0 0 2px 0;
+}
+
+html.dark .eco-widget-grid .react-grid-item > .react-resizable-handle::after {
+  border-right-color: #95d5b2 !important;
+  border-bottom-color: #95d5b2 !important;
+}
+
+/* Keep editing drag handle crisp in Dark Mode */
+html.dark .widget-drag-handle {
+  background-color: #173428 !important;
+  border-color: rgba(149, 213, 178, 0.45) !important;
+  color: #d8f3dc !important;
+}
+
+html.dark .widget-drag-handle * {
+  color: #d8f3dc !important;
+}
+
+html.dark .widget-drag-handle button:hover {
+  background-color: rgba(244, 63, 94, 0.25) !important;
+  color: #fda4af !important;
+}
+
+/* Ensure resize grip & smooth theme transition don't fight dragging */
+.eco-widget-grid .react-grid-item {
+  transition: transform 180ms ease, width 180ms ease, height 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.eco-widget-grid .react-grid-item > div {
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
 @media print {
   body {
     background: #ffffff !important;
+    color: #000000 !important;
   }
   .no-print {
     display: none !important;
