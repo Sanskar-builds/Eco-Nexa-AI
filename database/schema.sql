@@ -1,0 +1,60 @@
+CREATE DATABASE IF NOT EXISTS ecocampus_ai;
+USE ecocampus_ai;
+
+CREATE TABLE IF NOT EXISTS departments (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL UNIQUE,
+  code VARCHAR(20) NOT NULL UNIQUE,
+  building VARCHAR(120) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS electricity_records (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  department_id INT NOT NULL,
+  room_number VARCHAR(50) NOT NULL,
+  month VARCHAR(7) NOT NULL COMMENT 'YYYY-MM',
+  kwh_used DECIMAL(10, 2) NOT NULL,
+  baseline_kwh DECIMAL(10, 2) NOT NULL DEFAULT 0,
+  cost_inr DECIMAL(10, 2) NOT NULL DEFAULT 0,
+  is_unusual BOOLEAN DEFAULT FALSE,
+  alert_message VARCHAR(255) DEFAULT NULL,
+  recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS water_records (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  department_id INT NOT NULL,
+  tank_name VARCHAR(80) NOT NULL,
+  tank_level_percent DECIMAL(5, 2) NOT NULL,
+  liters_consumed DECIMAL(10, 2) NOT NULL,
+  liters_wasted DECIMAL(10, 2) NOT NULL DEFAULT 0,
+  leakage_detected BOOLEAN DEFAULT FALSE,
+  record_date DATE NOT NULL,
+  recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS waste_records (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  department_id INT NOT NULL,
+  wet_waste_kg DECIMAL(8, 2) NOT NULL DEFAULT 0,
+  dry_waste_kg DECIMAL(8, 2) NOT NULL DEFAULT 0,
+  recyclable_kg DECIMAL(8, 2) NOT NULL DEFAULT 0,
+  record_date DATE NOT NULL,
+  notes VARCHAR(255) DEFAULT NULL,
+  recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('student', 'staff', 'maintenance', 'admin') DEFAULT 'student',
+  department_id INT DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE SET NULL
+);
