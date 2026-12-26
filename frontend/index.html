@@ -10,6 +10,21 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <script>
+      // Prevent flash of wrong theme before React mounts
+      try {
+        var pref = localStorage.getItem('econexa_theme') || 'system';
+        var resolved =
+          pref === 'system'
+            ? window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
+            : pref;
+        document.documentElement.dataset.theme = resolved;
+        if (resolved === 'dark') document.documentElement.classList.add('dark');
+        document.documentElement.style.colorScheme = resolved;
+      } catch (e) {}
+    </script>
   </head>
   <body class="bg-[#F5F7F6] text-[#12211B] antialiased">
     <div id="root"></div>
