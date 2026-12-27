@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Download,
   FileDown,
@@ -39,6 +39,7 @@ import {
   secondaryBtnClass,
 } from '../ui/EmptyState.jsx';
 import { EngineBadge, AiApiErrorState } from './AiShared.jsx';
+import { SeriesFilterBar, resolveSingleSelection } from '../ui/SeriesFilterBar.jsx';
 import { cn } from '../../lib/utils.js';
 
 const MONTH_OPTIONS = [
@@ -92,6 +93,7 @@ export function AiMonthlyReportPanel({
   onDownloadPdfToast,
 }) {
   const { isDark } = useTheme();
+  const [selectedDeptMetric, setSelectedDeptMetric] = useState('electricity');
   const [selectedYear, selectedMonth] = String(month || '2026-12').split('-');
   const csvUrl = api.exportReportCsvUrl(month);
 
@@ -480,27 +482,28 @@ export function AiMonthlyReportPanel({
 
           {/* Department Comparison Chart */}
           {deptComparison.length > 0 && (
-            <div className="rounded-2xl border border-[#29293E] bg-white p-4 space-y-3">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-[#7C3AED]" aria-hidden="true" />
+                  <Building2 className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
                   <div>
                     <h3 className="text-sm font-bold text-[#F8FAFC]">Department Comparison</h3>
                     <p className="text-[11px] text-[#94A3B8]">
-                      Actual recorded usage (Electricity kWh, Water ÷10 L scaled, Waste kg)
+                      Actual recorded usage — select one colour series at a time
                     </p>
                   </div>
                 </div>
                 <ActualPill />
               </div>
-              <div className="w-full h-[250px]">
+              <div className="w-full h-[250px]" data-chart-stage="illumination-ready">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={deptComparison} barGap={4} accessibilityLayer>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-                    <XAxis dataKey="dept" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-                    <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
+                    <XAxis dataKey="dept" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+                    <YAxis tick={{ fill: '#82929E', fontSize: 11 }} axisLine={false} tickLine={false} />
                     <Tooltip
-                      contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }}
+                      cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+                      contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
                       formatter={(v, name) =>
                         name === 'Water (÷10 L)'
                           ? [`${formatNumber(v * 10)} L`, 'Water']
@@ -510,12 +513,28 @@ export function AiMonthlyReportPanel({
                       }
                     />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="electricity" name="Electricity (kWh)" fill="#D97706" radius={[4, 4, 0, 0]} maxBarSize={26} />
-                    <Bar dataKey="waterScaled" name="Water (÷10 L)" fill="#3B82F6" radius={[4, 4, 0, 0]} maxBarSize={26} />
-                    <Bar dataKey="waste" name="Waste (kg)" fill={isDark ? '#3B82F6' : '#7C3AED'} radius={[4, 4, 0, 0]} maxBarSize={26} />
+                    {selectedDeptMetric === 'electricity' && (
+                      <Bar dataKey="electricity" name="Electricity (kWh)" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={42} />
+                    )}
+                    {selectedDeptMetric === 'waterScaled' && (
+                      <Bar dataKey="waterScaled" name="Water (÷10 L)" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={42} />
+                    )}
+                    {selectedDeptMetric === 'waste' && (
+                      <Bar dataKey="waste" name="Waste (kg)" fill="#F472B6" radius={[6, 6, 0, 0]} maxBarSize={42} />
+                    )}
                   </BarChart>
                 </ResponsiveContainer>
               </div>
+              <SeriesFilterBar
+                items={[
+                  { id: 'electricity', label: 'Green · Electricity (kWh)', color: '#20D6A0' },
+                  { id: 'waterScaled', label: 'Yellow · Water (÷10 L)', color: '#FFB547' },
+                  { id: 'waste', label: 'Pink · Waste (kg)', color: '#F472B6' },
+                ]}
+                selectedId={selectedDeptMetric}
+                onSelect={(id) => setSelectedDeptMetric(resolveSingleSelection(id, ['electricity', 'waterScaled', 'waste']))}
+                ariaLabel="Select department comparison metric"
+              />
             </div>
           )}
 

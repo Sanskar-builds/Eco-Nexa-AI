@@ -39,23 +39,25 @@ import {
 import { api } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCampus } from '../context/CampusContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
 import { formatDateTime, formatNumber } from '../lib/format.js';
 import { getRoleConfig } from '../lib/roles.js';
 import { Badge, priorityTone, statusTone } from '../components/ui/Badge.jsx';
 import { EmptyState, LoadingState } from '../components/ui/EmptyState.jsx';
+import { SeriesFilterBar, resolveSingleSelection } from '../components/ui/SeriesFilterBar.jsx';
 
 const GOLD = '#D4AF37';
 const CHAMPAGNE = '#F2DFA8';
 const BRONZE = '#A77C16';
 const SLATE_GOLD = '#8C836B';
 
-function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104 }) {
+function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104, palette }) {
   const clamped = Math.max(0, Math.min(100, Number(value) || 0));
   const stroke = 8;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference - (clamped / 100) * circumference;
-  const gradId = `gold-ring-${label.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
+  const gradId = `ring-${label.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
 
   return (
     <div className="flex flex-col items-center text-center rounded-2xl border border-[#D4AF37]/15 bg-black/30 p-3.5 hover:border-[#D4AF37]/38 transition-colors">
@@ -63,9 +65,9 @@ function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104 }
         <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
           <defs>
             <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={BRONZE} />
-              <stop offset="50%" stopColor={GOLD} />
-              <stop offset="100%" stopColor={CHAMPAGNE} />
+              <stop offset="0%" stopColor={palette.deep} />
+              <stop offset="50%" stopColor={palette.primary} />
+              <stop offset="100%" stopColor={palette.secondary} />
             </linearGradient>
           </defs>
           <circle
@@ -73,7 +75,7 @@ function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104 }
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="rgba(212,175,55,0.14)"
+            stroke={palette.track}
             strokeWidth={stroke}
           />
           <circle
@@ -88,7 +90,7 @@ function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104 }
             strokeDashoffset={dashOffset}
             style={{
               transition: 'stroke-dashoffset 600ms cubic-bezier(0.16, 1, 0.3, 1)',
-              filter: 'drop-shadow(0 0 6px rgba(212,175,55,0.4))',
+              filter: `drop-shadow(0 0 6px ${palette.glow})`,
             }}
           />
         </svg>
@@ -179,6 +181,30 @@ function SectionCard({ title, subtitle, icon: Icon, action, children, className 
 
 export function OverviewPage() {
   const { user } = useAuth();
+  const { isPulse } = useTheme();
+  const palette = isPulse
+    ? {
+        primary: '#00E5FF',
+        secondary: '#00B8D4',
+        deep: '#008BA3',
+        muted: '#4A7385',
+        track: 'rgba(0,229,255,0.14)',
+        grid: 'rgba(0,229,255,0.09)',
+        glow: 'rgba(0,229,255,0.42)',
+        axis: '#82929E',
+        danger: '#FF5C6C',
+      }
+    : {
+        primary: GOLD,
+        secondary: CHAMPAGNE,
+        deep: BRONZE,
+        muted: SLATE_GOLD,
+        track: 'rgba(212,175,55,0.14)',
+        grid: 'rgba(212,175,55,0.12)',
+        glow: 'rgba(212,175,55,0.40)',
+        axis: '#A8A396',
+        danger: '#FB7185',
+      };
   const {
     health,
     departments,
@@ -196,6 +222,8 @@ export function OverviewPage() {
   const showSimulatedTag = health?.database !== 'mysql';
 
   const [now, setNow] = useState(() => new Date());
+  const [wasteBarSeries, setWasteBarSeries] = useState('wet');
+  const [weeklyBarSeries, setWeeklyBarSeries] = useState('electricity');
   const [electricity, setElectricity] = useState([]);
   const [water, setWater] = useState([]);
   const [waste, setWaste] = useState([]);
@@ -203,6 +231,7 @@ export function OverviewPage() {
   const [complaints, setComplaints] = useState([]);
   const [actionHistory, setActionHistory] = useState([]);
   const [leaderboard, setLeaderboard] = useState([]);
+  const [aiSuggestions, setAiSuggestions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -222,8 +251,9 @@ export function OverviewPage() {
       api.getComplaints(),
       api.getActionHistory(),
       api.getLeaderboard(),
+      api.getAiSuggestions().catch(() => ({ data: null })),
     ])
-      .then(([eRes, wRes, wsRes, tRes, cRes, hRes, lRes]) => {
+      .then(([eRes, wRes, wsRes, tRes, cRes, hRes, lRes, aiRes]) => {
         setElectricity(eRes.data || []);
         setWater(wRes.data || []);
         setWaste(wsRes.data || []);
@@ -231,6 +261,12 @@ export function OverviewPage() {
         setComplaints(cRes.data || []);
         setActionHistory(hRes.data || []);
         setLeaderboard(lRes.data || []);
+        const rawSuggestions =
+          aiRes?.data?.suggestions ||
+          aiRes?.data?.recommendations ||
+          aiRes?.data?.recommended_actions ||
+          [];
+        setAiSuggestions(Array.isArray(rawSuggestions) ? rawSuggestions : []);
       })
       .catch((err) => setError(err.message || 'Unable to load live campus data.'))
       .finally(() => setLoading(false));
@@ -511,7 +547,7 @@ export function OverviewPage() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/12 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#F2DFA8]">
                 <Sparkles className="w-3 h-3 text-[#D4AF37]" aria-hidden="true" />
-                Good Morning, Admin
+                Good Morning, {user?.name || 'Admin'}
               </span>
               {showSimulatedTag ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
@@ -532,7 +568,7 @@ export function OverviewPage() {
             </div>
 
             <h2 className="login-gold-heading text-2xl font-extrabold tracking-tight sm:text-3xl">
-              EcoCampus AI Dashboard
+              Eco-Nexa AI Dashboard
             </h2>
             <p className="text-xs text-[#A8A396] max-w-2xl">
               Real-time campus sustainability command view powered by backend REST APIs and live Socket.IO telemetry streams.
@@ -649,16 +685,16 @@ export function OverviewPage() {
                 <AreaChart data={elecSeries} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                   <defs>
                     <linearGradient id="goldElecGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={GOLD} stopOpacity={0.42} />
-                      <stop offset="95%" stopColor={GOLD} stopOpacity={0.02} />
+                      <stop offset="5%" stopColor={palette.primary} stopOpacity={0.40} />
+                      <stop offset="95%" stopColor={palette.primary} stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(212,175,55,0.12)" />
-                  <XAxis dataKey="name" tick={{ fill: '#A8A396', fontSize: 10 }} />
-                  <YAxis tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
+                  <XAxis dataKey="name" tick={{ fill: palette.axis, fontSize: 10 }} />
+                  <YAxis tick={{ fill: palette.axis, fontSize: 10 }} />
                   <Tooltip />
-                  <Area type="monotone" dataKey="actual" name="Actual kWh" stroke={GOLD} strokeWidth={2.2} fill="url(#goldElecGrad)" />
-                  <Line type="monotone" dataKey="baseline" name="Baseline kWh" stroke={CHAMPAGNE} strokeDasharray="4 4" strokeWidth={1.6} dot={false} />
+                  <Area type="monotone" dataKey="actual" name="Actual kWh" stroke={palette.primary} strokeWidth={2.2} fill="url(#goldElecGrad)" />
+                  <Line type="monotone" dataKey="baseline" name="Baseline kWh" stroke={palette.secondary} strokeDasharray="4 4" strokeWidth={1.6} dot={false} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -685,16 +721,16 @@ export function OverviewPage() {
                 <AreaChart data={waterSeries} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                   <defs>
                     <linearGradient id="goldWaterGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={CHAMPAGNE} stopOpacity={0.38} />
-                      <stop offset="95%" stopColor={CHAMPAGNE} stopOpacity={0.02} />
+                      <stop offset="5%" stopColor={palette.secondary} stopOpacity={0.38} />
+                      <stop offset="95%" stopColor={palette.secondary} stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(212,175,55,0.12)" />
-                  <XAxis dataKey="name" tick={{ fill: '#A8A396', fontSize: 10 }} />
-                  <YAxis tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
+                  <XAxis dataKey="name" tick={{ fill: palette.axis, fontSize: 10 }} />
+                  <YAxis tick={{ fill: palette.axis, fontSize: 10 }} />
                   <Tooltip />
-                  <Area type="monotone" dataKey="liters" name="Consumed (L)" stroke={CHAMPAGNE} strokeWidth={2.2} fill="url(#goldWaterGrad)" />
-                  <Line type="monotone" dataKey="wasted" name="Wasted (L)" stroke="#FB7185" strokeWidth={1.8} dot={{ r: 2.5 }} />
+                  <Area type="monotone" dataKey="liters" name="Consumed (L)" stroke={palette.secondary} strokeWidth={2.2} fill="url(#goldWaterGrad)" />
+                  <Line type="monotone" dataKey="wasted" name="Wasted (L)" stroke={palette.danger} strokeWidth={1.8} dot={{ r: 2.5 }} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -716,29 +752,37 @@ export function OverviewPage() {
           ) : !canSeeWaste || wasteDeptSeries.length === 0 ? (
             <EmptyState icon={Recycle} title="No waste series" description="No readings accessible for your role." />
           ) : (
-            <div className="h-[240px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={wasteDeptSeries} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="goldBarA" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={CHAMPAGNE} />
-                      <stop offset="100%" stopColor={GOLD} />
-                    </linearGradient>
-                    <linearGradient id="goldBarB" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={GOLD} />
-                      <stop offset="100%" stopColor={BRONZE} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(212,175,55,0.12)" />
-                  <XAxis dataKey="dept" tick={{ fill: '#A8A396', fontSize: 10 }} />
-                  <YAxis tick={{ fill: '#A8A396', fontSize: 10 }} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: '10.5px' }} />
-                  <Bar dataKey="wet" name="Wet (kg)" fill="url(#goldBarA)" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="dry" name="Dry (kg)" fill={SLATE_GOLD} radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="recyclable" name="Recycled (kg)" fill="url(#goldBarB)" radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="space-y-2.5">
+              <div className="h-[215px] w-full" data-chart-stage="illumination-ready">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={wasteDeptSeries} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} vertical={false} />
+                    <XAxis dataKey="dept" tick={{ fill: palette.axis, fontSize: 10 }} />
+                    <YAxis tick={{ fill: palette.axis, fontSize: 10 }} />
+                    <Tooltip cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }} />
+                    <Legend wrapperStyle={{ fontSize: '10.5px' }} />
+                    {wasteBarSeries === 'wet' && (
+                      <Bar dataKey="wet" name="Wet (kg)" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                    )}
+                    {wasteBarSeries === 'dry' && (
+                      <Bar dataKey="dry" name="Dry (kg)" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                    )}
+                    {wasteBarSeries === 'recyclable' && (
+                      <Bar dataKey="recyclable" name="Recycled (kg)" fill="#F472B6" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                    )}
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <SeriesFilterBar
+                items={[
+                  { id: 'wet', label: 'Green · Wet', color: '#20D6A0' },
+                  { id: 'dry', label: 'Yellow · Dry', color: '#FFB547' },
+                  { id: 'recyclable', label: 'Pink · Recycled', color: '#F472B6' },
+                ]}
+                selectedId={wasteBarSeries}
+                onSelect={(id) => setWasteBarSeries(resolveSingleSelection(id, ['wet', 'dry', 'recyclable']))}
+                ariaLabel="Select overview waste colour"
+              />
             </div>
           )}
         </SectionCard>
@@ -757,26 +801,41 @@ export function OverviewPage() {
           ) : weeklyActivity.length === 0 ? (
             <EmptyState icon={BarChart3} title="No dated activity yet" description="Submit readings to populate daily bars." />
           ) : (
-            <div className="h-[250px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={weeklyActivity} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="weeklyGoldBar" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={CHAMPAGNE} />
-                      <stop offset="100%" stopColor={BRONZE} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(212,175,55,0.12)" />
-                  <XAxis dataKey="label" tick={{ fill: '#A8A396', fontSize: 10 }} />
-                  <YAxis allowDecimals={false} tick={{ fill: '#A8A396', fontSize: 10 }} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: '10.5px' }} />
-                  <Bar dataKey="electricity" name="Elec" stackId="a" fill="url(#weeklyGoldBar)" />
-                  <Bar dataKey="water" name="Water" stackId="a" fill={GOLD} />
-                  <Bar dataKey="waste" name="Waste" stackId="a" fill={SLATE_GOLD} />
-                  <Bar dataKey="actions" name="Tickets" stackId="a" fill="#6F6A5E" radius={[5, 5, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="space-y-2.5">
+              <div className="h-[220px] w-full" data-chart-stage="illumination-ready">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={weeklyActivity} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} vertical={false} />
+                    <XAxis dataKey="label" tick={{ fill: palette.axis, fontSize: 10 }} />
+                    <YAxis allowDecimals={false} tick={{ fill: palette.axis, fontSize: 10 }} />
+                    <Tooltip cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }} />
+                    <Legend wrapperStyle={{ fontSize: '10.5px' }} />
+                    {weeklyBarSeries === 'electricity' && (
+                      <Bar dataKey="electricity" name="Elec" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                    )}
+                    {weeklyBarSeries === 'water' && (
+                      <Bar dataKey="water" name="Water" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                    )}
+                    {weeklyBarSeries === 'waste' && (
+                      <Bar dataKey="waste" name="Waste" fill="#F472B6" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                    )}
+                    {weeklyBarSeries === 'actions' && (
+                      <Bar dataKey="actions" name="Tickets" fill="#00E5FF" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                    )}
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <SeriesFilterBar
+                items={[
+                  { id: 'electricity', label: 'Elec', color: '#20D6A0' },
+                  { id: 'water', label: 'Water', color: '#FFB547' },
+                  { id: 'waste', label: 'Waste', color: '#F472B6' },
+                  { id: 'actions', label: 'Tickets', color: '#00E5FF' },
+                ]}
+                selectedId={weeklyBarSeries}
+                onSelect={(id) => setWeeklyBarSeries(resolveSingleSelection(id, ['electricity', 'water', 'waste', 'actions']))}
+                ariaLabel="Select weekly activity colour"
+              />
             </div>
           )}
         </SectionCard>
@@ -792,21 +851,25 @@ export function OverviewPage() {
               value={recyclingRate}
               label="Recycling Rate"
               sublabel={`${formatNumber(totalRecycledKg, 0)} kg diverted`}
+              palette={palette}
             />
             <GoldProgressRing
               value={avgTankLevel}
               label="Avg Tank Level"
               sublabel={`${tanks.length} tanks live`}
+              palette={palette}
             />
             <GoldProgressRing
               value={ticketResolutionRate}
               label="Ticket Closure"
               sublabel={`${resolvedCount}/${complaints.length} resolved`}
+              palette={palette}
             />
             <GoldProgressRing
               value={topEcoScore}
               label="Top Eco Score"
               sublabel={leaderboard[0]?.department_code || 'Backend'}
+              palette={palette}
             />
           </div>
         </SectionCard>
@@ -832,14 +895,14 @@ export function OverviewPage() {
                 <BarChart data={sustainabilitySeries} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                   <defs>
                     <linearGradient id="scoreGoldGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={CHAMPAGNE} />
-                      <stop offset="60%" stopColor={GOLD} />
-                      <stop offset="100%" stopColor={BRONZE} />
+                      <stop offset="0%" stopColor={palette.primary} />
+                      <stop offset="60%" stopColor={palette.secondary} />
+                      <stop offset="100%" stopColor={palette.deep} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(212,175,55,0.12)" />
-                  <XAxis dataKey="dept" tick={{ fill: '#A8A396', fontSize: 10 }} />
-                  <YAxis domain={[0, 100]} tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
+                  <XAxis dataKey="dept" tick={{ fill: palette.axis, fontSize: 10 }} />
+                  <YAxis domain={[0, 100]} tick={{ fill: palette.axis, fontSize: 10 }} />
                   <Tooltip />
                   <Bar dataKey="score" name="Eco Score" fill="url(#scoreGoldGrad)" radius={[8, 8, 0, 0]} />
                 </BarChart>
@@ -1093,6 +1156,85 @@ export function OverviewPage() {
           </div>
         </SectionCard>
       </div>
+
+      {/* Recommendations & Action Suggestions (Backend AI — zero fabricated items) */}
+      <SectionCard
+        title="Recommendations & Action Suggestions"
+        subtitle="Prioritized sustainability suggestions returned live by GET /api/ai/suggestions"
+        icon={Sparkles}
+        action={
+          <div className="flex items-center gap-3">
+            <Link
+              to="/actions"
+              className="text-[11px] font-semibold text-[#D4CFC0] hover:text-white inline-flex items-center gap-1"
+            >
+              Action Queue <ArrowRight className="w-3 h-3" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/ai?tab=suggestions"
+              className="text-[11px] font-semibold text-[#F2DFA8] hover:text-white inline-flex items-center gap-1"
+            >
+              Open AI Center <ArrowRight className="w-3 h-3" aria-hidden="true" />
+            </Link>
+          </div>
+        }
+      >
+        {loading ? (
+          <LoadingState label="Loading recommendations from backend AI..." />
+        ) : aiSuggestions.length === 0 ? (
+          <EmptyState
+            icon={Sparkles}
+            title="No active recommendations returned"
+            description="When GET /api/ai/suggestions returns action items based on live campus readings, they will appear here automatically."
+          />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+            {aiSuggestions.slice(0, 6).map((item, idx) => {
+              const title =
+                typeof item === 'string'
+                  ? item
+                  : item.title || item.action || item.recommendation || item.message || `Suggestion ${idx + 1}`;
+              const detail =
+                typeof item === 'object' && item !== null
+                  ? item.description || item.reason || item.impact || item.category || ''
+                  : '';
+              const category =
+                typeof item === 'object' && item !== null
+                  ? item.category || item.resource || item.priority || 'Backend AI'
+                  : 'Backend AI';
+              return (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-[#D4AF37]/18 bg-black/30 p-3.5 flex items-start gap-3 hover:border-[#D4AF37]/40 transition-colors"
+                >
+                  <span className="w-6 h-6 rounded-lg border border-[#D4AF37]/35 bg-[#D4AF37]/12 text-[#F2DFA8] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                    {idx + 1}
+                  </span>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <p className="text-xs font-semibold text-[#F8F6F0] leading-snug">
+                      {title}
+                    </p>
+                    {detail && detail !== title && (
+                      <p className="text-[11px] text-[#9E9B90] leading-relaxed line-clamp-2">
+                        {detail}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                      <Badge tone="amber">{category}</Badge>
+                      <Link
+                        to="/actions"
+                        className="text-[10.5px] font-semibold text-[#F2DFA8] hover:text-white inline-flex items-center gap-0.5"
+                      >
+                        Create Ticket <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </SectionCard>
     </div>
   );
 }

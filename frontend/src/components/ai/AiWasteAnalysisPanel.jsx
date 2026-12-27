@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Building2, Recycle, RefreshCw } from 'lucide-react';
 import {
   BarChart,
@@ -15,9 +15,11 @@ import { Card, CardHeader } from '../ui/Card.jsx';
 import { ChartCard } from '../ui/ChartCard.jsx';
 import { LoadingState, EmptyState, secondaryBtnClass } from '../ui/EmptyState.jsx';
 import { EngineBadge, AiApiErrorState } from './AiShared.jsx';
+import { SeriesFilterBar, resolveSingleSelection } from '../ui/SeriesFilterBar.jsx';
 
 export function AiWasteAnalysisPanel({ analysis, wasteRecords = [], loading, error, onRetry }) {
   const { isDark } = useTheme();
+  const [selectedWasteMetric, setSelectedWasteMetric] = useState('wet');
 
   const wasteByDept = useMemo(() => {
     const map = new Map();
@@ -145,19 +147,38 @@ export function AiWasteAnalysisPanel({ analysis, wasteRecords = [], loading, err
               </button>
             )
           }
+          footer={
+            <SeriesFilterBar
+              items={[
+                { id: 'wet', label: 'Green · Wet (kg)', color: '#20D6A0' },
+                { id: 'dry', label: 'Yellow · Dry (kg)', color: '#FFB547' },
+                { id: 'recyclable', label: 'Pink · Recyclable (kg)', color: '#F472B6' },
+              ]}
+              selectedId={selectedWasteMetric}
+              onSelect={(id) => setSelectedWasteMetric(resolveSingleSelection(id, ['wet', 'dry', 'recyclable']))}
+              ariaLabel="Select AI waste chart series"
+            />
+          }
         >
           <BarChart data={wasteByDept} barGap={4} accessibilityLayer>
-            <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-            <XAxis dataKey="dept" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-            <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
+            <XAxis dataKey="dept" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+            <YAxis tick={{ fill: '#82929E', fontSize: 11.5 }} axisLine={false} tickLine={false} />
             <Tooltip
-              contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }}
+              cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+              contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
               formatter={(v, n) => [`${formatNumber(v, 1)} kg`, n]}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="wet" name="Wet (kg)" stackId="a" fill={isDark ? '#8B5CF6' : '#7C3AED'} maxBarSize={40} />
-            <Bar dataKey="dry" name="Dry (kg)" stackId="a" fill={isDark ? '#94A3B8' : '#94A3B8'} maxBarSize={40} />
-            <Bar dataKey="recyclable" name="Recyclable (kg)" fill={isDark ? '#C4B5FD' : '#3B82F6'} radius={[6, 6, 0, 0]} maxBarSize={32} />
+            {selectedWasteMetric === 'wet' && (
+              <Bar dataKey="wet" name="Wet (kg)" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={42} />
+            )}
+            {selectedWasteMetric === 'dry' && (
+              <Bar dataKey="dry" name="Dry (kg)" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={42} />
+            )}
+            {selectedWasteMetric === 'recyclable' && (
+              <Bar dataKey="recyclable" name="Recyclable (kg)" fill="#F472B6" radius={[6, 6, 0, 0]} maxBarSize={42} />
+            )}
           </BarChart>
         </ChartCard>
 

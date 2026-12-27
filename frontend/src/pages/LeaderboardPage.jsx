@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   Trophy,
   Award,
@@ -12,6 +12,10 @@ import {
   ServerOff,
   TrendingUp,
   Users,
+  ChevronDown,
+  ChevronUp,
+  ArrowUpRight,
+  ArrowDownRight,
 } from 'lucide-react';
 import {
   LineChart,
@@ -69,6 +73,7 @@ export function LeaderboardPage() {
 
   const [tab, setTab] = useState('departments');
   const [competitionMode, setCompetitionMode] = useState('monthly'); // 'monthly' (live) | 'weekly' (demo)
+  const [expandedDeptKey, setExpandedDeptKey] = useState(null);
   const [monthFilter, setMonthFilter] = useState('');
   const [deptRankings, setDeptRankings] = useState([]);
   const [classRankings, setClassRankings] = useState([]);
@@ -110,13 +115,51 @@ export function LeaderboardPage() {
     loadData();
   }, [loadData, refreshTick]);
 
-  // Monthly uses live backend rankings directly; Weekly falls back to clearly labelled DEMO dataset
+  // Strictly rank highest points -> Rank #1 automatically whenever points change
   const isWeeklyDemo = competitionMode === 'weekly';
-  const activeDeptRows = isWeeklyDemo
-    ? DEMO_DEPARTMENT_RANKINGS.weekly
-    : deptRankings;
+  const activeDeptRows = useMemo(() => {
+    const base = isWeeklyDemo ? DEMO_DEPARTMENT_RANKINGS.weekly : deptRankings;
+    return [...base]
+      .sort((a, b) => Number(b.total_eco_score || 0) - Number(a.total_eco_score || 0))
+      .map((row, idx) => ({ ...row, rank: idx + 1 }));
+  }, [isWeeklyDemo, deptRankings]);
+  const sortedClassRankings = useMemo(
+    () =>
+      [...classRankings]
+        .sort((a, b) => Number(b.total_eco_score || 0) - Number(a.total_eco_score || 0))
+        .map((row, idx) => ({ ...row, rank: idx + 1 })),
+    [classRankings]
+  );
+
+  // Group backend classes strictly per department, sorted descending (highest = #1)
+  const classesByDept = useMemo(() => {
+    const map = new Map();
+    if (isWeeklyDemo) return map;
+    activeDeptRows.forEach((dept) => {
+      const deptKey = String(dept.department_code || dept.department_id || dept.id);
+      const matched = sortedClassRankings
+        .filter((cls) => {
+          if (dept.department_id != null && cls.department_id != null) {
+            return String(cls.department_id) === String(dept.department_id);
+          }
+          return (
+            dept.department_code &&
+            cls.department_code &&
+            String(cls.department_code).toUpperCase() === String(dept.department_code).toUpperCase()
+          );
+        })
+        .sort((a, b) => Number(b.total_eco_score || 0) - Number(a.total_eco_score || 0))
+        .map((cls, idx) => ({ ...cls, deptRank: idx + 1 }));
+      map.set(deptKey, matched);
+    });
+    return map;
+  }, [activeDeptRows, sortedClassRankings, isWeeklyDemo]);
+
+  const toggleDeptExpand = useCallback((deptKey) => {
+    setExpandedDeptKey((prev) => (prev === deptKey ? null : deptKey));
+  }, []);
   const activeRewardsRows = isWeeklyDemo
-    ? DEMO_DEPARTMENT_RANKINGS.weekly
+    ? activeDeptRows
     : rewards;
   const champion = activeDeptRows[0] || null;
   const top3 = activeDeptRows.slice(0, 3);
@@ -358,102 +401,326 @@ export function LeaderboardPage() {
               })}
             </div>
 
-            {/* Department Rankings Table with Progress Bars */}
-            <DataTable
-              title={`Department-wise Ranking (${isWeeklyDemo ? 'Weekly Competition' : 'Monthly Competition'})`}
-              subtitle={
-                isWeeklyDemo
-                  ? 'Pre-computed demo scores (not calculated on frontend)'
-                  : 'Scores & ranks returned directly by GET /api/rankings/departments'
-              }
-              icon={Trophy}
-              iconTone="emerald"
-              action={isWeeklyDemo ? <DemoPill label="DEMO SCORES" /> : <LivePill label="LIVE BACKEND" />}
-              rows={activeDeptRows}
-              columns={[
-                { key: 'rank', header: 'Rank', cellClassName: 'font-extrabold tabular-nums text-[#7C3AED]', render: (r) => `#${r.rank}` },
-                {
-                  key: 'department_name',
-                  header: 'Department',
-                  render: (r) => (
-                    <>
-                      <p className="font-bold text-[#F8FAFC]">{r.department_name}</p>
-                      <p className="text-xs text-[#94A3B8]">{r.class_or_room}</p>
-                    </>
-                  ),
-                },
-                {
-                  key: 'electricity_score',
-                  header: 'Electricity',
-                  render: (r) => <ScoreProgressBar value={r.electricity_score} tone="amber" />,
-                },
-                {
-                  key: 'water_score',
-                  header: 'Water',
-                  render: (r) => <ScoreProgressBar value={r.water_score} tone="sky" />,
-                },
-                {
-                  key: 'waste_score',
-                  header: 'Waste',
-                  render: (r) => <ScoreProgressBar value={r.waste_score} tone="emerald" />,
-                },
-                {
-                  key: 'total_eco_score',
-                  header: 'Green Score',
-                  align: 'right',
-                  render: (r) => (
-                    <span className="text-base font-extrabold tabular-nums text-[#F8FAFC]">
-                      {formatNumber(r.total_eco_score, 1)}
-                    </span>
-                  ),
-                },
-                {
-                  key: 'badge',
-                  header: 'Badge & Reward',
-                  render: (r) => (
-                    <div className="space-y-1">
-                      <AchievementBadge name={r.badge} />
-                      <p className="text-[11px] text-[#94A3B8]">{r.reward_title}</p>
+            {/* Expandable Department + Class-wise Rankings */}
+            <Card>
+              <CardHeader
+                title={`Department-wise Ranking (${isWeeklyDemo ? 'Weekly Competition' : 'Monthly Competition'})`}
+                subtitle={
+                  isWeeklyDemo
+                    ? 'Pre-computed demo scores (not calculated on frontend) · Click a department to inspect details'
+                    : 'Click any department to reveal its classes ranked descending by backend points (GET /api/rankings/*)'
+                }
+                icon={Trophy}
+                iconTone="emerald"
+                action={isWeeklyDemo ? <DemoPill label="DEMO SCORES" /> : <LivePill label="LIVE BACKEND" />}
+              />
+
+              <div className="space-y-2.5">
+                {activeDeptRows.map((r) => {
+                  const deptKey = String(r.department_code || r.department_id || r.id);
+                  const isExpanded = expandedDeptKey === deptKey;
+                  const deptClasses = classesByDept.get(deptKey) || [];
+                  const highestClass = deptClasses[0] || null;
+                  const lowestClass = deptClasses.length >= 2 ? deptClasses[deptClasses.length - 1] : null;
+
+                  return (
+                    <div
+                      key={deptKey}
+                      className={cn(
+                        'rounded-2xl border transition-all overflow-hidden',
+                        isExpanded
+                          ? 'border-[var(--accent)]/60 bg-[var(--bg-card-elevated)] shadow-[0_0_24px_rgba(0,229,255,0.08)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-card-elevated)]/65 hover:border-[var(--accent)]/40'
+                      )}
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        onClick={() => toggleDeptExpand(deptKey)}
+                        className="w-full text-left px-4 py-3.5 grid grid-cols-1 lg:grid-cols-12 items-center gap-3 cursor-pointer"
+                      >
+                        {/* Rank + Department */}
+                        <div className="lg:col-span-4 flex items-center gap-3 min-w-0">
+                          <span
+                            className={cn(
+                              'w-9 h-9 rounded-xl border flex items-center justify-center text-xs font-extrabold tabular-nums shrink-0',
+                              r.rank === 1
+                                ? 'border-amber-400/50 bg-amber-500/15 text-amber-300'
+                                : r.rank === 2
+                                ? 'border-[#00E5FF]/45 bg-[#00E5FF]/12 text-[#00E5FF]'
+                                : 'border-[var(--border-subtle)] bg-black/25 text-[var(--text-secondary)]'
+                            )}
+                          >
+                            #{r.rank}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="font-bold text-[var(--text-primary)] truncate">
+                                {r.department_name}
+                              </p>
+                              <Badge tone="slate">{r.department_code}</Badge>
+                            </div>
+                            <p className="text-[11px] text-[var(--text-muted)] mt-0.5 truncate">
+                              {isWeeklyDemo
+                                ? `${r.class_or_room || 'Department aggregate'}`
+                                : `${deptClasses.length} class${deptClasses.length === 1 ? '' : 'es'} ranked · Click to ${isExpanded ? 'hide' : 'view'}`}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Category Score Progress Bars */}
+                        <div className="lg:col-span-4 grid grid-cols-3 gap-2.5">
+                          <ScoreProgressBar label="Elec" value={r.electricity_score} tone="amber" />
+                          <ScoreProgressBar label="Water" value={r.water_score} tone="sky" />
+                          <ScoreProgressBar label="Waste" value={r.waste_score} tone="emerald" />
+                        </div>
+
+                        {/* Total Points + Badge + Expand Chevron */}
+                        <div className="lg:col-span-4 flex items-center justify-between lg:justify-end gap-3">
+                          <div className="text-left lg:text-right">
+                            <p className="text-lg font-extrabold tabular-nums text-[var(--text-primary)] leading-none">
+                              {formatNumber(r.total_eco_score, 1)}
+                            </p>
+                            <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mt-0.5">
+                              Green Score (pts)
+                            </p>
+                          </div>
+                          <div className="hidden sm:block">
+                            <AchievementBadge name={r.badge} />
+                          </div>
+                          <span
+                            className={cn(
+                              'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-bold shrink-0 transition-colors',
+                              isExpanded
+                                ? 'border-[var(--accent)] bg-[var(--bg-accent-soft)] text-[var(--accent)]'
+                                : 'border-[var(--border-subtle)] bg-black/25 text-[var(--text-secondary)]'
+                            )}
+                          >
+                            {isWeeklyDemo ? 'Info' : `${deptClasses.length}`}
+                            {isExpanded ? (
+                              <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                            ) : (
+                              <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                            )}
+                          </span>
+                        </div>
+                      </button>
+
+                      {/* Expanded Class-wise Rankings inside this Department */}
+                      {isExpanded && (
+                        <div className="border-t border-[var(--border-subtle)] bg-black/25 px-4 py-4 space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <GraduationCap className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
+                              <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                                {r.department_code} Classes &amp; Labs Ranking
+                              </h4>
+                            </div>
+                            {!isWeeklyDemo && (
+                              <LivePill label={`${deptClasses.length} REAL RECORD${deptClasses.length === 1 ? '' : 'S'}`} />
+                            )}
+                          </div>
+
+                          {isWeeklyDemo ? (
+                            <p className="text-xs text-[var(--text-muted)] rounded-xl border border-[var(--border-subtle)] bg-black/20 px-3.5 py-2.5">
+                              Class-level scores are provided strictly by the live backend in <strong className="text-[var(--text-primary)]">Monthly</strong> mode. No demo class rankings are fabricated for Weekly mode.
+                            </p>
+                          ) : deptClasses.length === 0 ? (
+                            <p className="text-xs text-[var(--text-muted)] rounded-xl border border-[var(--border-subtle)] bg-black/20 px-3.5 py-2.5">
+                              No individual class or lab scores recorded for <strong className="text-[var(--text-primary)]">{r.department_name}</strong> yet. Use &ldquo;Submit Score&rdquo; to log backend data.
+                            </p>
+                          ) : (
+                            <>
+                              {/* Highest vs Lowest Class Highlights */}
+                              {highestClass && lowestClass && (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                  <div className="rounded-xl border border-[#20D6A0]/40 bg-[#20D6A0]/10 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                                    <div className="min-w-0">
+                                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#20D6A0] inline-flex items-center gap-1">
+                                        <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                                        Highest Ranked Class
+                                      </p>
+                                      <p className="text-xs font-bold text-[#F4F7FA] truncate mt-0.5">
+                                        #1 · {highestClass.class_or_room}
+                                      </p>
+                                    </div>
+                                    <span className="text-sm font-extrabold tabular-nums text-[#20D6A0] shrink-0">
+                                      {formatNumber(highestClass.total_eco_score, 1)} pts
+                                    </span>
+                                  </div>
+                                  <div className="rounded-xl border border-[#FFB547]/40 bg-[#FFB547]/10 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                                    <div className="min-w-0">
+                                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#FFB547] inline-flex items-center gap-1">
+                                        <ArrowDownRight className="w-3 h-3" aria-hidden="true" />
+                                        Lowest Ranked Class
+                                      </p>
+                                      <p className="text-xs font-bold text-[#F4F7FA] truncate mt-0.5">
+                                        #{lowestClass.deptRank} · {lowestClass.class_or_room}
+                                      </p>
+                                    </div>
+                                    <span className="text-sm font-extrabold tabular-nums text-[#FFB547] shrink-0">
+                                      {formatNumber(lowestClass.total_eco_score, 1)} pts
+                                    </span>
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* Sorted Class List */}
+                              <div className="overflow-x-auto">
+                                <table className="w-full text-xs border-collapse min-w-[540px]">
+                                  <thead>
+                                    <tr className="border-b border-[var(--border-subtle)] text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                                      <th className="py-2 px-2 text-left font-semibold">Dept Rank</th>
+                                      <th className="py-2 px-2 text-left font-semibold">Class / Lab</th>
+                                      <th className="py-2 px-2 text-right font-semibold">Electricity</th>
+                                      <th className="py-2 px-2 text-right font-semibold">Water</th>
+                                      <th className="py-2 px-2 text-right font-semibold">Waste</th>
+                                      <th className="py-2 px-2 text-right font-semibold">Green Score</th>
+                                      <th className="py-2 px-2 text-left font-semibold">Status</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody className="divide-y divide-[var(--border-subtle)]/60">
+                                    {deptClasses.map((cls) => {
+                                      const isHighest = cls.deptRank === 1;
+                                      const isLowest = deptClasses.length >= 2 && cls.deptRank === deptClasses.length;
+                                      return (
+                                        <tr
+                                          key={`${deptKey}-${cls.class_or_room}`}
+                                          className={cn(
+                                            isHighest
+                                              ? 'bg-[#20D6A0]/8'
+                                              : isLowest
+                                              ? 'bg-[#FFB547]/8'
+                                              : 'hover:bg-white/[0.02]'
+                                          )}
+                                        >
+                                          <td className="py-2.5 px-2 font-extrabold tabular-nums text-[var(--accent)]">
+                                            #{cls.deptRank}
+                                          </td>
+                                          <td className="py-2.5 px-2 font-semibold text-[var(--text-primary)]">
+                                            {cls.class_or_room}
+                                          </td>
+                                          <td className="py-2.5 px-2 text-right tabular-nums text-[#FFB547]">
+                                            {cls.electricity_score != null ? formatNumber(cls.electricity_score, 0) : '—'}
+                                          </td>
+                                          <td className="py-2.5 px-2 text-right tabular-nums text-[#00E5FF]">
+                                            {cls.water_score != null ? formatNumber(cls.water_score, 0) : '—'}
+                                          </td>
+                                          <td className="py-2.5 px-2 text-right tabular-nums text-[#20D6A0]">
+                                            {cls.waste_score != null ? formatNumber(cls.waste_score, 0) : '—'}
+                                          </td>
+                                          <td className="py-2.5 px-2 text-right font-extrabold tabular-nums text-[var(--text-primary)]">
+                                            {formatNumber(cls.total_eco_score, 1)} pts
+                                          </td>
+                                          <td className="py-2.5 px-2">
+                                            {isHighest ? (
+                                              <span className="inline-flex items-center gap-1 rounded-full border border-[#20D6A0]/45 bg-[#20D6A0]/15 px-2 py-0.5 text-[10px] font-bold text-[#20D6A0]">
+                                                Highest
+                                              </span>
+                                            ) : isLowest ? (
+                                              <span className="inline-flex items-center gap-1 rounded-full border border-[#FFB547]/45 bg-[#FFB547]/15 px-2 py-0.5 text-[10px] font-bold text-[#FFB547]">
+                                                Lowest
+                                              </span>
+                                            ) : (
+                                              <AchievementBadge name={cls.badge} />
+                                            )}
+                                          </td>
+                                        </tr>
+                                      );
+                                    })}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      )}
                     </div>
-                  ),
-                },
-              ]}
-            />
+                  );
+                })}
+              </div>
+            </Card>
           </div>
         )
       ) : tab === 'classes' ? (
-        <DataTable
-          title="Class & Section-wise Ranking"
-          subtitle="Returned live by GET /api/rankings/classes (official backend order)"
-          icon={GraduationCap}
-          iconTone="emerald"
-          action={<LivePill label="LIVE BACKEND" />}
-          rows={classRankings}
-          keyField="class_or_room"
-          emptyTitle="No class rankings available"
-          emptyDescription="Submit scores via the backend to populate class rankings."
-          columns={[
-            { key: 'rank', header: 'Rank', cellClassName: 'font-extrabold tabular-nums text-[#7C3AED]', render: (r) => `#${r.rank}` },
-            { key: 'class_or_room', header: 'Class / Room', cellClassName: 'font-semibold text-[#F8FAFC]' },
-            { key: 'department_code', header: 'Department', render: (r) => <Badge tone="slate">{r.department_code}</Badge> },
-            {
-              key: 'progress',
-              header: 'Score Progress',
-              render: (r) => <ScoreProgressBar value={r.total_eco_score} tone="emerald" showValue={false} />,
-            },
-            {
-              key: 'total_eco_score',
-              header: 'Green Score',
-              align: 'right',
-              render: (r) => (
-                <span className="font-extrabold tabular-nums text-[#F8FAFC]">
-                  {formatNumber(r.total_eco_score, 1)}
+        <div className="space-y-4">
+          {sortedClassRankings.length >= 2 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="rounded-2xl border border-[#20D6A0]/40 bg-[#20D6A0]/10 px-4 py-3 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#20D6A0]">Highest Ranked Class</p>
+                  <p className="text-sm font-extrabold text-[#F4F7FA] truncate">
+                    #1 · {sortedClassRankings[0].class_or_room} ({sortedClassRankings[0].department_code})
+                  </p>
+                </div>
+                <span className="text-xl font-extrabold tabular-nums text-[#20D6A0] shrink-0">
+                  {formatNumber(sortedClassRankings[0].total_eco_score, 1)} pts
                 </span>
-              ),
-            },
-            { key: 'badge', header: 'Badge', render: (r) => <AchievementBadge name={r.badge} /> },
-          ]}
-        />
+              </div>
+              <div className="rounded-2xl border border-[#FFB547]/40 bg-[#FFB547]/10 px-4 py-3 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#FFB547]">Lowest Ranked Class</p>
+                  <p className="text-sm font-extrabold text-[#F4F7FA] truncate">
+                    #{sortedClassRankings.length} · {sortedClassRankings[sortedClassRankings.length - 1].class_or_room} ({sortedClassRankings[sortedClassRankings.length - 1].department_code})
+                  </p>
+                </div>
+                <span className="text-xl font-extrabold tabular-nums text-[#FFB547] shrink-0">
+                  {formatNumber(sortedClassRankings[sortedClassRankings.length - 1].total_eco_score, 1)} pts
+                </span>
+              </div>
+            </div>
+          )}
+
+          <DataTable
+            title="Department-wise Classroom, Lab & Room Analytics"
+            subtitle="Ranked strictly by Sustainability Points (highest points = #1). Compare classrooms, computer labs & monitored spaces."
+            icon={GraduationCap}
+            iconTone="emerald"
+            action={<LivePill label="LIVE BACKEND" />}
+            rows={sortedClassRankings}
+            keyField="class_or_room"
+            emptyTitle="No class rankings available"
+            emptyDescription="Submit scores via the backend to populate class & lab rankings."
+            columns={[
+              { key: 'rank', header: 'Rank', cellClassName: 'font-extrabold tabular-nums text-[#00E5FF]', render: (r) => `#${r.rank}` },
+              {
+                key: 'class_or_room',
+                header: 'Classroom / Lab',
+                render: (r) => {
+                  const name = String(r.class_or_room || 'Room');
+                  const lower = name.toLowerCase();
+                  const kind = lower.includes('lab') ? (lower.includes('chem') || lower.includes('phys') || lower.includes('bio') ? 'Science Lab' : 'Computer Lab') : 'Classroom';
+                  return (
+                    <>
+                      <p className="font-semibold text-[#F8FAFC]">{name}</p>
+                      <p className="text-[10.5px] text-[#94A3B8]">{kind}</p>
+                    </>
+                  );
+                },
+              },
+              { key: 'department_code', header: 'Department', render: (r) => <Badge tone="slate">{r.department_code}</Badge> },
+              { key: 'electricity_score', header: 'Electricity', align: 'right', cellClassName: 'tabular-nums text-xs text-[#FFB547]', render: (r) => (r.electricity_score != null ? `${formatNumber(r.electricity_score, 0)} pts` : '—') },
+              { key: 'water_score', header: 'Water', align: 'right', cellClassName: 'tabular-nums text-xs text-[#00E5FF]', render: (r) => (r.water_score != null ? `${formatNumber(r.water_score, 0)} pts` : '—') },
+              { key: 'waste_score', header: 'Waste', align: 'right', cellClassName: 'tabular-nums text-xs text-[#20D6A0]', render: (r) => (r.waste_score != null ? `${formatNumber(r.waste_score, 0)} pts` : '—') },
+              {
+                key: 'progress',
+                header: 'Score Progress',
+                render: (r) => <ScoreProgressBar value={r.total_eco_score} tone="emerald" showValue={false} />,
+              },
+              {
+                key: 'total_eco_score',
+                header: 'Green Score',
+                align: 'right',
+                render: (r) => (
+                  <span className="font-extrabold tabular-nums text-[#F8FAFC]">
+                    {formatNumber(r.total_eco_score, 1)} pts
+                  </span>
+                ),
+              },
+              { key: 'badge', header: 'Achievement', render: (r) => <AchievementBadge name={r.badge} /> },
+            ]}
+          />
+        </div>
       ) : tab === 'csit' ? (
         <CsitComparisonPanel mode={competitionMode} />
       ) : tab === 'history' ? (

@@ -25,6 +25,7 @@ import {
   ACTION_CATEGORIES,
 } from '../lib/format.js';
 import { Card } from '../components/ui/Card.jsx';
+import { GlassTabBar } from '../components/liquid-glass/glass-tab-bar.jsx';
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge, statusTone, priorityTone } from '../components/ui/Badge.jsx';
@@ -379,36 +380,15 @@ export function ActionsPage() {
       <Card padding="p-4">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex p-1 rounded-xl bg-[#1B1B30] border border-[#29293E] gap-1" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'complaints'}
-                onClick={() => setActiveTab('complaints')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                  activeTab === 'complaints'
-                    ? 'bg-[#7C3AED] text-white shadow-xs'
-                    : 'text-[#94A3B8] hover:text-[#7C3AED]'
-                }`}
-              >
-                <ClipboardCheck className="w-3.5 h-3.5" />
-                Complaints ({filteredComplaints.length})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'history'}
-                onClick={() => setActiveTab('history')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                  activeTab === 'history'
-                    ? 'bg-[#7C3AED] text-white shadow-xs'
-                    : 'text-[#94A3B8] hover:text-[#7C3AED]'
-                }`}
-              >
-                <History className="w-3.5 h-3.5" />
-                Complaint History ({allHistory.length})
-              </button>
-            </div>
+            <GlassTabBar
+              ariaLabel="Complaint views"
+              value={activeTab}
+              onValueChange={setActiveTab}
+              tabs={[
+                { value: 'complaints', id: 'complaints-tab', panelId: 'complaints-panel', label: `Complaints (${filteredComplaints.length})`, icon: <ClipboardCheck className="size-3.5" /> },
+                { value: 'history', id: 'history-tab', panelId: 'history-panel', label: `Complaint History (${allHistory.length})`, icon: <History className="size-3.5" /> },
+              ]}
+            />
 
             <div className="flex items-center gap-2">
               {activeTab === 'complaints' && (
@@ -550,7 +530,8 @@ export function ActionsPage() {
 
       {/* TAB 1: Complaints List (Cards or Table) */}
       {activeTab === 'complaints' && (
-        loading ? (
+        <section id="complaints-panel" role="tabpanel" aria-labelledby="complaints-tab" tabIndex={0} className="min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--bg-canvas)] rounded-2xl">
+        {loading ? (
           <Card><LoadingState label="Loading campus complaints..." /></Card>
         ) : filteredComplaints.length === 0 ? (
           <Card>
@@ -687,11 +668,13 @@ export function ActionsPage() {
               />
             ))}
           </div>
-        )
+        )}
+        </section>
       )}
 
       {/* TAB 2: Complete Complaint History Audit Log */}
       {activeTab === 'history' && (
+        <section id="history-panel" role="tabpanel" aria-labelledby="history-tab" tabIndex={0} className="min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--bg-canvas)] rounded-2xl">
         <DataTable
           title="Complaint & Action History Log"
           subtitle="Complete chronological audit trail of submissions, assignments & status updates"
@@ -721,6 +704,7 @@ export function ActionsPage() {
             { key: 'created_at', header: 'Timestamp', align: 'right', cellClassName: 'text-[11px] text-[#94A3B8] tabular-nums whitespace-nowrap', render: (h) => formatDateTime(h.created_at) },
           ]}
         />
+        </section>
       )}
 
       {/* Submit Complaint Modal */}

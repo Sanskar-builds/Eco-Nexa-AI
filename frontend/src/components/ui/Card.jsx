@@ -1,10 +1,10 @@
+import { GlassCard } from '../liquid-glass/GlassCard.jsx';
+
 export function Card({ children, className = '', padding = 'p-5' }) {
   return (
-    <div
-      className={`bg-white rounded-2xl border border-[#29293E] shadow-[0_1px_2px_rgba(124,58,237,0.04),0_4px_14px_rgba(124,58,237,0.03)] ${padding} ${className}`}
-    >
+    <GlassCard className={`${padding} ${className}`}>
       {children}
-    </div>
+    </GlassCard>
   );
 }
 

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Layers, RefreshCw } from 'lucide-react';
 import {
   BarChart,
@@ -12,6 +12,7 @@ import {
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { formatNumber } from '../../lib/format.js';
 import { ChartCard } from '../ui/ChartCard.jsx';
+import { SeriesFilterBar, resolveSingleSelection } from '../ui/SeriesFilterBar.jsx';
 import { secondaryBtnClass } from '../ui/EmptyState.jsx';
 
 export function CombinedResourceAnalysisPanel({
@@ -22,6 +23,7 @@ export function CombinedResourceAnalysisPanel({
   onRetry,
 }) {
   const { isDark } = useTheme();
+  const [selectedResource, setSelectedResource] = useState('electricity');
 
   const combinedByDept = useMemo(() => {
     const map = new Map();
@@ -65,13 +67,26 @@ export function CombinedResourceAnalysisPanel({
           </button>
         )
       }
+      footer={
+        <SeriesFilterBar
+          items={[
+            { id: 'electricity', label: 'Green · Electricity (kWh)', color: '#20D6A0' },
+            { id: 'waterScaled', label: 'Yellow · Water (÷10 L)', color: '#FFB547' },
+            { id: 'waste', label: 'Pink · Waste (kg)', color: '#F472B6' },
+          ]}
+          selectedId={selectedResource}
+          onSelect={(id) => setSelectedResource(resolveSingleSelection(id, ['electricity', 'waterScaled', 'waste']))}
+          ariaLabel="Select combined resource metric"
+        />
+      }
     >
       <BarChart data={combinedByDept} barGap={4} accessibilityLayer>
-        <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-        <XAxis dataKey="dept" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-        <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
+        <XAxis dataKey="dept" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+        <YAxis tick={{ fill: '#82929E', fontSize: 11.5 }} axisLine={false} tickLine={false} />
         <Tooltip
-          contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }}
+          cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+          contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
           formatter={(v, name) =>
             name === 'Water (÷10 L)'
               ? [`${formatNumber(v * 10)} L`, 'Water']
@@ -81,9 +96,15 @@ export function CombinedResourceAnalysisPanel({
           }
         />
         <Legend wrapperStyle={{ fontSize: 12 }} />
-        <Bar dataKey="electricity" name="Electricity (kWh)" fill="#D97706" radius={[5, 5, 0, 0]} maxBarSize={28} />
-        <Bar dataKey="waterScaled" name="Water (÷10 L)" fill="#3B82F6" radius={[5, 5, 0, 0]} maxBarSize={28} />
-        <Bar dataKey="waste" name="Waste (kg)" fill={isDark ? '#3B82F6' : '#7C3AED'} radius={[5, 5, 0, 0]} maxBarSize={28} />
+        {selectedResource === 'electricity' && (
+          <Bar dataKey="electricity" name="Electricity (kWh)" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={42} />
+        )}
+        {selectedResource === 'waterScaled' && (
+          <Bar dataKey="waterScaled" name="Water (÷10 L)" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={42} />
+        )}
+        {selectedResource === 'waste' && (
+          <Bar dataKey="waste" name="Waste (kg)" fill="#F472B6" radius={[6, 6, 0, 0]} maxBarSize={42} />
+        )}
       </BarChart>
     </ChartCard>
   );

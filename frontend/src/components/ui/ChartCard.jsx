@@ -97,6 +97,7 @@ export function ChartCard({
             style={fillHeight ? undefined : { height }}
             className={fillHeight ? 'w-full flex-1 min-h-[150px]' : 'w-full'}
             role="group"
+            data-chart-stage="illumination-ready"
             aria-label={[title, subtitle].filter(Boolean).join('. ')}
           >
             <ResponsiveContainer width="100%" height="100%">

@@ -51,6 +51,7 @@ import {
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { Card, CardHeader } from '../components/ui/Card.jsx';
 import { ChartCard } from '../components/ui/ChartCard.jsx';
+import { SeriesFilterBar, resolveSingleSelection } from '../components/ui/SeriesFilterBar.jsx';
 import { ResourceTrendChart } from '../components/ui/ResourceTrendChart.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
@@ -103,6 +104,8 @@ export function WastePage() {
   const [deptFilter, setDeptFilter] = useState(''); // department code ('' = All)
   const [binTypeFilter, setBinTypeFilter] = useState('');
   const [overflowOnly, setOverflowOnly] = useState(false);
+  const [selectedWasteSeries, setSelectedWasteSeries] = useState('wet');
+  const [selectedDeptWasteSeries, setSelectedDeptWasteSeries] = useState('wet');
 
   // Simulated smart-bin & schedule state (clearly labelled SIM)
   const [bins, setBins] = useState(() => INITIAL_SMART_BINS.map((b) => ({ ...b })));
@@ -180,10 +183,32 @@ export function WastePage() {
     });
   }, [bins, deptFilter, binTypeFilter, overflowOnly, normalizedQuery]);
 
-  const overflowBins = useMemo(
-    () => bins.filter((b) => Number(b.fill_percent) >= OVERFLOW_THRESHOLD),
-    [bins]
-  );
+  // Deduplicated, intelligent threshold-based overflow alerts (prevents duplicate alert spam)
+  const { overflowBins, criticalBins, warningBins, suppressedCount } = useMemo(() => {
+    const seen = new Map();
+    let duplicates = 0;
+    bins.forEach((b) => {
+      const pct = Number(b.fill_percent || 0);
+      if (pct < OVERFLOW_THRESHOLD) return;
+      const key = String(b.bin_code || b.id).toUpperCase();
+      const prev = seen.get(key);
+      if (prev) {
+        duplicates += 1;
+        if (pct > Number(prev.fill_percent || 0)) seen.set(key, b);
+      } else {
+        seen.set(key, b);
+      }
+    });
+    const unique = Array.from(seen.values()).sort(
+      (a, b) => Number(b.fill_percent || 0) - Number(a.fill_percent || 0)
+    );
+    return {
+      overflowBins: unique,
+      criticalBins: unique.filter((b) => Number(b.fill_percent || 0) >= 90),
+      warningBins: unique.filter((b) => Number(b.fill_percent || 0) < 90),
+      suppressedCount: duplicates,
+    };
+  }, [bins]);
 
   // Filtered live backend records (client-side search & dept code fallback)
   const filteredLiveRecords = useMemo(() => {
@@ -456,15 +481,32 @@ export function WastePage() {
         </div>
       </Card>
 
-      {/* Overflow Warnings Banner */}
+      {/* Intelligent Threshold-Based Overflow Warnings (De-duplicated) */}
       {overflowBins.length > 0 && (
         <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 text-xs font-bold text-rose-800">
+            <span className="inline-flex flex-wrap items-center gap-2 text-xs font-bold text-rose-800">
               <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-              Overflow Warnings ({overflowBins.length} Smart Bins ≥ {OVERFLOW_THRESHOLD}%)
+              <span>Threshold Alerts ({overflowBins.length} unique bins ≥ {OVERFLOW_THRESHOLD}%)</span>
+              {criticalBins.length > 0 && (
+                <span className="rounded-full bg-rose-500/20 border border-rose-400/40 px-2 py-0.5 text-[10px] font-bold text-rose-300">
+                  {criticalBins.length} Critical (≥90%)
+                </span>
+              )}
+              {warningBins.length > 0 && (
+                <span className="rounded-full bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                  {warningBins.length} Warning (80–89%)
+                </span>
+              )}
             </span>
-            <Badge tone="amber">Simulated Alerts</Badge>
+            <div className="flex items-center gap-2">
+              {suppressedCount > 0 && (
+                <span className="text-[10.5px] font-medium text-[#94A3B8]">
+                  {suppressedCount} duplicate{suppressedCount > 1 ? 's' : ''} suppressed
+                </span>
+              )}
+              <Badge tone="amber">Threshold Engine</Badge>
+            </div>
           </div>
           <div className="flex flex-wrap gap-2">
             {overflowBins.map((b) => (
@@ -629,19 +671,40 @@ export function WastePage() {
               </label>
             </div>
           }
+          footer={
+            <SeriesFilterBar
+              items={[
+                { id: 'wet', label: 'Green · Wet (kg)', color: '#20D6A0' },
+                { id: 'dry', label: 'Yellow · Dry (kg)', color: '#FFB547' },
+                { id: 'recyclable', label: 'Pink · Recyclable (kg)', color: '#F472B6' },
+              ]}
+              selectedId={selectedWasteSeries}
+              onSelect={(id) => setSelectedWasteSeries(resolveSingleSelection(id, ['wet', 'dry', 'recyclable']))}
+              ariaLabel="Select waste stream colour"
+            />
+          }
         >
           <BarChart data={periodSeries} barGap={4} accessibilityLayer>
-            <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-            <XAxis dataKey="label" tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-            <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
+            <XAxis dataKey="label" tick={{ fill: '#82929E', fontSize: 11.5 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+            <YAxis tick={{ fill: '#82929E', fontSize: 11 }} axisLine={false} tickLine={false} />
+            <Tooltip
+              cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+              contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
+            />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="wet" name="Wet (kg)" fill={isDark ? '#8B5CF6' : '#7C3AED'} radius={[4, 4, 0, 0]} maxBarSize={26} />
-            <Bar dataKey="dry" name="Dry (kg)" fill={isDark ? '#AAB8B1' : '#94A3B8'} radius={[4, 4, 0, 0]} maxBarSize={26} />
-            <Bar dataKey="recyclable" name="Recyclable (kg)" fill={isDark ? '#C4B5FD' : '#3B82F6'} radius={[4, 4, 0, 0]} maxBarSize={26} />
-            {comparePeriod && <Bar dataKey="wetPrevious" name="Previous wet (kg)" fill="#64748B" fillOpacity={0.7} radius={[4, 4, 0, 0]} maxBarSize={18} />}
-            {comparePeriod && <Bar dataKey="dryPrevious" name="Previous dry (kg)" fill="#C3CDC7" fillOpacity={0.8} radius={[4, 4, 0, 0]} maxBarSize={18} />}
-            {comparePeriod && <Bar dataKey="recyclablePrevious" name="Previous recyclable (kg)" fill="#34344A" radius={[4, 4, 0, 0]} maxBarSize={18} />}
+            {selectedWasteSeries === 'wet' && (
+              <Bar dataKey="wet" name="Wet (kg)" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={36} />
+            )}
+            {selectedWasteSeries === 'dry' && (
+              <Bar dataKey="dry" name="Dry (kg)" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={36} />
+            )}
+            {selectedWasteSeries === 'recyclable' && (
+              <Bar dataKey="recyclable" name="Recyclable (kg)" fill="#F472B6" radius={[6, 6, 0, 0]} maxBarSize={36} />
+            )}
+            {comparePeriod && selectedWasteSeries === 'wet' && <Bar dataKey="wetPrevious" name="Previous wet (kg)" fill="#138262" fillOpacity={0.75} radius={[4, 4, 0, 0]} maxBarSize={22} />}
+            {comparePeriod && selectedWasteSeries === 'dry' && <Bar dataKey="dryPrevious" name="Previous dry (kg)" fill="#B87D22" fillOpacity={0.75} radius={[4, 4, 0, 0]} maxBarSize={22} />}
+            {comparePeriod && selectedWasteSeries === 'recyclable' && <Bar dataKey="recyclablePrevious" name="Previous recyclable (kg)" fill="#B53C7A" fillOpacity={0.75} radius={[4, 4, 0, 0]} maxBarSize={22} />}
           </BarChart>
         </ChartCard>
 
@@ -747,16 +810,37 @@ export function WastePage() {
               isEmpty={deptChartData.length === 0}
               emptyTitle="No waste records"
               emptyDescription="Log a waste entry or clear filters."
+              footer={
+                <SeriesFilterBar
+                  items={[
+                    { id: 'wet', label: 'Green · Wet (kg)', color: '#20D6A0' },
+                    { id: 'dry', label: 'Yellow · Dry (kg)', color: '#FFB547' },
+                    { id: 'recyclable', label: 'Pink · Recyclable (kg)', color: '#F472B6' },
+                  ]}
+                  selectedId={selectedDeptWasteSeries}
+                  onSelect={(id) => setSelectedDeptWasteSeries(resolveSingleSelection(id, ['wet', 'dry', 'recyclable']))}
+                  ariaLabel="Select department waste colour"
+                />
+              }
             >
               <BarChart data={deptChartData} barGap={4} accessibilityLayer>
-                <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-                <XAxis dataKey="dept" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-                <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
+                <XAxis dataKey="dept" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+                <YAxis tick={{ fill: '#82929E', fontSize: 11.5 }} axisLine={false} tickLine={false} />
+                <Tooltip
+                  cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+                  contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
+                />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="wet" name="Wet (kg)" stackId="a" fill={isDark ? '#8B5CF6' : '#7C3AED'} maxBarSize={42} />
-                <Bar dataKey="dry" name="Dry (kg)" stackId="a" fill={isDark ? '#94A3B8' : '#94A3B8'} maxBarSize={42} />
-                <Bar dataKey="recyclable" name="Recyclable (kg)" fill={isDark ? '#C4B5FD' : '#3B82F6'} radius={[6, 6, 0, 0]} maxBarSize={34} />
+                {selectedDeptWasteSeries === 'wet' && (
+                  <Bar dataKey="wet" name="Wet (kg)" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={42} />
+                )}
+                {selectedDeptWasteSeries === 'dry' && (
+                  <Bar dataKey="dry" name="Dry (kg)" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={42} />
+                )}
+                {selectedDeptWasteSeries === 'recyclable' && (
+                  <Bar dataKey="recyclable" name="Recyclable (kg)" fill="#F472B6" radius={[6, 6, 0, 0]} maxBarSize={42} />
+                )}
               </BarChart>
             </ChartCard>
 

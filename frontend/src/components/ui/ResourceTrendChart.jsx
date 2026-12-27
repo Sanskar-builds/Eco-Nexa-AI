@@ -9,6 +9,7 @@ import {
   YAxis,
 } from 'recharts';
 import { ChartCard } from './ChartCard.jsx';
+import { SeriesFilterBar, resolveSingleSelection } from './SeriesFilterBar.jsx';
 
 function parseDate(value) {
   if (!value) return null;
@@ -85,6 +86,17 @@ export function ResourceTrendChart({
 }) {
   const [period, setPeriod] = useState('weekly');
   const [compare, setCompare] = useState(false);
+  const allMetricKeys = useMemo(() => metrics.map((m) => m.key), [metrics]);
+  const [selectedKey, setSelectedKey] = useState(() => metrics[0]?.key || '');
+  const activeKey = resolveSingleSelection(selectedKey, allMetricKeys);
+  const activeMetric = useMemo(
+    () => metrics.find((m) => m.key === activeKey) || metrics[0] || null,
+    [metrics, activeKey]
+  );
+  const activeMetrics = useMemo(() => (activeMetric ? [activeMetric] : []), [activeMetric]);
+  const handleSelectSeries = (id) => {
+    setSelectedKey(resolveSingleSelection(id, allMetricKeys));
+  };
   const datedRows = useMemo(
     () => (rows || []).map((row) => ({ row, date: parseDate(row[dateKey]) })).filter((item) => item.date),
     [rows, dateKey]
@@ -123,18 +135,31 @@ export function ResourceTrendChart({
       onPeriodChange={setPeriod}
       compare={compare}
       onCompareChange={setCompare}
+      footer={
+        metrics.length > 1 ? (
+          <SeriesFilterBar
+            items={metrics.map((m) => ({ id: m.key, label: m.label, color: m.color }))}
+            selectedId={activeKey}
+            onSelect={handleSelectSeries}
+            ariaLabel={`Select ${title} series`}
+          />
+        ) : undefined
+      }
     >
       <BarChart data={data} barGap={4} accessibilityLayer>
-        <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-        <XAxis dataKey="label" tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-        <YAxis tick={{ fill: '#94A3B8', fontSize: 10.5 }} axisLine={false} tickLine={false} />
-        <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
+        <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
+        <XAxis dataKey="label" tick={{ fill: '#82929E', fontSize: 11 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+        <YAxis tick={{ fill: '#82929E', fontSize: 10.5 }} axisLine={false} tickLine={false} />
+        <Tooltip
+          cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+          contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
+        />
         <Legend wrapperStyle={{ fontSize: 11 }} />
-        {metrics.map((metric) => (
-          <Bar key={metric.key} dataKey={metric.key} name={metric.label} fill={metric.color} radius={[4, 4, 0, 0]} maxBarSize={24} />
+        {activeMetrics.map((metric) => (
+          <Bar key={metric.key} dataKey={metric.key} name={metric.label} fill={metric.color} radius={[5, 5, 0, 0]} maxBarSize={28} />
         ))}
-        {compare && metrics.map((metric) => (
-          <Bar key={`${metric.key}-previous`} dataKey={`${metric.key}Previous`} name={`${metric.label} · previous`} fill={metric.previousColor || '#64748B'} fillOpacity={0.6} radius={[4, 4, 0, 0]} maxBarSize={16} />
+        {compare && activeMetrics.map((metric) => (
+          <Bar key={`${metric.key}-previous`} dataKey={`${metric.key}Previous`} name={`${metric.label} · previous`} fill={metric.previousColor || '#64748B'} fillOpacity={0.6} radius={[4, 4, 0, 0]} maxBarSize={18} />
         ))}
       </BarChart>
     </ChartCard>

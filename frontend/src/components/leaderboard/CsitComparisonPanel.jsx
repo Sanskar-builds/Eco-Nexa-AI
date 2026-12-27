@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { GraduationCap } from 'lucide-react';
 import {
   BarChart,
@@ -13,10 +14,12 @@ import { DEMO_CSIT_SECTIONS } from '../../data/leaderboardDemoData.js';
 import { formatNumber } from '../../lib/format.js';
 import { Card, CardHeader } from '../ui/Card.jsx';
 import { AchievementBadge, DemoPill, ScoreProgressBar } from './LeaderboardBadges.jsx';
+import { SeriesFilterBar, resolveSingleSelection } from '../ui/SeriesFilterBar.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
 
 export function CsitComparisonPanel({ mode = 'monthly' }) {
   const { isDark } = useTheme();
+  const [selectedMetric, setSelectedMetric] = useState('electricity_score');
   const rows = DEMO_CSIT_SECTIONS[mode] || DEMO_CSIT_SECTIONS.monthly;
 
   return (
@@ -73,19 +76,40 @@ export function CsitComparisonPanel({ mode = 'monthly' }) {
           iconTone="amber"
           action={<DemoPill label="DEMO CHART" />}
         />
-        <div className="w-full h-[270px]">
+        <div className="w-full h-[270px]" data-chart-stage="illumination-ready">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={rows} barGap={6} accessibilityLayer>
-              <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-              <XAxis dataKey="section" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-              <YAxis domain={[0, 100]} tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
+              <XAxis dataKey="section" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+              <YAxis domain={[0, 100]} tick={{ fill: '#82929E', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <Tooltip
+                cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+                contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
+              />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="electricity_score" name="Electricity Score" fill="#D97706" radius={[5, 5, 0, 0]} maxBarSize={28} />
-              <Bar dataKey="water_score" name="Water Score" fill="#3B82F6" radius={[5, 5, 0, 0]} maxBarSize={28} />
-              <Bar dataKey="waste_score" name="Waste Score" fill={isDark ? '#3B82F6' : '#7C3AED'} radius={[5, 5, 0, 0]} maxBarSize={28} />
+              {selectedMetric === 'electricity_score' && (
+                <Bar dataKey="electricity_score" name="Electricity Score" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={42} />
+              )}
+              {selectedMetric === 'water_score' && (
+                <Bar dataKey="water_score" name="Water Score" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={42} />
+              )}
+              {selectedMetric === 'waste_score' && (
+                <Bar dataKey="waste_score" name="Waste Score" fill="#F472B6" radius={[6, 6, 0, 0]} maxBarSize={42} />
+              )}
             </BarChart>
           </ResponsiveContainer>
+        </div>
+        <div className="mt-3">
+          <SeriesFilterBar
+            items={[
+              { id: 'electricity_score', label: 'Green · Electricity', color: '#20D6A0' },
+              { id: 'water_score', label: 'Yellow · Water', color: '#FFB547' },
+              { id: 'waste_score', label: 'Pink · Waste', color: '#F472B6' },
+            ]}
+            selectedId={selectedMetric}
+            onSelect={(id) => setSelectedMetric(resolveSingleSelection(id, ['electricity_score', 'water_score', 'waste_score']))}
+            ariaLabel="Select CSIT score metric"
+          />
         </div>
       </Card>
     </div>

@@ -378,8 +378,8 @@ export function AiPage() {
 
   return (
     <div className="space-y-6 min-w-0 max-w-full overflow-x-clip">
-      {/* Premium AI Intelligence Center Hero */}
-      <SpotlightHero className="p-6 sm:p-7 no-print">
+      {/* Premium Muted Dark Eco-Nexa AI Intelligence Center Box */}
+      <SpotlightHero className="p-6 sm:p-7 no-print !bg-[#0B1720] !border-[#1B2933]">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="max-w-2xl">
             <div className="flex flex-wrap items-center gap-2 mb-3">

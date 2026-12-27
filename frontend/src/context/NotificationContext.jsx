@@ -37,12 +37,13 @@ export function NotificationProvider({ children }) {
 
   const addNotification = useCallback((entry) => {
     setNotifications((prev) => {
-      // Deduplicate rapid repeated simulator alerts within 60s
+      // Deduplicate repeated alerts for the same entity & unresolved status within 10 minutes
       if (entry.dedupeKey) {
         const recent = prev.find(
           (n) =>
             n.dedupeKey === entry.dedupeKey &&
-            Date.now() - new Date(n.timestamp).getTime() < 60000
+            !n.read &&
+            Date.now() - new Date(n.timestamp).getTime() < 600000
         );
         if (recent) return prev;
       }
@@ -58,7 +59,17 @@ export function NotificationProvider({ children }) {
         dedupeKey: entry.dedupeKey,
         read: false,
       };
-      return [next, ...prev].slice(0, MAX_NOTIFICATIONS);
+      // Keep unread critical alerts visible at the top among notifications
+      const sevRank = { critical: 0, warning: 1, info: 2 };
+      return [next, ...prev]
+        .sort((a, b) => {
+          if (!a.read && !b.read) {
+            const diff = (sevRank[a.severity] ?? 2) - (sevRank[b.severity] ?? 2);
+            if (diff !== 0) return diff;
+          }
+          return new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
+        })
+        .slice(0, MAX_NOTIFICATIONS);
     });
   }, []);
 

@@ -40,6 +40,7 @@ import {
 } from '../lib/carbonFactors.js';
 import { Card, CardHeader } from '../components/ui/Card.jsx';
 import { ChartCard } from '../components/ui/ChartCard.jsx';
+import { SeriesFilterBar, resolveSingleSelection } from '../components/ui/SeriesFilterBar.jsx';
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { LoadingState, EmptyState, secondaryBtnClass } from '../components/ui/EmptyState.jsx';
@@ -56,6 +57,8 @@ function EstimatePill({ label = 'ESTIMATE' }) {
 export function CarbonFootprintPage() {
   const { departments, refreshTick } = useCampus();
   const { isDark } = useTheme();
+  const [selectedMonthlyCarbon, setSelectedMonthlyCarbon] = useState('electricity');
+  const [selectedDeptCarbon, setSelectedDeptCarbon] = useState('electricityCo2');
 
   const [electricity, setElectricity] = useState([]);
   const [water, setWater] = useState([]);
@@ -231,19 +234,19 @@ export function CarbonFootprintPage() {
 
       {/* Environmental Impact Equivalent Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-gradient-to-br from-[#7C3AED] to-[#7C3AED] !border-[#7C3AED] text-white space-y-1.5">
+        <Card className="!bg-[#0B1720] !border-[#1B2933] text-[#F4F7FA] space-y-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.4)]">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2E1F4D]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00E5FF]">
               <Trees className="w-4 h-4" aria-hidden="true" /> Trees Needed to Offset
             </span>
-            <span className="text-[9.5px] font-bold bg-amber-300/20 border border-amber-200/40 text-amber-100 rounded-full px-2 py-0.5">
+            <span className="text-[9.5px] font-bold bg-amber-400/15 border border-amber-300/35 text-[#FFB547] rounded-full px-2 py-0.5">
               EST
             </span>
           </div>
-          <p className="text-3xl font-extrabold tabular-nums text-[#2E1F4D]">
+          <p className="text-3xl font-extrabold tabular-nums text-[#F4F7FA]">
             {formatNumber(metrics.treesYearly, 1)}
           </p>
-          <p className="text-[11px] text-[#2E1F4D]/75">
+          <p className="text-[11px] text-[#82929E]">
             Mature trees/year equiv. (@ 21 kg CO₂/tree/yr)
           </p>
         </Card>
@@ -291,23 +294,54 @@ export function CarbonFootprintPage() {
           loading={loading}
           action={<EstimatePill label="EST + SIM TREND" />}
         >
-          <AreaChart data={monthlyTrend} accessibilityLayer>
+          <AreaChart data={monthlyTrend} accessibilityLayer margin={{ top: 14, right: 12, left: -8, bottom: 4 }}>
             <defs>
-              <linearGradient id="co2TotalGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.35} />
-                <stop offset="95%" stopColor="#7C3AED" stopOpacity={0.02} />
+              <linearGradient id="co2TotalGrad3D" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#00E5FF" stopOpacity={0.42} />
+                <stop offset="55%" stopColor="#00B8D4" stopOpacity={0.14} />
+                <stop offset="100%" stopColor="#05090D" stopOpacity={0.01} />
               </linearGradient>
+              <linearGradient id="co2StrokeGrad3D" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#00B8D4" />
+                <stop offset="50%" stopColor="#00E5FF" />
+                <stop offset="100%" stopColor="#20D6A0" />
+              </linearGradient>
+              <filter id="co2DepthGlow" x="-20%" y="-20%" width="140%" height="160%">
+                <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#00E5FF" floodOpacity="0.38" />
+              </filter>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-            <XAxis dataKey="month" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-            <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(0, 229, 255, 0.09)" vertical={false} />
+            <XAxis dataKey="month" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+            <YAxis tick={{ fill: '#82929E', fontSize: 11 }} axisLine={false} tickLine={false} />
             <Tooltip
-              contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }}
+              cursor={{ stroke: 'rgba(0, 229, 255, 0.45)', strokeWidth: 1, strokeDasharray: '4 4' }}
+              contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.4)', fontSize: 12 }}
               formatter={(v, name) => [`${formatNumber(v, 1)} kg CO₂e (est.)`, name]}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Area type="monotone" dataKey="total" name="Est. Total CO₂e" stroke="#7C3AED" strokeWidth={2.5} fill="url(#co2TotalGrad)" />
-            <Area type="monotone" dataKey="target" name="Target (−15% Est.)" stroke="#3B82F6" strokeWidth={2} strokeDasharray="5 4" fill="none" />
+            <Area
+              type="monotone"
+              dataKey="total"
+              name="Est. Total CO₂e"
+              stroke="url(#co2StrokeGrad3D)"
+              strokeWidth={3}
+              fill="url(#co2TotalGrad3D)"
+              style={{ filter: 'url(#co2DepthGlow)' }}
+              dot={{ r: 4, fill: '#0B1720', stroke: '#00E5FF', strokeWidth: 2 }}
+              activeDot={{ r: 6.5, fill: '#00E5FF', stroke: '#F4F7FA', strokeWidth: 2 }}
+              animationDuration={750}
+            />
+            <Area
+              type="monotone"
+              dataKey="target"
+              name="Target (−15% Est.)"
+              stroke="#20D6A0"
+              strokeWidth={1.8}
+              strokeDasharray="6 4"
+              fill="none"
+              dot={false}
+              animationDuration={850}
+            />
           </AreaChart>
         </ChartCard>
 
@@ -319,18 +353,34 @@ export function CarbonFootprintPage() {
           height={275}
           loading={loading}
           action={<EstimatePill label="ESTIMATE" />}
+          footer={
+            <SeriesFilterBar
+              items={[
+                { id: 'electricity', label: 'Green · Electricity CO₂e', color: '#20D6A0' },
+                { id: 'waste', label: 'Yellow · Waste CO₂e', color: '#FFB547' },
+              ]}
+              selectedId={selectedMonthlyCarbon}
+              onSelect={(id) => setSelectedMonthlyCarbon(resolveSingleSelection(id, ['electricity', 'waste']))}
+              ariaLabel="Select monthly carbon source"
+            />
+          }
         >
           <BarChart data={monthlyTrend} barGap={4} accessibilityLayer>
-            <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-            <XAxis dataKey="month" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-            <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
+            <XAxis dataKey="month" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+            <YAxis tick={{ fill: '#82929E', fontSize: 11 }} axisLine={false} tickLine={false} />
             <Tooltip
-              contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }}
+              cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+              contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
               formatter={(v, name) => [`${formatNumber(v, 1)} kg CO₂e (est.)`, name]}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="electricity" name="Electricity CO₂e (est.)" fill="#D97706" radius={[5, 5, 0, 0]} maxBarSize={26} />
-            <Bar dataKey="waste" name="Waste CO₂e (est.)" fill={isDark ? '#3B82F6' : '#7C3AED'} radius={[5, 5, 0, 0]} maxBarSize={26} />
+            {selectedMonthlyCarbon === 'electricity' && (
+              <Bar dataKey="electricity" name="Electricity CO₂e (est.)" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={38} />
+            )}
+            {selectedMonthlyCarbon === 'waste' && (
+              <Bar dataKey="waste" name="Waste CO₂e (est.)" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={38} />
+            )}
           </BarChart>
         </ChartCard>
       </div>
@@ -347,19 +397,38 @@ export function CarbonFootprintPage() {
         emptyTitle="No department data"
         emptyDescription="Add resource readings to compare estimated department footprints."
         action={<EstimatePill label="ESTIMATE" />}
+        footer={
+          <SeriesFilterBar
+            items={[
+              { id: 'electricityCo2', label: 'Green · Electricity CO₂e', color: '#20D6A0' },
+              { id: 'wasteCo2', label: 'Yellow · Waste CO₂e', color: '#FFB547' },
+              { id: 'netCo2', label: 'Pink · Net Footprint', color: '#F472B6' },
+            ]}
+            selectedId={selectedDeptCarbon}
+            onSelect={(id) => setSelectedDeptCarbon(resolveSingleSelection(id, ['electricityCo2', 'wasteCo2', 'netCo2']))}
+            ariaLabel="Select department carbon series"
+          />
+        }
       >
         <BarChart data={deptComparison} barGap={6} accessibilityLayer>
-          <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-          <XAxis dataKey="dept" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-          <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
+          <XAxis dataKey="dept" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+          <YAxis tick={{ fill: '#82929E', fontSize: 11 }} axisLine={false} tickLine={false} />
           <Tooltip
-            contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }}
+            cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+            contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
             formatter={(v, name) => [`${formatNumber(v, 1)} kg CO₂e (est.)`, name]}
           />
           <Legend wrapperStyle={{ fontSize: 12 }} />
-          <Bar dataKey="electricityCo2" name="Electricity CO₂e (est.)" fill="#D97706" radius={[5, 5, 0, 0]} maxBarSize={28} />
-          <Bar dataKey="wasteCo2" name="Waste CO₂e (est.)" fill={isDark ? '#94A3B8' : '#64748B'} radius={[5, 5, 0, 0]} maxBarSize={28} />
-          <Bar dataKey="netCo2" name="Net Footprint (est.)" fill={isDark ? '#3B82F6' : '#7C3AED'} radius={[5, 5, 0, 0]} maxBarSize={28} />
+          {selectedDeptCarbon === 'electricityCo2' && (
+            <Bar dataKey="electricityCo2" name="Electricity CO₂e (est.)" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={42} />
+          )}
+          {selectedDeptCarbon === 'wasteCo2' && (
+            <Bar dataKey="wasteCo2" name="Waste CO₂e (est.)" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={42} />
+          )}
+          {selectedDeptCarbon === 'netCo2' && (
+            <Bar dataKey="netCo2" name="Net Footprint (est.)" fill="#F472B6" radius={[6, 6, 0, 0]} maxBarSize={42} />
+          )}
         </BarChart>
       </ChartCard>
 

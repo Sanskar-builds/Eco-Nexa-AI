@@ -27,6 +27,7 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import { useCampus } from '../context/CampusContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
 import { GlassActionButton } from './liquid-glass.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { canAccessRoute, getRoleConfig } from '../lib/roles.js';
@@ -68,7 +69,7 @@ const NAV_GROUPS = [
 ];
 
 const PAGE_TITLES = {
-  '/': { title: 'Dashboard', subtitle: 'EcoCampus AI Command Center' },
+  '/': { title: 'Dashboard', subtitle: 'Eco-Nexa AI Command Center' },
   '/electricity': { title: 'Electricity', subtitle: 'Room-level kWh monitoring & spikes' },
   '/water': { title: 'Water', subtitle: 'Tank levels, usage & leak alerts' },
   '/waste': { title: 'Waste Management', subtitle: 'Wet, dry & recyclable smart bins' },
@@ -86,6 +87,14 @@ export function Layout({ children }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [emailsOpen, setEmailsOpen] = useState(false);
+  const [smartFallbackEnabled, setSmartFallbackEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem('econexa_smart_fallback_enabled');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem('econexa_sidebar_collapsed') === 'true';
@@ -94,10 +103,38 @@ export function Layout({ children }) {
     }
   });
   const { pathname, search } = useLocation();
-  const { health, overview, departments, backendOnline, socketConnected, triggerRefresh } = useCampus();
+  const { health, overview, departments, backendOnline, socketConnected, triggerRefresh, pushToast } = useCampus();
+  const { isPulse } = useTheme();
   const { user } = useAuth();
   const isMainAdmin = user?.role === 'main_admin' || user?.role === 'admin';
   const roleCfg = user ? getRoleConfig(user.role) : null;
+
+  const toggleSmartFallback = (e) => {
+    e.stopPropagation();
+    const next = !smartFallbackEnabled;
+    setSmartFallbackEnabled(next);
+    try {
+      localStorage.setItem('econexa_smart_fallback_enabled', String(next));
+    } catch {
+      // Ignore storage quota errors
+    }
+    if (backendOnline === false) {
+      pushToast(
+        `Smart Fallback ${next ? 'ON' : 'OFF'} (Offline)`,
+        'Preference saved locally. Backend is currently unreachable — live AI execution is not active.',
+        'warning'
+      );
+    } else {
+      const backendLabel = health?.ai_configured
+        ? 'Gemini AI active on backend'
+        : 'rule-based engine reported by backend';
+      pushToast(
+        `Smart Fallback ${next ? 'ON' : 'OFF'}`,
+        `Frontend toggle updated (${backendLabel}). Backend fallback execution is controlled server-side.`,
+        next ? 'info' : 'warning'
+      );
+    }
+  };
 
   const visibleNavGroups = NAV_GROUPS.map((group) => ({
     ...group,
@@ -154,7 +191,7 @@ export function Layout({ children }) {
           to="/"
           className="flex items-center gap-2.5 min-w-0"
           onClick={() => setSidebarOpen(false)}
-          title="EcoCampus AI — Admin Panel"
+          title="Eco-Nexa AI — Dashboard"
         >
           <div className="w-9 h-9 rounded-xl border border-[#D4AF37]/45 bg-[#D4AF37]/12 flex items-center justify-center shadow-[0_0_24px_rgba(212,175,55,0.16)] shrink-0">
             <Leaf className="w-5 h-5 text-[#F2DFA8]" strokeWidth={2.1} aria-hidden="true" />
@@ -162,10 +199,10 @@ export function Layout({ children }) {
           {!isCompact && (
             <div className="min-w-0">
               <p className="text-[15.5px] font-bold tracking-tight text-white leading-none truncate">
-                EcoCampus <span className="text-[#D4AF37]">AI</span>
+                Eco-Nexa <span className="text-[#D4AF37]">AI</span>
               </p>
               <p className="text-[9.5px] uppercase tracking-[0.22em] text-[#F2DFA8]/70 font-semibold mt-1 truncate">
-                Admin Panel
+                Dashboard
               </p>
             </div>
           )}
@@ -458,16 +495,59 @@ export function Layout({ children }) {
               </button>
             )}
 
-            <span
-              className={`hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border ${
-                health?.ai_configured
-                  ? 'bg-[#211A35] text-[#C4B5FD] border-[#A78BFA]/45'
-                  : 'bg-[#151525] text-[#CBD5E1] border-[#29293E]'
+            <button
+              type="button"
+              role="switch"
+              aria-checked={smartFallbackEnabled}
+              aria-label={`Toggle Smart Fallback (${smartFallbackEnabled ? 'enabled' : 'disabled'})`}
+              title={
+                backendOnline === false
+                  ? `Smart Fallback ${smartFallbackEnabled ? 'ON' : 'OFF'} — Backend offline (local preference)`
+                  : health?.ai_configured
+                  ? `Gemini AI configured on backend · Fallback preference ${smartFallbackEnabled ? 'ON' : 'OFF'}`
+                  : `Smart Fallback preference ${smartFallbackEnabled ? 'ON' : 'OFF'} — click to toggle`
+              }
+              onClick={toggleSmartFallback}
+              className={`relative z-10 pointer-events-auto cursor-pointer inline-flex items-center gap-1.5 h-9 px-2 sm:px-2.5 rounded-full text-[11px] font-semibold border transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 ${
+                smartFallbackEnabled
+                  ? isPulse
+                    ? 'border-[#00E5FF]/55 bg-[#00E5FF]/14 text-[#00E5FF] shadow-[0_0_14px_rgba(0,229,255,0.2)] hover:bg-[#00E5FF]/22 focus-visible:ring-[#00E5FF]/60'
+                    : 'border-[#D4AF37]/60 bg-[#D4AF37]/16 text-[#F2DFA8] shadow-[0_0_14px_rgba(212,175,55,0.2)] hover:bg-[#D4AF37]/24 focus-visible:ring-[#D4AF37]/60'
+                  : 'border-[var(--border-subtle)] bg-black/30 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-white/25 focus-visible:ring-white/30'
               }`}
             >
-              <Sparkles className="w-3 h-3" aria-hidden="true" />
-              {health?.ai_configured ? 'Gemini AI' : 'Smart Fallback'}
-            </span>
+              <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden xl:inline whitespace-nowrap">
+                {health?.ai_configured ? 'Gemini AI' : 'Smart Fallback'}
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider leading-none ${
+                  backendOnline === false
+                    ? 'bg-rose-500/20 text-rose-300'
+                    : smartFallbackEnabled
+                    ? isPulse
+                      ? 'bg-[#20D6A0]/20 text-[#20D6A0]'
+                      : 'bg-[#D4AF37]/25 text-[#FFF2C6]'
+                    : 'bg-white/10 text-[#94A3B8]'
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    backendOnline === false
+                      ? 'bg-rose-400'
+                      : smartFallbackEnabled
+                      ? isPulse
+                        ? 'bg-[#20D6A0]'
+                        : 'bg-[#D4AF37]'
+                      : 'bg-[#64748B]'
+                  }`}
+                  aria-hidden="true"
+                />
+                {backendOnline === false
+                  ? smartFallbackEnabled ? 'OFFLINE·ON' : 'OFFLINE·OFF'
+                  : smartFallbackEnabled ? 'ON' : 'OFF'}
+              </span>
+            </button>
 
             <GlassActionButton
               size="sm"

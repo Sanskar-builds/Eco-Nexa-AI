@@ -3,22 +3,21 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
-  ArrowRight,
   ChevronLeft,
   ChevronRight,
   Droplets,
   Leaf,
   Recycle,
-  Sparkles,
   Zap,
 } from 'lucide-react';
 import { ROLE_LIST } from '../lib/roles.js';
+import { GlassSlideToConfirm } from '@/components/liquid-glass';
 
 const HERO_SLIDES = [
   {
     id: 'overview',
     eyebrow: 'Intelligent campus operations',
-    titleLead: 'EcoCampus',
+    titleLead: 'Eco-Nexa',
     titleAccent: 'AI',
     tagline: 'Smart Campus. Sustainable Future.',
     description:
@@ -168,7 +167,7 @@ export function WelcomePage() {
       {/* Center Prominent Carousel + "Please Welcome" Enter CTA */}
       <section
         aria-roledescription="carousel"
-        aria-label="EcoCampus AI Highlights"
+        aria-label="Eco-Nexa AI Highlights"
         onMouseEnter={() => setCarouselPaused(true)}
         onMouseLeave={() => setCarouselPaused(false)}
         onFocusCapture={() => setCarouselPaused(true)}
@@ -253,25 +252,14 @@ export function WelcomePage() {
           </button>
         </div>
 
-        {/* Directly Below Slider: Premium "Please Welcome" Enter Button -> /login */}
-        <div className="mt-10">
-          <button
-            type="button"
-            onClick={() => navigate('/login')}
-            className="login-enter-btn group inline-flex items-center justify-center gap-3 rounded-full px-10 py-4 sm:px-14 sm:py-4"
-          >
-            <Sparkles
-              className="relative z-10 h-4 w-4 text-[#D4AF37] transition-transform duration-300 group-hover:rotate-12 group-hover:text-[#FFF7DE]"
-              aria-hidden="true"
-            />
-            <span className="relative z-10 font-serif text-base font-medium tracking-[0.22em] sm:text-lg">
-              Please Welcome
-            </span>
-            <ArrowRight
-              className="relative z-10 h-4 w-4 text-[#D4AF37] transition-transform duration-300 group-hover:translate-x-1 group-hover:text-[#FFF7DE]"
-              aria-hidden="true"
-            />
-          </button>
+        {/* Welcome-to-login transition; credentials and role checks stay on LoginPage. */}
+        <div className="mt-9 w-full max-w-sm sm:mt-10">
+          <GlassSlideToConfirm
+            label="Continue to admin sign-in"
+            displayLabel="✨ PLEASE WELCOME ✨"
+            onConfirm={() => navigate('/login')}
+            className="w-full"
+          />
         </div>
       </section>
 

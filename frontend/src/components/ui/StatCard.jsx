@@ -83,7 +83,7 @@ export function StatCard({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24, delay: Math.min(delay, 0.2), ease: 'easeOut' }}
-      className="relative overflow-hidden bg-white rounded-2xl border border-[#29293E] p-5 shadow-[0_1px_2px_rgba(124,58,237,0.04),0_4px_14px_rgba(124,58,237,0.03)]"
+      className="glass-card relative overflow-hidden rounded-2xl border p-5"
       aria-busy={loading}
     >
       <span className={`absolute inset-x-0 top-0 h-[3px] ${accentTop[tone] || accentTop.emerald}`} aria-hidden="true" />

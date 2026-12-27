@@ -1,56 +1,185 @@
+import { useState, useEffect } from 'react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { Sun, Moon, Monitor, Check } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext.jsx';
+import { Link } from 'react-router-dom';
+import { Check, Palette, Sparkles, Moon } from 'lucide-react';
+import { THEME_OPTIONS, useTheme } from '../context/ThemeContext.jsx';
+import { useCampus } from '../context/CampusContext.jsx';
+import { GlassIconButton } from './liquid-glass/GlassIconButton.jsx';
 
-const OPTIONS = [
-  { id: 'light', label: 'Light Mode', icon: Sun },
-  { id: 'dark', label: 'Dark Mode', icon: Moon },
-  { id: 'system', label: 'System Default', icon: Monitor },
-];
+const ICONS = {
+  pulse: Sparkles,
+  noir: Moon,
+};
 
 export function ThemeToggle() {
-  const { isDark, preference, setTheme } = useTheme();
+  const { theme, applyTheme } = useTheme();
+  const { pushToast } = useCampus();
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(theme);
+
+  useEffect(() => {
+    if (open) setDraft(theme);
+  }, [open, theme]);
+
+  const draftMeta = THEME_OPTIONS.find((opt) => opt.id === draft) || THEME_OPTIONS[0];
+  const hasPendingChange = draft !== theme;
+
+  const handleApply = () => {
+    applyTheme(draft);
+    pushToast('Theme Applied', 'Theme applied successfully!', 'success');
+    setOpen(false);
+  };
 
   return (
-    <DropdownMenu.Root>
+    <DropdownMenu.Root open={open} onOpenChange={setOpen}>
       <DropdownMenu.Trigger asChild>
-        <button
-          type="button"
-          aria-label={`Theme: ${preference} (${isDark ? 'dark' : 'light'})`}
-          title="Switch theme (Light / Dark / System)"
-          className="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-[#29293E] bg-white text-[#94A3B8] hover:bg-[#0B0B14] hover:text-[#7C3AED] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]/50"
+        <GlassIconButton
+          aria-label={`Appearance theme: ${theme === 'pulse' ? 'Pulse Mode' : 'Noir Mode'}`}
+          title="Appearance settings (Pulse Mode / Noir Mode)"
+          size="sm"
+          className="text-[var(--accent-text)]"
         >
-          {isDark ? (
-            <Moon className="w-[17px] h-[17px] text-[#C4B5FD]" aria-hidden="true" />
-          ) : (
-            <Sun className="w-[17px] h-[17px]" aria-hidden="true" />
-          )}
-        </button>
+          <Palette className="w-[17px] h-[17px]" aria-hidden="true" />
+        </GlassIconButton>
       </DropdownMenu.Trigger>
 
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           align="end"
           sideOffset={8}
-          className="animate-dropdown-in z-50 w-44 bg-white rounded-2xl border border-[#34344A] shadow-[0_12px_32px_rgba(124,58,237,0.16)] p-1.5 focus:outline-none"
+          className="animate-dropdown-in z-50 w-72 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-[0_18px_48px_rgba(0,0,0,0.62)] p-3 focus:outline-none space-y-3"
         >
-          {OPTIONS.map((opt) => {
-            const Icon = opt.icon;
-            const active = preference === opt.id;
-            return (
-              <DropdownMenu.Item
-                key={opt.id}
-                onSelect={() => setTheme(opt.id)}
-                className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[#E2E8F0] outline-none cursor-pointer data-[highlighted]:bg-[#211A35] data-[highlighted]:text-[#7C3AED] transition-colors"
+          <div className="flex items-center justify-between gap-2 px-1">
+            <div>
+              <p className="text-xs font-bold tracking-wide text-[var(--text-primary)]">
+                Appearance
+              </p>
+              <p className="text-[10px] text-[var(--text-muted)]">
+                Select, preview &amp; apply
+              </p>
+            </div>
+            <Link
+              to="/settings"
+              onClick={() => setOpen(false)}
+              className="text-[10.5px] font-semibold text-[var(--accent)] hover:underline"
+            >
+              Full Settings
+            </Link>
+          </div>
+
+          {/* Theme Selector (Pulse Mode & Noir Mode only — no System Default) */}
+          <div className="space-y-1.5" role="radiogroup" aria-label="Select theme">
+            {THEME_OPTIONS.map((opt) => {
+              const Icon = ICONS[opt.id] || Sparkles;
+              const selected = draft === opt.id;
+              const isCurrent = theme === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setDraft(opt.id)}
+                  className="w-full flex items-center justify-between gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-all"
+                  style={{
+                    borderColor: selected ? opt.swatches.accent : 'var(--border-subtle)',
+                    backgroundColor: selected ? `${opt.swatches.accent}16` : 'var(--bg-surface-elevated)',
+                  }}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border"
+                      style={{
+                        backgroundColor: opt.swatches.card,
+                        borderColor: `${opt.swatches.accent}66`,
+                        color: opt.swatches.accent,
+                      }}
+                    >
+                      <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-xs font-bold tracking-wide text-[var(--text-primary)] leading-tight">
+                        {opt.name}
+                      </span>
+                      <span className="block text-[10px] text-[var(--text-muted)] truncate">
+                        {isCurrent ? 'Currently active' : opt.subtitle}
+                      </span>
+                    </span>
+                  </span>
+                  {selected && (
+                    <Check
+                      className="w-4 h-4 shrink-0"
+                      style={{ color: opt.swatches.accent }}
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Live Mini Preview */}
+          <div
+            className="rounded-xl border p-2.5 space-y-2 transition-colors"
+            style={{
+              backgroundColor: draftMeta.swatches.bg,
+              borderColor: draftMeta.swatches.border,
+            }}
+            aria-label={`${draftMeta.name} preview`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[9.5px] font-semibold uppercase tracking-[0.14em]" style={{ color: draftMeta.swatches.muted }}>
+                Live Preview
+              </span>
+              <span
+                className="text-[9.5px] font-bold"
+                style={{ color: draftMeta.swatches.accent }}
               >
-                <span className="inline-flex items-center gap-2">
-                  <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                  {opt.label}
-                </span>
-                {active && <Check className="w-3.5 h-3.5 text-[#7C3AED]" aria-hidden="true" />}
-              </DropdownMenu.Item>
-            );
-          })}
+                {draftMeta.name}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {[0.55, 0.9, 0.7].map((h, i) => (
+                <div
+                  key={i}
+                  className="rounded-lg border p-1.5"
+                  style={{
+                    backgroundColor: draftMeta.swatches.card,
+                    borderColor: draftMeta.swatches.border,
+                  }}
+                >
+                  <div
+                    className="h-1.5 rounded-full"
+                    style={{
+                      width: `${Math.round(h * 100)}%`,
+                      backgroundColor: i === 1 ? draftMeta.swatches.accent : draftMeta.swatches.accent2,
+                    }}
+                  />
+                  <div
+                    className="mt-1.5 h-1 rounded-full w-2/3 opacity-40"
+                    style={{ backgroundColor: draftMeta.swatches.text }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Apply Changes Button */}
+          <button
+            type="button"
+            disabled={!hasPendingChange}
+            onClick={handleApply}
+            className="w-full rounded-xl py-2 px-3 text-xs font-bold tracking-wide transition-all disabled:opacity-45 disabled:cursor-not-allowed"
+            style={{
+              background: hasPendingChange
+                ? `linear-gradient(135deg, ${draftMeta.swatches.accent}, ${draftMeta.swatches.accent2})`
+                : 'var(--bg-surface-elevated)',
+              color: hasPendingChange ? '#05090D' : 'var(--text-muted)',
+              boxShadow: hasPendingChange ? `0 0 20px ${draftMeta.swatches.accent}45` : 'none',
+            }}
+          >
+            Apply Changes
+          </button>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>

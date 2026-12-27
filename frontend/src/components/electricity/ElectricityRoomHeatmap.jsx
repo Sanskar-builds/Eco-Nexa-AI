@@ -15,6 +15,7 @@ import {
   TrendingDown,
   Zap,
   FlaskConical,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   BarChart,
@@ -43,20 +44,20 @@ import { Modal } from '../ui/Modal.jsx';
 import { EmptyState } from '../ui/EmptyState.jsx';
 import { cn } from '../../lib/utils.js';
 
-function DevicePill({ icon: Icon, label, active, countText }) {
+function FanCountRow({ fans }) {
+  const total = Number(fans?.total ?? 0);
+  const on = Math.max(0, Math.min(total, Number(fans?.on ?? 0)));
+  const off = Math.max(0, total - on);
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold border',
-        active
-          ? 'bg-[#211A35]/85 border-[#A78BFA]/45 text-[#E9D5FF]'
-          : 'bg-black/30 border-white/10 text-[#CBD5E1]'
-      )}
-      title={`${label}: ${countText} (${active ? 'ON' : 'OFF'})`}
-    >
-      <Icon className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
-      <span>{active ? 'ON' : 'OFF'}</span>
-    </span>
+    <div className="mt-2.5 pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
+      <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/35 bg-emerald-500/12 px-2 py-0.5 text-[#20D6A0] tabular-nums">
+        <Fan className="w-3 h-3 shrink-0" aria-hidden="true" />
+        Fans ON: {on}
+      </span>
+      <span className="inline-flex items-center gap-1 rounded-lg border border-white/12 bg-black/35 px-2 py-0.5 text-[#94A3B8] tabular-nums">
+        Fans OFF: {off}
+      </span>
+    </div>
   );
 }
 
@@ -323,7 +324,7 @@ export function ElectricityRoomHeatmap() {
               <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
               High-Consumption Hotspots ({highRooms.length})
             </span>
-            <span className="text-[11px] text-rose-700">Click any hotspot to inspect ON/OFF states</span>
+            <span className="text-[11px] text-rose-300">Click any hotspot to inspect room consumption &amp; fan counts</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {highRooms.map((r) => {
@@ -411,7 +412,7 @@ export function ElectricityRoomHeatmap() {
                         type="button"
                         onClick={() => setSelectedRoomId(room.id)}
                         style={tileStyle}
-                        className="group text-left rounded-2xl border p-3.5 transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]"
+                        className="group text-left rounded-2xl border p-3.5 transition-all hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(0,0,0,0.45),0_0_20px_rgba(0,229,255,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF]"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
@@ -446,30 +447,8 @@ export function ElectricityRoomHeatmap() {
                           Baseline: {formatNumber(baseline, viewMode === 'daily' ? 1 : 0)} kWh · {pct}%
                         </p>
 
-                        {/* Fan / Light / Device ON-OFF indicators */}
-                        <div className="mt-2.5 flex flex-wrap gap-1">
-                          <DevicePill
-                            icon={Fan}
-                            label="Fans"
-                            active={room.devices.fans.state === 'ON'}
-                            countText={`${room.devices.fans.on}/${room.devices.fans.total}`}
-                            isDark={isDark}
-                          />
-                          <DevicePill
-                            icon={Lightbulb}
-                            label="Lights"
-                            active={room.devices.lights.state === 'ON'}
-                            countText={`${room.devices.lights.on}/${room.devices.lights.total}`}
-                            isDark={isDark}
-                          />
-                          <DevicePill
-                            icon={Monitor}
-                            label={room.devices.other.label}
-                            active={room.devices.other.state === 'ON'}
-                            countText={`${room.devices.other.on}/${room.devices.other.total}`}
-                            isDark={isDark}
-                          />
-                        </div>
+                        {/* Read-only Fan ON / OFF counts from monitoring data */}
+                        <FanCountRow fans={room.devices?.fans} />
                       </button>
                     );
                   })}
@@ -482,7 +461,7 @@ export function ElectricityRoomHeatmap() {
 
       {/* Daily / Monthly Comparison BarChart */}
       {comparisonData.length > 0 && (
-        <div className="rounded-2xl border border-[#29293E] bg-white p-4 space-y-3">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 className="text-sm font-bold text-[#F8FAFC]">
@@ -505,7 +484,10 @@ export function ElectricityRoomHeatmap() {
                   tickLine={false}
                 />
                 <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
+                <Tooltip
+                  cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+                  contentStyle={{ borderRadius: 12, border: '1px solid #1B2933', fontSize: 12 }}
+                />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="baseline" name="Baseline (kWh)" fill="#47475D" radius={[4, 4, 0, 0]} maxBarSize={20} />
                 <Bar
@@ -576,43 +558,39 @@ export function ElectricityRoomHeatmap() {
               </div>
             )}
 
-            {/* Fan, Light & Device ON/OFF State Cards */}
-            <div>
-              <h5 className="text-xs font-bold uppercase tracking-wider text-[#94A3B8] mb-2.5">
-                Live Relay States (Fan, Light &amp; Devices)
-              </h5>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {[
-                  { key: 'fans', label: 'Fans', icon: Fan, data: selectedRoom.devices.fans },
-                  { key: 'lights', label: 'Lights', icon: Lightbulb, data: selectedRoom.devices.lights },
-                  { key: 'other', label: selectedRoom.devices.other.label, icon: Monitor, data: selectedRoom.devices.other },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  const isOn = item.data.state === 'ON';
-                  return (
-                    <div
-                      key={item.key}
-                      className={cn(
-                        'rounded-xl border p-3.5 flex flex-col gap-2',
-                        isOn
-                          ? 'bg-[#211A35]/70 border-[#A78BFA]'
-                          : 'bg-[#151525] border-[#29293E]'
-                      )}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F8FAFC] min-w-0">
-                          <Icon className={cn('w-4 h-4 shrink-0', isOn ? 'text-[#7C3AED]' : 'text-[#94A3B8]')} />
-                          <span className="truncate">{item.label}</span>
-                        </span>
-                        <Badge tone={isOn ? 'emerald' : 'slate'}>{item.data.state}</Badge>
-                      </div>
-                      <p className="text-lg font-extrabold tabular-nums text-[#F8FAFC]">
-                        {item.data.on} <span className="text-xs font-semibold text-[#94A3B8]">/ {item.data.total} active</span>
-                      </p>
-                    </div>
-                  );
-                })}
+            {/* Read-only Fan Monitoring Counts (No manual controls) */}
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h5 className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
+                  Room Fan Monitoring Summary
+                </h5>
+                <Badge tone="amber">Simulated Monitoring Data</Badge>
               </div>
+              {(() => {
+                const total = Number(selectedRoom.devices?.fans?.total ?? 0);
+                const on = Math.max(0, Math.min(total, Number(selectedRoom.devices?.fans?.on ?? 0)));
+                const off = Math.max(0, total - on);
+                return (
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3.5 text-center">
+                      <p className="text-[10.5px] font-semibold uppercase tracking-wider text-[#20D6A0]">Fans ON</p>
+                      <p className="text-2xl font-extrabold tabular-nums text-[#F4F7FA] mt-1">{on}</p>
+                    </div>
+                    <div className="rounded-xl border border-[#1B2933] bg-black/30 p-3.5 text-center">
+                      <p className="text-[10.5px] font-semibold uppercase tracking-wider text-[#82929E]">Fans OFF</p>
+                      <p className="text-2xl font-extrabold tabular-nums text-[#F4F7FA] mt-1">{off}</p>
+                    </div>
+                    <div className="rounded-xl border border-[#1B2933] bg-black/30 p-3.5 text-center">
+                      <p className="text-[10.5px] font-semibold uppercase tracking-wider text-[#82929E]">Total Fans</p>
+                      <p className="text-2xl font-extrabold tabular-nums text-[#F4F7FA] mt-1">{total}</p>
+                    </div>
+                  </div>
+                );
+              })()}
+              <p className="text-[10.5px] text-[#82929E] flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#20D6A0] shrink-0" aria-hidden="true" />
+                <span>Read-only equipment monitoring — manual ON/OFF controls are disabled.</span>
+              </p>
             </div>
 
             {/* Daily vs Monthly Summary Cards */}
@@ -664,7 +642,7 @@ export function ElectricityRoomHeatmap() {
 
             {/* Dual Mini Charts: Daily & Monthly Comparison */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-[#29293E] bg-white p-3">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3">
                 <p className="text-xs font-bold text-[#F8FAFC] mb-2">Daily Comparison (kWh)</p>
                 <div className="w-full h-[160px]">
                   <ResponsiveContainer width="100%" height="100%">
@@ -680,7 +658,7 @@ export function ElectricityRoomHeatmap() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#29293E] bg-white p-3">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3">
                 <p className="text-xs font-bold text-[#F8FAFC] mb-2">Monthly Comparison (kWh)</p>
                 <div className="w-full h-[160px]">
                   <ResponsiveContainer width="100%" height="100%">
