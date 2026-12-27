@@ -9,10 +9,12 @@ import {
   Leaf,
   Recycle,
   Zap,
+  Mail,
 } from 'lucide-react';
 import { ROLE_LIST } from '../lib/roles.js';
 import { useCurtainReveal } from '../context/CurtainRevealContext.jsx';
 import { GlassSlideToConfirm } from '@/components/liquid-glass';
+import { ContactUsSection } from '../components/welcome/ContactUsSection.jsx';
 
 const HERO_SLIDES = [
   {
@@ -168,6 +170,10 @@ export function WelcomePage() {
     });
   }
 
+  function scrollToContact() {
+    document.getElementById('contact-us')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
   return (
     <main className="relative isolate flex min-h-screen w-full flex-col justify-between overflow-x-clip bg-transparent px-5 py-6 sm:px-10 sm:py-8 lg:px-14">
       <div
@@ -208,20 +214,31 @@ export function WelcomePage() {
           </span>
         </div>
 
-        <Link
-          to="/"
-          className="relative z-10 inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-black/25 px-3.5 py-2 text-xs font-medium text-[#F2DFA8]/90 backdrop-blur-md transition-colors hover:border-[#D4AF37]/65 hover:text-[#FFF7DE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Back to campus</span>
-        </Link>
+        <div className="relative z-10 flex items-center gap-2 sm:gap-2.5">
+          <button
+            type="button"
+            onClick={scrollToContact}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/12 px-3.5 py-2 text-xs font-semibold text-[#F2DFA8] backdrop-blur-md transition-colors hover:border-[#F2DFA8]/70 hover:bg-[#D4AF37]/22 hover:text-[#FFF7DE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60 cursor-pointer"
+          >
+            <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Contact Us</span>
+          </button>
+
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-black/25 px-3.5 py-2 text-xs font-medium text-[#F2DFA8]/90 backdrop-blur-md transition-colors hover:border-[#D4AF37]/65 hover:text-[#FFF7DE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Back to campus</span>
+          </Link>
+        </div>
       </header>
 
       {/* Center Prominent Carousel + "Please Welcome" Enter CTA */}
       <section
         aria-roledescription="carousel"
         aria-label="Eco-Nexa AI Highlights"
-        className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center py-10 text-center sm:py-12"
+        className="relative z-10 mx-auto flex min-h-[calc(100vh-140px)] w-full max-w-4xl flex-1 flex-col items-center justify-center py-10 text-center sm:py-12"
       >
         <div className="relative flex min-h-[290px] w-full items-center justify-center overflow-hidden sm:min-h-[325px] lg:min-h-[345px]">
           <AnimatePresence initial={false} mode="sync" custom={direction}>
@@ -319,6 +336,9 @@ export function WelcomePage() {
         </div>
       </section>
 
+      {/* Official Contact Us Section */}
+      <ContactUsSection />
+
       {/* Subtle Bottom Footer */}
       <footer className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
         <div className="flex items-center gap-3">
@@ -340,9 +360,19 @@ export function WelcomePage() {
           </p>
         </div>
 
-        <p className="text-[11px] tracking-[.14em] text-white/45">
-          Building a Greener Tomorrow.
-        </p>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={scrollToContact}
+            className="text-[11px] font-semibold tracking-[0.08em] text-[#F2DFA8]/85 transition-colors hover:text-[#FFF7DE] hover:underline underline-offset-4 cursor-pointer"
+          >
+            Contact Us
+          </button>
+          <span className="h-3 w-px bg-white/15" aria-hidden="true" />
+          <p className="text-[11px] tracking-[.14em] text-white/45">
+            Building a Greener Tomorrow.
+          </p>
+        </div>
       </footer>
     </main>
   );
