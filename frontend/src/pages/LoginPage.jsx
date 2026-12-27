@@ -17,8 +17,7 @@ import { useCampus } from '../context/CampusContext.jsx';
 import { ROLE_LIST, getRoleConfig, isAdminRole } from '../lib/roles.js';
 import { FormField } from '../components/ui/EmptyState.jsx';
 import { Input } from '../components/ui/input.jsx';
-import { ShimmerButton } from '../components/effects/ShimmerButton.jsx';
-import { GlassButton } from '../components/liquid-glass.jsx';
+import { GlassActionButton, GlassButton } from '../components/liquid-glass.jsx';
 import { CampusIllustration } from './WelcomePage.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -60,9 +59,9 @@ export function LoginPage() {
     setAuthError('');
     if (isDemoAuth) {
       setAuthError('Admin sign-in requires the backend authentication mode. Set VITE_AUTH_MODE=api and reload the app.');
-      return;
+      return false;
     }
-    if (!validateForm()) return;
+    if (!validateForm()) return false;
 
     try {
       const signedIn = await login({ email: email.trim(), password });
@@ -72,8 +71,10 @@ export function LoginPage() {
       const actualRole = getRoleConfig(signedIn.role);
       pushToast('Welcome back', `Signed in as ${actualRole.label} (${signedIn.name}).`, 'success');
       navigate(actualRole.defaultRoute, { replace: true });
+      return true;
     } catch (error) {
       setAuthError(error.message || 'Sign-in failed. Check your credentials and try again.');
+      return false;
     }
   }
 
@@ -409,10 +410,17 @@ export function LoginPage() {
                   </p>
                 )}
 
-                <ShimmerButton variant="forest" type="submit" disabled={loading} className="mt-1 h-12 w-full justify-center rounded-xl text-[13px] font-bold tracking-wide">
-                  {loading ? 'Signing in securely…' : 'Login'}
-                  {!loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
-                </ShimmerButton>
+                <GlassActionButton
+                  type="button"
+                  disabled={loading}
+                  onAction={handleSubmit}
+                  pendingLabel="Signing in securely"
+                  successLabel="Signed in"
+                  errorLabel="Sign-in failed · Retry"
+                  sweep={{ from: 'center' }}
+                  icon={!loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                  className="mt-1 h-12 w-full justify-center rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F2DFA8] text-[13px] font-bold tracking-wide text-[#111414] shadow-[0_0_24px_rgba(212,175,55,.18)] hover:brightness-105"
+                >Login</GlassActionButton>
               </form>
 
               <div className="mt-4">

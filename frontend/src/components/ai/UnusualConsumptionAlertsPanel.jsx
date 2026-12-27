@@ -15,6 +15,7 @@ import {
 import { Card, CardHeader } from '../ui/Card.jsx';
 import { Badge } from '../ui/Badge.jsx';
 import { LoadingState, EmptyState } from '../ui/EmptyState.jsx';
+import { GlassDateReelField, toLocalDateString } from '../liquid-glass.jsx';
 import { cn } from '../../lib/utils.js';
 
 const SEVERITY_TONE = {
@@ -159,13 +160,29 @@ export function UnusualConsumptionAlertsPanel({
                 </option>
               ))}
             </select>
-            <input
-              type="date"
-              value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
-              aria-label="Filter alerts by date"
-              className="rounded-lg border border-[#34344A] bg-white px-2.5 py-1 text-xs text-[#F8FAFC]"
-            />
+            <div className="w-[190px]">
+              <GlassDateReelField
+                label="Alert date"
+                mode="date"
+                placeholder="All dates"
+                clearable
+                value={dateFilter}
+                onChange={(val) => setDateFilter(val)}
+                presets={[
+                  { label: 'Today', value: toLocalDateString(new Date()), variant: 'orange' },
+                  {
+                    label: 'Yesterday',
+                    value: (() => {
+                      const d = new Date();
+                      d.setDate(d.getDate() - 1);
+                      return toLocalDateString(d);
+                    })(),
+                    variant: 'liquid',
+                  },
+                  { label: 'Clear Date', value: '', variant: 'purple' },
+                ]}
+              />
+            </div>
             {(deptFilter || typeFilter || dateFilter) && (
               <button
                 type="button"

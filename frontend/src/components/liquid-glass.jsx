@@ -27,6 +27,7 @@ export const GlassButton = forwardRef(function GlassButton(
     onPointerMove,
     onPointerUp,
     onPointerCancel,
+    style,
     ...props
   },
   ref,
@@ -64,7 +65,7 @@ export const GlassButton = forwardRef(function GlassButton(
       ref={ref}
       type={type}
       disabled={disabled}
-      style={{ x, y, '--glass-tint': tint }}
+      style={{ x, y, '--glass-tint': tint, ...style }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={resetPull}
@@ -89,7 +90,7 @@ export const GlassButton = forwardRef(function GlassButton(
   );
 });
 
-/** Async glass action button with pending/success states and an optional blue sweep. */
+/** Async glass action button with pending/success states and a theme-aware completion sweep. */
 export function GlassActionButton({
   children,
   onAction,
@@ -104,27 +105,37 @@ export function GlassActionButton({
   const [phase, setPhase] = useState('idle');
   const [origin, setOrigin] = useState(null);
   const resetTimer = useRef(null);
+  const actionLocked = useRef(false);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
+    actionLocked.current = false;
     setPhase('idle');
     setOrigin(null);
     return () => window.clearTimeout(resetTimer.current);
   }, [resetKey]);
 
   const runAction = async (event) => {
-    if (phase === 'pending' || disabled || typeof onAction !== 'function') return;
+    if (actionLocked.current || phase === 'pending' || disabled || typeof onAction !== 'function') return;
+    actionLocked.current = true;
     window.clearTimeout(resetTimer.current);
-    if (sweep) {
+    if (sweep && !reducedMotion) {
       const bounds = event.currentTarget.getBoundingClientRect();
       setOrigin({ x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 });
     }
     setPhase('pending');
     try {
       const result = await onAction(event);
-      setPhase(result === false ? 'error' : 'success');
+      if (result === false) {
+        setPhase('error');
+      } else {
+        await sweep?.change?.();
+        setPhase('success');
+      }
     } catch {
       setPhase('error');
     }
+    actionLocked.current = false;
     resetTimer.current = window.setTimeout(() => {
       setPhase('idle');
       setOrigin(null);
@@ -145,6 +156,8 @@ export function GlassActionButton({
         {...props}
         disabled={disabled || phase === 'pending'}
         aria-busy={phase === 'pending'}
+        aria-live="polite"
+        data-state={phase}
         onClick={runAction}
         className={cn(phase === 'success' && 'glass-action-success', props.className)}
       >
@@ -181,7 +194,7 @@ export function GlassActionButton({
             top: origin.y,
             width: 32,
             height: 32,
-            background: `conic-gradient(${(sweep.colors ?? ['#0b3fb8', '#0a6cff', '#5aa9ff', '#d6e9ff']).join(', ')})`,
+            background: `conic-gradient(${(sweep.colors ?? ['var(--accent)', 'var(--accent-secondary)', 'var(--accent-text)', 'var(--accent-glow)']).join(', ')})`,
             filter: 'blur(1px)',
           }}
           initial={{ x: '-50%', y: '-50%', scale: 0, opacity: 0.36 }}
@@ -199,4 +212,12 @@ export { GlassTab } from './liquid-glass/GlassTab.jsx';
 export { GlassCard } from './liquid-glass/GlassCard.jsx';
 export { GlassSlideToConfirm } from './liquid-glass/GlassSlideToConfirm.jsx';
 export { GlassTabBar } from './liquid-glass/glass-tab-bar.jsx';
+export {
+  GlassDateReel,
+  GlassDateReelField,
+  createDateInputController,
+  toLocalDateString,
+  toLocalMonthString,
+  toLocalDateTimeString,
+} from './liquid-glass/GlassDateReel.jsx';
 

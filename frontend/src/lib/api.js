@@ -115,6 +115,11 @@ export const api = {
     const qs = month ? `?month=${encodeURIComponent(month)}` : '';
     return `${API_BASE}/ai/report/export${qs}`;
   },
+  fullReportUrl: (month, format = 'html') => {
+    const params = new URLSearchParams({ format });
+    if (month) params.set('month', month);
+    return `${API_BASE.replace(/\/$/, '')}/ai/report/full?${params.toString()}`;
+  },
   chatAi: (message, language) => http.post('/ai/chat', { message, language }),
 
   // Rankings / Leaderboard

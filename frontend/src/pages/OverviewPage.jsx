@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import {
   Activity,
   AlertTriangle,
@@ -135,7 +135,9 @@ function GoldKpiCard({ label, value, unit, icon: Icon, sublabel, badge, badgeTon
           ) : (
             <div className="mt-2.5 flex items-baseline gap-1.5 flex-wrap">
               <span className="text-[28px] font-extrabold tracking-tight text-[#F8F6F0] tabular-nums leading-none">
-                {value}
+                {typeof value === 'string' && /^-?[\d,]+(?:\.\d+)?$/.test(value)
+                  ? <AnimatedKpiValue value={value} />
+                  : value}
               </span>
               {unit && <span className="text-xs font-semibold text-[#D4AF37]">{unit}</span>}
             </div>
@@ -155,6 +157,30 @@ function GoldKpiCard({ label, value, unit, icon: Icon, sublabel, badge, badgeTon
       </div>
     </motion.div>
   );
+}
+
+function AnimatedKpiValue({ value }) {
+  const numberText = String(value);
+  const target = Number(numberText.replaceAll(',', ''));
+  const decimals = numberText.split('.')[1]?.length || 0;
+  const motionValue = useMotionValue(0);
+  const reducedMotion = useReducedMotion();
+  const displayedValue = useTransform(motionValue, (current) => formatNumber(current, decimals));
+
+  useEffect(() => {
+    if (!Number.isFinite(target)) return undefined;
+    if (reducedMotion) {
+      motionValue.set(target);
+      return undefined;
+    }
+    const controls = animate(motionValue, target, {
+      duration: 0.72,
+      ease: [0.16, 1, 0.3, 1],
+    });
+    return () => controls.stop();
+  }, [decimals, motionValue, reducedMotion, target]);
+
+  return <motion.span aria-label={numberText}>{displayedValue}</motion.span>;
 }
 
 function SectionCard({ title, subtitle, icon: Icon, action, children, className = '' }) {
@@ -233,6 +259,7 @@ export function OverviewPage() {
   const [leaderboard, setLeaderboard] = useState([]);
   const [aiSuggestions, setAiSuggestions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -261,6 +288,7 @@ export function OverviewPage() {
         setComplaints(cRes.data || []);
         setActionHistory(hRes.data || []);
         setLeaderboard(lRes.data || []);
+        setHasLoadedOnce(true);
         const rawSuggestions =
           aiRes?.data?.suggestions ||
           aiRes?.data?.recommendations ||
@@ -291,6 +319,7 @@ export function OverviewPage() {
   const totalDryKg = Number(overview?.waste?.total_dry_kg || 0);
   const totalRecycledKg = Number(overview?.waste?.total_recyclable_kg || 0);
   const totalWasteKg = totalWetKg + totalDryKg;
+  const showKpiSkeleton = loading && !hasLoadedOnce;
 
   const avgEcoScore = useMemo(() => {
     if (!leaderboard.length) return null;
@@ -603,7 +632,7 @@ export function OverviewPage() {
           value={canSeeElectricity ? formatNumber(totalKwh, 1) : 'Restricted'}
           unit={canSeeElectricity ? 'kWh' : ''}
           icon={Zap}
-          loading={loading}
+          loading={showKpiSkeleton}
           sublabel={canSeeElectricity ? `${electricity.length} backend meter records` : 'Outside assigned role'}
           badge={
             canSeeElectricity
@@ -620,7 +649,7 @@ export function OverviewPage() {
           value={canSeeWater ? formatNumber(totalWaterL, 0) : 'Restricted'}
           unit={canSeeWater ? 'L' : ''}
           icon={Droplets}
-          loading={loading}
+          loading={showKpiSkeleton}
           sublabel={canSeeWater ? `${formatNumber(totalWaterWastedL, 0)} L wasted · ${tanks.length} tanks` : 'Outside assigned role'}
           badge={
             canSeeWater
@@ -637,7 +666,7 @@ export function OverviewPage() {
           value={canSeeWaste ? formatNumber(totalWasteKg, 1) : 'Restricted'}
           unit={canSeeWaste ? 'kg' : ''}
           icon={Recycle}
-          loading={loading}
+          loading={showKpiSkeleton}
           sublabel={
             canSeeWaste
               ? `Wet ${formatNumber(totalWetKg, 1)} · Dry ${formatNumber(totalDryKg, 1)} kg`

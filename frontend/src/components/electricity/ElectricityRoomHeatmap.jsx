@@ -42,6 +42,7 @@ import { Card, CardHeader } from '../ui/Card.jsx';
 import { Badge } from '../ui/Badge.jsx';
 import { Modal } from '../ui/Modal.jsx';
 import { EmptyState } from '../ui/EmptyState.jsx';
+import { GlassDateReelField } from '../liquid-glass.jsx';
 import { cn } from '../../lib/utils.js';
 
 function FanCountRow({ fans }) {
@@ -275,15 +276,22 @@ export function ElectricityRoomHeatmap() {
                 <option value="custom">Custom ({dateFilter})</option>
               )}
             </select>
-            <input
-              type="date"
-              value={dateFilter}
-              onChange={(e) => {
-                if (e.target.value) setDateFilter(e.target.value);
-              }}
-              aria-label="Heatmap custom date"
-              className="rounded-xl border border-[#34344A] bg-white px-2.5 py-1.5 text-xs font-medium text-[#F8FAFC]"
-            />
+            <div className="w-[185px]">
+              <GlassDateReelField
+                label="Snapshot date"
+                mode="date"
+                align="right"
+                value={dateFilter}
+                onChange={(val) => {
+                  if (val) setDateFilter(val);
+                }}
+                presets={[
+                  { label: 'Today', value: '2026-12-27', variant: 'orange' },
+                  { label: 'Yesterday', value: '2026-12-26', variant: 'liquid' },
+                  { label: 'Exam Peak', value: '2026-12-20', variant: 'purple' },
+                ]}
+              />
+            </div>
           </div>
         </div>
 

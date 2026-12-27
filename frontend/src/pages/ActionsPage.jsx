@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from 'react';
+import { GlassActionButton } from '../components/liquid-glass.jsx';
 import {
   ClipboardCheck,
   Plus,
@@ -244,7 +245,7 @@ export function ActionsPage() {
     if (!newForm.reported_by.trim()) errs.reported_by = 'Reporter name is required.';
 
     setFormErrors(errs);
-    if (Object.keys(errs).length > 0) return;
+    if (Object.keys(errs).length > 0) return false;
 
     setCreating(true);
     try {
@@ -281,8 +282,10 @@ export function ActionsPage() {
         priority: 'medium',
       });
       triggerRefresh();
+      return true;
     } catch (err) {
       pushToast('Submit Failed', err.message, 'danger');
+      return false;
     } finally {
       setCreating(false);
     }
@@ -863,9 +866,16 @@ export function ActionsPage() {
             <button type="button" onClick={() => setCreateOpen(false)} className={secondaryBtnClass}>
               Cancel
             </button>
-            <button type="submit" disabled={creating} className={primaryBtnClass}>
-              {creating ? 'Submitting...' : 'Submit Complaint'}
-            </button>
+            <GlassActionButton
+              type="button"
+              disabled={creating}
+              onAction={handleCreate}
+              pendingLabel="Submitting"
+              successLabel="Complaint submitted"
+              errorLabel="Submit failed · Retry"
+              sweep={{ from: 'center' }}
+              className={primaryBtnClass}
+            >Submit Complaint</GlassActionButton>
           </div>
         </form>
       </Modal>
