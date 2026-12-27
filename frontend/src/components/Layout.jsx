@@ -499,8 +499,15 @@ export function Layout({ children }) {
                   type="button"
                   onClick={async () => {
                     try {
-                      await api.triggerDemoIncident({ send_whatsapp: false });
-                      pushToast('Live Demo Incident', 'Leakage & Power alert + complaint triggered!', 'warning');
+                      const res = await api.triggerDemoIncident({ send_whatsapp: true });
+                      const waStatus = res?.data?.whatsapp?.status;
+                      pushToast(
+                        'Live Demo Incident',
+                        waStatus === 'sent'
+                          ? 'Leakage, Power alert, Complaint & WhatsApp Alert sent!'
+                          : 'Leakage & Power alert + complaint triggered!',
+                        'warning'
+                      );
                       triggerRefresh();
                     } catch (err) {
                       pushToast('Demo Trigger Failed', err.message, 'danger');
