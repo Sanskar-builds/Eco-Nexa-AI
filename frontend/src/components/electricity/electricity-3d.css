@@ -1,0 +1,246 @@
+/* Scoped GPU-accelerated 3D Glassmorphism styles for Electricity Monitoring page */
+
+@keyframes elecHotspotPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(251, 113, 133, 0.35),
+      0 8px 20px rgba(0, 0, 0, 0.44);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px rgba(251, 113, 133, 0),
+      0 10px 24px rgba(0, 0, 0, 0.52),
+      0 0 18px rgba(251, 113, 133, 0.24);
+  }
+}
+
+@keyframes elecEnergyFlow {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(200%, 0, 0);
+  }
+}
+
+@keyframes elecAlertDotPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.5);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+    box-shadow: 0 0 0 5px rgba(251, 113, 133, 0);
+  }
+}
+
+.elec-3d-stage {
+  perspective: 1100px;
+}
+
+.elec-3d-card {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --lift-y: 0px;
+  --scale: 1;
+  --glare-x: 50%;
+  --glare-y: 25%;
+  --glare-opacity: 0;
+
+  position: relative;
+  transform-style: preserve-3d;
+  transform:
+    perspective(1000px)
+    translate3d(0, var(--lift-y), 0)
+    rotateX(var(--tilt-x))
+    rotateY(var(--tilt-y))
+    scale(var(--scale));
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease,
+    box-shadow 260ms ease;
+  will-change: transform;
+  background-image: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.045) 0%,
+    rgba(16, 18, 26, 0.90) 48%,
+    rgba(11, 11, 18, 0.95) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(242, 223, 168, 0.14);
+}
+
+.elec-3d-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--glare-opacity);
+  transition: opacity 260ms ease;
+  background: radial-gradient(
+    220px circle at var(--glare-x) var(--glare-y),
+    rgba(242, 223, 168, 0.14),
+    rgba(255, 255, 255, 0.05) 38%,
+    transparent 70%
+  );
+  z-index: 1;
+}
+
+.elec-3d-card::after {
+  content: '';
+  position: absolute;
+  inset-inline: 18px;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(242, 223, 168, 0.42),
+    rgba(212, 175, 55, 0.25),
+    transparent
+  );
+  z-index: 2;
+}
+
+.elec-3d-card:hover {
+  --lift-y: -6px;
+  --scale: 1.012;
+  --glare-opacity: 1;
+  box-shadow:
+    0 22px 42px rgba(0, 0, 0, 0.62),
+    0 0 22px rgba(212, 175, 55, 0.16),
+    inset 0 1px 0 rgba(242, 223, 168, 0.28);
+}
+
+.elec-3d-card[data-selected='true'] {
+  --lift-y: -8px;
+  --scale: 1.015;
+  box-shadow:
+    0 24px 48px rgba(0, 0, 0, 0.66),
+    0 0 28px rgba(212, 175, 55, 0.26),
+    inset 0 1px 0 rgba(242, 223, 168, 0.36);
+}
+
+.elec-3d-layer {
+  position: relative;
+  z-index: 3;
+  transform: translateZ(14px);
+  transform-style: preserve-3d;
+}
+
+/* Energy-flow shimmer traveling slowly across room consumption bar */
+.elec-energy-bar-track {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+.elec-energy-bar-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 9999px;
+  overflow: hidden;
+  transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.elec-energy-bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.48),
+    transparent
+  );
+  animation: elecEnergyFlow 3.4s ease-in-out infinite;
+}
+
+/* Floating 3D Hotspot Alert Badge */
+.elec-hotspot-badge {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(72, 14, 28, 0.78),
+    rgba(24, 12, 18, 0.90)
+  );
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  box-shadow:
+    0 10px 22px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(254, 205, 211, 0.22);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 240ms ease;
+}
+
+.elec-hotspot-badge:hover {
+  transform: translate3d(0, -4px, 0) scale(1.02);
+  border-color: rgba(251, 113, 133, 0.78);
+  box-shadow:
+    0 16px 30px rgba(0, 0, 0, 0.56),
+    0 0 20px rgba(251, 113, 133, 0.26),
+    inset 0 1px 0 rgba(254, 205, 211, 0.35);
+}
+
+.elec-hotspot-badge--critical {
+  animation: elecHotspotPulse 3s ease-in-out infinite;
+}
+
+.elec-alert-dot {
+  animation: elecAlertDotPulse 2.6s ease-in-out infinite;
+}
+
+/* Dimensional glass Fan ON / OFF badges */
+.elec-fan-badge--on {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.22), rgba(6, 78, 59, 0.36));
+  border: 1px solid rgba(52, 211, 153, 0.44);
+  color: #5CF2C4;
+  box-shadow:
+    0 4px 12px rgba(16, 185, 129, 0.16),
+    inset 0 1px 0 rgba(167, 243, 208, 0.28);
+}
+
+.elec-fan-badge--off {
+  background: linear-gradient(145deg, rgba(40, 44, 54, 0.72), rgba(18, 20, 26, 0.85));
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  color: #A0AAB8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Disable cursor-tilt on touch/coarse pointers */
+@media (hover: none), (pointer: coarse) {
+  .elec-3d-card {
+    transform: translate3d(0, var(--lift-y), 0) scale(var(--scale));
+  }
+  .elec-3d-card:hover {
+    --lift-y: 0px;
+    --scale: 1;
+    --glare-opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elec-3d-card,
+  .elec-3d-card:hover,
+  .elec-3d-card[data-selected='true'],
+  .elec-hotspot-badge,
+  .elec-hotspot-badge:hover,
+  .elec-hotspot-badge--critical,
+  .elec-alert-dot,
+  .elec-energy-bar-fill::after {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

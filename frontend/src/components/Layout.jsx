@@ -38,7 +38,6 @@ import { OfflineBanner } from './ui/EmptyState.jsx';
 import { NotificationDropdown } from './NotificationDropdown.jsx';
 import { ProfileDropdown } from './ProfileDropdown.jsx';
 import { ThemeToggle } from './ThemeToggle.jsx';
-import { AnimatedBackground } from './effects/AnimatedBackground.jsx';
 import { CommandPalette } from './CommandPalette.jsx';
 import { ExportDownloadModal } from './ExportDownloadModal.jsx';
 import { ManageEmailsModal } from './ManageEmailsModal.jsx';
@@ -434,7 +433,6 @@ export function Layout({ children }) {
 
   return (
     <div className="relative min-h-screen flex bg-transparent">
-      <AnimatedBackground />
       {/* Desktop collapsible sidebar */}
       <aside
         className={`hidden lg:block lg:fixed lg:inset-y-0 lg:z-30 shadow-lg shadow-[#7C3AED]/10 transition-[width] duration-250 ease-out no-print ${
@@ -596,20 +594,10 @@ export function Layout({ children }) {
           </div>
         </header>
 
-        {/* Page content with smooth Framer Motion transition */}
+        {/* Page content — instant route swap so background never flashes through */}
         <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
           {backendOnline === false && <OfflineBanner onRetry={triggerRefresh} />}
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={pathname}
-              initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 9 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -5 }}
-              transition={{ duration: reducedMotion ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
+          <div key={pathname}>{children}</div>
         </main>
       </div>
 

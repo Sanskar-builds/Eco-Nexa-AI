@@ -1,0 +1,73 @@
+/* Scoped liquid wave & leak pulse keyframes for Water Management only */
+
+@keyframes waterWaveDriftA {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes waterWaveDriftB {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes waterLeakDotPulse {
+  0%,
+  100% {
+    opacity: 0.7;
+    box-shadow: 0 0 0 0 rgba(255, 92, 108, 0.45);
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 0 6px rgba(255, 92, 108, 0);
+  }
+}
+
+.water-wave-track--front {
+  animation: waterWaveDriftA 8.5s linear infinite;
+  will-change: transform;
+}
+
+.water-wave-track--back {
+  animation: waterWaveDriftB 12s linear infinite;
+  will-change: transform;
+}
+
+.water-leak-dot {
+  animation: waterLeakDotPulse 2.8s ease-in-out infinite;
+}
+
+.water-card-lift {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease, box-shadow 260ms ease;
+  will-change: transform;
+}
+
+.water-card-lift:hover {
+  transform: translate3d(0, -6px, 0) scale(1.008);
+}
+
+.water-card-lift[data-selected='true'] {
+  transform: translate3d(0, -7px, 0) scale(1.01);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.52), 0 0 22px rgba(34, 211, 238, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .water-wave-track--front,
+  .water-wave-track--back,
+  .water-leak-dot {
+    animation: none !important;
+  }
+  .water-card-lift,
+  .water-card-lift:hover,
+  .water-card-lift[data-selected='true'] {
+    transition: none;
+    transform: none !important;
+  }
+}
