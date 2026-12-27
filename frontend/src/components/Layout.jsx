@@ -21,6 +21,7 @@ import {
   PanelLeftOpen,
   Search,
   Download,
+  UserPlus,
 } from 'lucide-react';
 import { useCampus } from '../context/CampusContext.jsx';
 import { GlassActionButton } from './liquid-glass.jsx';
@@ -32,6 +33,7 @@ import { ProfileDropdown } from './ProfileDropdown.jsx';
 import { ThemeToggle } from './ThemeToggle.jsx';
 import { CommandPalette } from './CommandPalette.jsx';
 import { ExportDownloadModal } from './ExportDownloadModal.jsx';
+import { ManageEmailsModal } from './ManageEmailsModal.jsx';
 
 const NAV_GROUPS = [
   {
@@ -78,6 +80,8 @@ export function Layout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [emailsOpen, setEmailsOpen] = useState(false);
+  const isMainAdmin = user?.role === 'main_admin' || user?.role === 'admin';
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem('econexa_sidebar_collapsed') === 'true';
@@ -432,6 +436,19 @@ export function Layout({ children }) {
               <span className="hidden xl:inline">Export</span>
             </button>
 
+            {isMainAdmin && (
+              <button
+                type="button"
+                onClick={() => setEmailsOpen(true)}
+                aria-label="Manage campus email access"
+                title="Add or assign email IDs to sections"
+                className="inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-semibold text-emerald-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+              >
+                <UserPlus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="hidden md:inline">Add Email</span>
+              </button>
+            )}
+
             <span
               className={`hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border ${
                 health?.ai_configured
@@ -485,6 +502,7 @@ export function Layout({ children }) {
         departments={departments}
         user={user}
       />
+      <ManageEmailsModal open={emailsOpen} onClose={() => setEmailsOpen(false)} />
     </div>
   );
 }

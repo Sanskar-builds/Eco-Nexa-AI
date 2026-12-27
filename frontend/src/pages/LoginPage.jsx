@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -139,20 +139,69 @@ export function LoginPage() {
     event.currentTarget.parentElement?.querySelector(`[data-auth-tab="${nextView}"]`)?.focus();
   }
 
-  async function handleGoogleLogin() {
-    setAuthError('');
-    try {
-      const roleCfg = getRoleConfig(selectedRole);
-      const signedIn = await loginWithGoogle({
-        email: email.trim() || roleCfg.demoEmail,
-        name: roleCfg.demoName,
-        role: selectedRole === 'main_admin' ? 'admin' : selectedRole === 'electricity' ? 'staff' : 'student',
+  const [googleModalOpen, setGoogleModalOpen] = useState(false);
+  const [googleEmail, setGoogleEmail] = useState('');
+  const [googleError, setGoogleError] = useState('');
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+
+  useEffect(() => {
+    if (!googleClientId || typeof window === 'undefined') return;
+    if (document.getElementById('google-gsi-script')) return;
+    const script = document.createElement('script');
+    script.id = 'google-gsi-script';
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = () => {
+      window.google?.accounts?.id?.initialize({
+        client_id: googleClientId,
+        callback: async (response) => {
+          if (!response?.credential) return;
+          setAuthError('');
+          try {
+            const signedIn = await loginWithGoogle({ credential: response.credential });
+            const actualRole = getRoleConfig(signedIn.role);
+            setGoogleModalOpen(false);
+            pushToast('Google Sign-In', `Matched ${actualRole.label} (${signedIn.email}).`, 'success');
+            navigate(actualRole.defaultRoute, { replace: true });
+          } catch (error) {
+            setAuthError(error.message || 'Google account not registered in database.');
+          }
+        },
       });
+    };
+    document.body.appendChild(script);
+  }, [googleClientId, loginWithGoogle, navigate, pushToast]);
+
+  function openGoogleSignIn() {
+    setGoogleEmail('');
+    setGoogleError('');
+    if (googleClientId && window.google?.accounts?.id) {
+      window.google.accounts.id.prompt((notification) => {
+        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+          setGoogleModalOpen(true);
+        }
+      });
+      return;
+    }
+    setGoogleModalOpen(true);
+  }
+
+  async function handleGoogleSubmit(chosenEmail) {
+    const targetEmail = (chosenEmail ?? googleEmail).trim();
+    if (!targetEmail) {
+      setGoogleError('Please enter your registered Google email.');
+      return;
+    }
+    setGoogleError('');
+    try {
+      const signedIn = await loginWithGoogle({ email: targetEmail });
       const actualRole = getRoleConfig(signedIn.role);
-      pushToast('Google Sign-In', `Signed in via Google as ${actualRole.label} (${signedIn.name}).`, 'success');
+      setGoogleModalOpen(false);
+      pushToast('Google Sign-In', `Matched ${actualRole.label} (${signedIn.name}).`, 'success');
       navigate(actualRole.defaultRoute, { replace: true });
     } catch (error) {
-      setAuthError(error.message || 'Google sign-in failed.');
+      setGoogleError(error.message || 'No matching section found for this email.');
     }
   }
 
@@ -393,16 +442,16 @@ export function LoginPage() {
               </div>
               <GlassButton
                 type="button"
-                onClick={handleGoogleLogin}
+                onClick={openGoogleSignIn}
                 disabled={loading}
                 className="h-11 w-full justify-center text-xs hover:border-emerald-400/40"
               >
                 <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/25 bg-white/10 text-[11px] font-bold text-white" aria-hidden="true">G</span>
-                {loading ? 'Connecting Google…' : 'Continue with Google'}
+                Continue with Google
                 <span className="ml-auto rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 text-[8px] uppercase tracking-wider text-emerald-200">Ready</span>
               </GlassButton>
               <p className="mt-2 text-center text-[10px] text-white/45">
-                Authenticates via <code className="font-mono">POST /api/auth/google</code>
+                Enter your email to auto-match your assigned campus section
               </p>
             </div>
 
@@ -415,6 +464,99 @@ export function LoginPage() {
           </div>
         </div>
       </section>
+
+      {googleModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4"
+          onClick={() => setGoogleModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-white/15 bg-[#0F241B] p-6 text-white shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-sm font-extrabold text-[#1B4332]">G</span>
+                <div>
+                  <h3 className="text-sm font-bold text-white">Sign in with Google Email</h3>
+                  <p className="text-[11px] text-white/55">Checks database &amp; opens your matching section</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setGoogleModalOpen(false)}
+                className="rounded-lg px-2 py-1 text-xs text-white/60 hover:bg-white/10 hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleGoogleSubmit();
+              }}
+              className="space-y-3"
+            >
+              <div>
+                <label className="block text-[11px] font-semibold text-white/75 mb-1.5">
+                  Your Registered Google Email
+                </label>
+                <input
+                  type="email"
+                  autoFocus
+                  required
+                  value={googleEmail}
+                  onChange={(e) => {
+                    setGoogleEmail(e.target.value);
+                    setGoogleError('');
+                  }}
+                  placeholder="e.g. electricity.admin@econexa.edu"
+                  className="w-full rounded-xl border border-white/15 bg-white/[.07] px-3.5 py-2.5 text-sm text-white placeholder-white/35 focus:border-emerald-400/60 focus:outline-none"
+                />
+              </div>
+
+              {googleError && (
+                <p role="alert" className="rounded-xl border border-rose-400/30 bg-rose-500/15 px-3 py-2 text-xs text-rose-200">
+                  {googleError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2.5 text-xs font-bold text-white transition-colors disabled:opacity-50"
+              >
+                {loading ? 'Checking database…' : 'Verify & Login'}
+              </button>
+            </form>
+
+            <div className="border-t border-white/10 pt-3">
+              <p className="text-[10px] uppercase tracking-wider text-white/45 mb-2">
+                Registered Section Accounts (Quick Select)
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {[
+                  { email: 'main.admin@econexa.edu', label: 'Main Admin (/)' },
+                  { email: 'electricity.admin@econexa.edu', label: 'Electricity (/electricity)' },
+                  { email: 'water.admin@econexa.edu', label: 'Water (/water)' },
+                  { email: 'waste.admin@econexa.edu', label: 'Waste (/waste)' },
+                ].map((acc) => (
+                  <button
+                    key={acc.email}
+                    type="button"
+                    onClick={() => handleGoogleSubmit(acc.email)}
+                    className="rounded-lg border border-white/10 bg-white/[.04] hover:bg-emerald-500/15 hover:border-emerald-400/30 px-2.5 py-1.5 text-left transition-colors"
+                  >
+                    <p className="text-[11px] font-semibold text-white truncate">{acc.label}</p>
+                    <p className="text-[10px] text-white/50 truncate">{acc.email}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
