@@ -1,6 +1,6 @@
-import { useEffect, useState, useMemo, useCallback } from 'react';
+import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import {
   Activity,
   AlertTriangle,
@@ -46,47 +46,179 @@ import { Badge, priorityTone, statusTone } from '../components/ui/Badge.jsx';
 import { EmptyState, LoadingState } from '../components/ui/EmptyState.jsx';
 import { SeriesFilterBar, resolveSingleSelection } from '../components/ui/SeriesFilterBar.jsx';
 import { GlassBubbleCard } from '../components/liquid-glass/GlassBubbleCard.jsx';
+import { playGlassBubbleSound } from '../lib/bubbleSound.js';
 
 const GOLD = '#D4AF37';
 const CHAMPAGNE = '#F2DFA8';
 const BRONZE = '#A77C16';
 const SLATE_GOLD = '#8C836B';
+// Subtle ~6% rose-gold tint reserved strictly for circular progress indicators
+const ROSE_GOLD_DEEP = '#B38562';
+const ROSE_GOLD_MID = '#E4C0AB';
+const ROSE_GOLD_HIGHLIGHT = '#F5E4CA';
 
-function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104, palette }) {
+const CARD_LIFT_TRANSITION =
+  'transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 280ms ease, box-shadow 280ms ease';
+
+function isNestedClickTarget(event) {
+  const target = event?.target;
+  const current = event?.currentTarget;
+  if (!(target instanceof Element) || !(current instanceof Element)) return false;
+  const hit = target.closest('a, button, input, select, textarea, [role="switch"], [data-card-item="true"]');
+  return Boolean(hit && hit !== current);
+}
+
+function useInViewOnce(ref) {
+  const [visible, setVisible] = useState(() => typeof IntersectionObserver === 'undefined');
+
+  useEffect(() => {
+    if (visible) return undefined;
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref, visible]);
+
+  return visible;
+}
+
+function GoldProgressRing({
+  value = 0,
+  label,
+  sublabel,
+  unit = '%',
+  size = 104,
+  palette,
+  isPulse = false,
+  durationMs = 2050,
+  loading = false,
+  isActive = false,
+  onSelect,
+}) {
   const clamped = Math.max(0, Math.min(100, Number(value) || 0));
   const reducedMotion = useReducedMotion();
-  const [spinTurns, setSpinTurns] = useState(0);
+  const containerRef = useRef(null);
+  const progressCircleRef = useRef(null);
+  const numberRef = useRef(null);
+  const displayedRef = useRef(0);
+  const isVisible = useInViewOnce(containerRef);
+
   const stroke = 8;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
-  const dashOffset = circumference - (clamped / 100) * circumference;
   const gradId = `ring-${label.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
 
+  // Independent rAF animation keeping SVG strokeDashoffset and center percentage strictly synchronized
+  useEffect(() => {
+    const circle = progressCircleRef.current;
+    const numEl = numberRef.current;
+    if (!circle || !numEl) return undefined;
+
+    const applyValue = (currentVal) => {
+      const safe = Math.max(0, Math.min(100, currentVal));
+      displayedRef.current = safe;
+      const offset = circumference - (safe / 100) * circumference;
+      circle.style.strokeDashoffset = String(offset);
+      numEl.textContent = formatNumber(Math.round(safe), 0);
+    };
+
+    if (loading || !isVisible) {
+      applyValue(0);
+      return undefined;
+    }
+
+    if (reducedMotion || clamped === 0) {
+      applyValue(clamped);
+      return undefined;
+    }
+
+    const startVal = displayedRef.current > 0 && Math.abs(displayedRef.current - clamped) > 0.2
+      ? displayedRef.current
+      : 0;
+    const delta = clamped - startVal;
+    const duration = Math.max(1800, Math.min(2500, durationMs));
+    let rafId = 0;
+    const startTime = performance.now();
+
+    const step = (now) => {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      // Smooth cubic ease-out: gradually counts 1%, 2%, 3%... and settles gently at target
+      const eased = 1 - Math.pow(1 - t, 3);
+      applyValue(startVal + delta * eased);
+      if (t < 1) {
+        rafId = window.requestAnimationFrame(step);
+      } else {
+        applyValue(clamped);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [clamped, circumference, durationMs, isVisible, loading, reducedMotion]);
+
+  const stopDeep = isPulse ? palette.deep : ROSE_GOLD_DEEP;
+  const stopPrimary = isPulse ? palette.primary : GOLD;
+  const stopRose = isPulse ? '#A8F5FF' : ROSE_GOLD_MID;
+  const stopHighlight = isPulse ? palette.secondary : ROSE_GOLD_HIGHLIGHT;
+  const ringGlow = isPulse ? 'rgba(0, 229, 255, 0.34)' : 'rgba(224, 184, 146, 0.32)';
+  const ringTrack = isPulse ? palette.track : 'rgba(220, 184, 145, 0.14)';
+
   return (
-    <motion.button
+    <button
+      ref={containerRef}
       type="button"
-      onClick={() => setSpinTurns((turns) => turns + 360)}
-      aria-label={`${label}, ${formatNumber(clamped, 0)}${unit}. Spin this indicator.`}
-      whileHover={reducedMotion ? undefined : { y: -4, scale: 1.02 }}
-      whileTap={reducedMotion ? undefined : { y: -3, scale: 1.015 }}
-      transition={{ type: 'spring', stiffness: 360, damping: 22 }}
-      className="flex w-full flex-col items-center rounded-2xl border border-[#D4AF37]/15 bg-black/30 p-3.5 text-center transition-colors hover:border-[#D4AF37]/38 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/50"
+      data-card-item="true"
+      aria-pressed={isActive}
+      aria-label={`${label}, ${formatNumber(Math.round(clamped), 0)}${unit}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        playGlassBubbleSound();
+        onSelect?.();
+      }}
+      style={{
+        transform: isActive ? 'translate3d(0, -4px, 0) scale(1.005)' : 'translate3d(0, 0, 0) scale(1)',
+        transition: CARD_LIFT_TRANSITION,
+        borderColor: isActive
+          ? isPulse
+            ? 'rgba(0, 229, 255, 0.56)'
+            : 'rgba(228, 192, 171, 0.55)'
+          : undefined,
+        boxShadow: isActive
+          ? isPulse
+            ? '0 14px 28px rgba(0, 0, 0, 0.45), 0 0 20px rgba(0, 229, 255, 0.16)'
+            : '0 14px 28px rgba(0, 0, 0, 0.48), 0 0 20px rgba(212, 175, 55, 0.16)'
+          : undefined,
+      }}
+      className="flex w-full flex-col items-center rounded-2xl border border-[#D4AF37]/16 bg-black/32 p-3.5 text-center hover:border-[#D4AF37]/38 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/50 cursor-pointer will-change-transform"
     >
       <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
-        <motion.svg
+        <svg
           width={size}
           height={size}
           aria-hidden="true"
-          initial={{ rotate: -90 }}
-          animate={{ rotate: -90 + spinTurns }}
-          transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 140, damping: 18, mass: 0.8 }}
-          style={{ transformOrigin: '50% 50%' }}
+          style={{ transform: 'rotate(-90deg)' }}
         >
           <defs>
             <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={palette.deep} />
-              <stop offset="50%" stopColor={palette.primary} />
-              <stop offset="100%" stopColor={palette.secondary} />
+              <stop offset="0%" stopColor={stopDeep} />
+              <stop offset="46%" stopColor={stopPrimary} />
+              <stop offset="78%" stopColor={stopRose} />
+              <stop offset="100%" stopColor={stopHighlight} />
             </linearGradient>
           </defs>
           <circle
@@ -94,10 +226,11 @@ function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104, 
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke={palette.track}
+            stroke={ringTrack}
             strokeWidth={stroke}
           />
           <circle
+            ref={progressCircleRef}
             cx={size / 2}
             cy={size / 2}
             r={radius}
@@ -106,102 +239,212 @@ function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104, 
             strokeWidth={stroke}
             strokeLinecap="round"
             strokeDasharray={circumference}
-            strokeDashoffset={dashOffset}
+            strokeDashoffset={circumference}
             style={{
-              transition: 'stroke-dashoffset 600ms cubic-bezier(0.16, 1, 0.3, 1)',
-              filter: `drop-shadow(0 0 6px ${palette.glow})`,
+              filter: `drop-shadow(0 0 5px ${ringGlow})`,
             }}
           />
-        </motion.svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-lg font-extrabold text-[#F8F6F0] tabular-nums leading-none">
-            <AnimatedKpiValue value={formatNumber(clamped, 0)} duration={1.65} />
-            <span className="text-[11px] font-semibold text-[#F2DFA8]">{unit}</span>
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+          <span className="inline-flex items-baseline text-[19px] font-extrabold text-[#FAF7F0] tabular-nums leading-none tracking-tight">
+            <span ref={numberRef}>0</span>
+            <span className="ml-0.5 text-[11px] font-semibold text-[#F2DEC8]">{unit}</span>
           </span>
         </div>
       </div>
       <p className="mt-2.5 text-xs font-semibold text-[#F8F6F0] leading-tight">{label}</p>
-      {sublabel && <p className="mt-0.5 text-[10px] text-[#9E9B90] truncate max-w-full">{sublabel}</p>}
-    </motion.button>
+      {sublabel && <p className="mt-0.5 text-[10px] text-[#A6A297] truncate max-w-full">{sublabel}</p>}
+    </button>
   );
 }
 
-function GoldKpiCard({ label, value, unit, icon: Icon, sublabel, badge, badgeTone = 'gold', loading, onClick }) {
+function GoldKpiCard({
+  label,
+  value,
+  unit,
+  icon: Icon,
+  sublabel,
+  badge,
+  badgeTone = 'gold',
+  loading,
+  isActive = false,
+  isPulse = false,
+  onSelect,
+}) {
   const badgeCls = {
     gold: 'border-[#D4AF37]/35 bg-[#D4AF37]/12 text-[#F2DFA8]',
     danger: 'border-rose-400/40 bg-rose-500/15 text-rose-300',
     muted: 'border-white/15 bg-white/5 text-[#D4CFC0]',
   }[badgeTone] || 'border-[#D4AF37]/35 bg-[#D4AF37]/12 text-[#F2DFA8]';
 
+  const activeStyle = {
+    transform: isActive ? 'translate3d(0, -4px, 0) scale(1.005)' : 'translate3d(0, 0, 0) scale(1)',
+    transition: CARD_LIFT_TRANSITION,
+    borderColor: isActive
+      ? isPulse
+        ? 'rgba(0, 229, 255, 0.56)'
+        : 'rgba(212, 175, 55, 0.56)'
+      : undefined,
+    boxShadow: isActive
+      ? isPulse
+        ? '0 18px 38px rgba(0, 0, 0, 0.52), 0 0 22px rgba(0, 229, 255, 0.16)'
+        : '0 18px 38px rgba(0, 0, 0, 0.52), 0 0 22px rgba(212, 175, 55, 0.16)'
+      : undefined,
+  };
+
   return (
-    <GlassBubbleCard
-      interactive
-      onClick={onClick}
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="p-5"
+    <div
+      role="button"
+      tabIndex={0}
+      data-card-item="true"
+      aria-pressed={isActive}
+      onClick={(e) => {
+        if (isNestedClickTarget(e)) return;
+        playGlassBubbleSound();
+        onSelect?.();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          playGlassBubbleSound();
+          onSelect?.();
+        }
+      }}
+      className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60 cursor-pointer"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-medium uppercase tracking-[0.07em] text-[#A8A396] leading-snug">
-            {label}
-          </p>
-          {loading ? (
-            <div className="mt-3 h-8 w-28 rounded-lg bg-[#D4AF37]/10 animate-pulse" />
-          ) : (
-            <div className="mt-2.5 flex items-baseline gap-1.5 flex-wrap">
-              <span className="text-[28px] font-extrabold tracking-tight text-[#F8F6F0] tabular-nums leading-none">
-                {typeof value === 'string' && /^-?[\d,]+(?:\.\d+)?$/.test(value)
-                  ? <AnimatedKpiValue value={value} />
-                  : value}
-              </span>
-              {unit && <span className="text-xs font-semibold text-[#D4AF37]">{unit}</span>}
-            </div>
+      <GlassBubbleCard
+        interactive={false}
+        sound={false}
+        style={activeStyle}
+        className="p-5 will-change-transform"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-medium uppercase tracking-[0.07em] text-[#A8A396] leading-snug">
+              {label}
+            </p>
+            {loading ? (
+              <div className="mt-3 h-8 w-28 rounded-lg bg-[#D4AF37]/10 animate-pulse" />
+            ) : (
+              <div className="mt-2.5 flex items-baseline gap-1.5 flex-wrap">
+                <span className="text-[28px] font-extrabold tracking-tight text-[#FAF7F0] tabular-nums leading-none">
+                  {typeof value === 'string' && /^-?[\d,]+(?:\.\d+)?$/.test(value)
+                    ? <AnimatedKpiValue value={value} duration={1600} />
+                    : value}
+                </span>
+                {unit && <span className="text-xs font-semibold text-[#D4AF37]">{unit}</span>}
+              </div>
+            )}
+          </div>
+          <span className="w-11 h-11 rounded-xl border border-[#D4AF37]/35 bg-gradient-to-br from-[#D4AF37]/18 to-[#D4AF37]/5 text-[#F2DFA8] flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(212,175,55,0.12)]">
+            <Icon className="w-5 h-5" aria-hidden="true" />
+          </span>
+        </div>
+        <div className="mt-4 pt-3 border-t border-[#D4AF37]/12 flex items-center justify-between gap-2 flex-wrap">
+          <span className="text-[11px] text-[#9E9B90] truncate">{sublabel}</span>
+          {badge && (
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10.5px] font-semibold whitespace-nowrap ${badgeCls}`}>
+              {badge}
+            </span>
           )}
         </div>
-        <span className="w-11 h-11 rounded-xl border border-[#D4AF37]/35 bg-gradient-to-br from-[#D4AF37]/18 to-[#D4AF37]/5 text-[#F2DFA8] flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(212,175,55,0.12)]">
-          <Icon className="w-5 h-5" aria-hidden="true" />
-        </span>
-      </div>
-      <div className="mt-4 pt-3 border-t border-[#D4AF37]/12 flex items-center justify-between gap-2 flex-wrap">
-        <span className="text-[11px] text-[#9E9B90] truncate">{sublabel}</span>
-        {badge && (
-          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10.5px] font-semibold whitespace-nowrap ${badgeCls}`}>
-            {badge}
-          </span>
-        )}
-      </div>
-    </GlassBubbleCard>
+      </GlassBubbleCard>
+    </div>
   );
 }
 
-function AnimatedKpiValue({ value, duration = 0.72 }) {
+function AnimatedKpiValue({ value, duration = 1600 }) {
+  const reducedMotion = useReducedMotion();
   const numberText = String(value);
   const target = Number(numberText.replaceAll(',', ''));
   const decimals = numberText.split('.')[1]?.length || 0;
-  const motionValue = useMotionValue(0);
-  const displayedValue = useTransform(motionValue, (current) => formatNumber(current, decimals));
+  const spanRef = useRef(null);
+  const currentRef = useRef(0);
 
   useEffect(() => {
-    if (!Number.isFinite(target)) return undefined;
-    const controls = animate(motionValue, target, {
-      duration,
-      ease: [0.16, 1, 0.3, 1],
-    });
-    return () => controls.stop();
-  }, [decimals, duration, motionValue, target]);
+    const el = spanRef.current;
+    if (!el || !Number.isFinite(target)) return undefined;
 
-  return <motion.span aria-label={numberText}>{displayedValue}</motion.span>;
+    if (reducedMotion || duration <= 0) {
+      currentRef.current = target;
+      el.textContent = formatNumber(target, decimals);
+      return undefined;
+    }
+
+    const startVal = currentRef.current;
+    const delta = target - startVal;
+    const startTime = performance.now();
+    let rafId = 0;
+
+    const tick = (now) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const next = startVal + delta * eased;
+      currentRef.current = next;
+      el.textContent = formatNumber(next, decimals);
+      if (t < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        currentRef.current = target;
+        el.textContent = formatNumber(target, decimals);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [decimals, duration, reducedMotion, target]);
+
+  return (
+    <span ref={spanRef} aria-label={numberText} className="tabular-nums">
+      {reducedMotion ? numberText : formatNumber(0, decimals)}
+    </span>
+  );
 }
 
-function SectionCard({ title, subtitle, icon: Icon, action, children, className = '' }) {
-  const reducedMotion = useReducedMotion();
+function SectionCard({
+  title,
+  subtitle,
+  icon: Icon,
+  action,
+  children,
+  className = '',
+  isActive = false,
+  isPulse = false,
+  onSelect,
+  disableLift = false,
+}) {
+  const clickable = typeof onSelect === 'function' && !disableLift;
+
   return (
-    <motion.div
-      whileHover={reducedMotion ? undefined : { y: -4, scale: 1.008 }}
-      whileTap={reducedMotion ? undefined : { y: -4, scale: 1.008 }}
-      transition={{ type: 'spring', stiffness: 340, damping: 24, mass: 0.7 }}
-      className={`gold-glass-card rounded-2xl p-5 min-w-0 max-w-full ${className}`}
+    <div
+      data-section-active={isActive ? 'true' : 'false'}
+      onClick={
+        clickable
+          ? (e) => {
+              if (isNestedClickTarget(e)) return;
+              onSelect();
+            }
+          : undefined
+      }
+      style={{
+        transform: isActive && !disableLift
+          ? 'translate3d(0, -4px, 0) scale(1.005)'
+          : 'translate3d(0, 0, 0) scale(1)',
+        transition: CARD_LIFT_TRANSITION,
+        borderColor: isActive && !disableLift
+          ? isPulse
+            ? 'rgba(0, 229, 255, 0.50)'
+            : 'rgba(212, 175, 55, 0.50)'
+          : undefined,
+        boxShadow: isActive && !disableLift
+          ? isPulse
+            ? '0 16px 34px rgba(0, 0, 0, 0.48), 0 0 20px rgba(0, 229, 255, 0.14)'
+            : '0 16px 34px rgba(0, 0, 0, 0.48), 0 0 20px rgba(212, 175, 55, 0.14)'
+          : undefined,
+      }}
+      className={`gold-glass-card rounded-2xl p-5 min-w-0 max-w-full ${clickable ? 'cursor-pointer will-change-transform' : ''} ${className}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3 min-w-0">
@@ -218,13 +461,18 @@ function SectionCard({ title, subtitle, icon: Icon, action, children, className 
         {action && <div className="shrink-0">{action}</div>}
       </div>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
 export function OverviewPage() {
   const { user } = useAuth();
   const { isPulse } = useTheme();
+  const reducedMotion = useReducedMotion();
+  const [activeCardId, setActiveCardId] = useState(null);
+  const toggleActiveCard = useCallback((cardId) => {
+    setActiveCardId((prev) => (prev === cardId ? null : cardId));
+  }, []);
   const palette = isPulse
     ? {
         primary: '#00E5FF',
@@ -650,6 +898,9 @@ export function OverviewPage() {
           unit={canSeeElectricity ? 'kWh' : ''}
           icon={Zap}
           loading={showKpiSkeleton}
+          isPulse={isPulse}
+          isActive={activeCardId === 'kpi-electricity'}
+          onSelect={() => toggleActiveCard('kpi-electricity')}
           sublabel={canSeeElectricity ? `${electricity.length} backend meter records` : 'Outside assigned role'}
           badge={
             canSeeElectricity
@@ -667,6 +918,9 @@ export function OverviewPage() {
           unit={canSeeWater ? 'L' : ''}
           icon={Droplets}
           loading={showKpiSkeleton}
+          isPulse={isPulse}
+          isActive={activeCardId === 'kpi-water'}
+          onSelect={() => toggleActiveCard('kpi-water')}
           sublabel={canSeeWater ? `${formatNumber(totalWaterWastedL, 0)} L wasted · ${tanks.length} tanks` : 'Outside assigned role'}
           badge={
             canSeeWater
@@ -684,6 +938,9 @@ export function OverviewPage() {
           unit={canSeeWaste ? 'kg' : ''}
           icon={Recycle}
           loading={showKpiSkeleton}
+          isPulse={isPulse}
+          isActive={activeCardId === 'kpi-waste'}
+          onSelect={() => toggleActiveCard('kpi-waste')}
           sublabel={
             canSeeWaste
               ? `Wet ${formatNumber(totalWetKg, 1)} · Dry ${formatNumber(totalDryKg, 1)} kg`
@@ -699,6 +956,9 @@ export function OverviewPage() {
           unit="/ 100"
           icon={Award}
           loading={loading}
+          isPulse={isPulse}
+          isActive={activeCardId === 'kpi-score'}
+          onSelect={() => toggleActiveCard('kpi-score')}
           sublabel={
             leaderboard.length > 0
               ? `Avg across ${leaderboard.length} ranked dept${leaderboard.length > 1 ? 's' : ''}`
@@ -715,6 +975,9 @@ export function OverviewPage() {
           title="Electricity Consumption Graph"
           subtitle="Actual kWh vs baseline from /api/electricity"
           icon={Zap}
+          isPulse={isPulse}
+          isActive={activeCardId === 'chart-elec'}
+          onSelect={() => toggleActiveCard('chart-elec')}
           action={
             <Link to="/electricity" className="text-[11px] font-semibold text-[#F2DFA8] hover:text-white inline-flex items-center gap-1">
               Details <ArrowRight className="w-3 h-3" aria-hidden="true" />
@@ -739,8 +1002,29 @@ export function OverviewPage() {
                   <XAxis dataKey="name" tick={{ fill: palette.axis, fontSize: 10 }} />
                   <YAxis tick={{ fill: palette.axis, fontSize: 10 }} />
                   <Tooltip />
-                  <Area type="monotone" dataKey="actual" name="Actual kWh" stroke={palette.primary} strokeWidth={2.2} fill="url(#goldElecGrad)" />
-                  <Line type="monotone" dataKey="baseline" name="Baseline kWh" stroke={palette.secondary} strokeDasharray="4 4" strokeWidth={1.6} dot={false} />
+                  <Area
+                    type="monotone"
+                    dataKey="actual"
+                    name="Actual kWh"
+                    stroke={palette.primary}
+                    strokeWidth={2.2}
+                    fill="url(#goldElecGrad)"
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={1800}
+                    animationEasing="ease-out"
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="baseline"
+                    name="Baseline kWh"
+                    stroke={palette.secondary}
+                    strokeDasharray="4 4"
+                    strokeWidth={1.6}
+                    dot={false}
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={1900}
+                    animationEasing="ease-out"
+                  />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -751,6 +1035,9 @@ export function OverviewPage() {
           title="Water Usage Graph"
           subtitle="Consumed & wasted litres from /api/water"
           icon={Droplets}
+          isPulse={isPulse}
+          isActive={activeCardId === 'chart-water'}
+          onSelect={() => toggleActiveCard('chart-water')}
           action={
             <Link to="/water" className="text-[11px] font-semibold text-[#F2DFA8] hover:text-white inline-flex items-center gap-1">
               Details <ArrowRight className="w-3 h-3" aria-hidden="true" />
@@ -775,8 +1062,28 @@ export function OverviewPage() {
                   <XAxis dataKey="name" tick={{ fill: palette.axis, fontSize: 10 }} />
                   <YAxis tick={{ fill: palette.axis, fontSize: 10 }} />
                   <Tooltip />
-                  <Area type="monotone" dataKey="liters" name="Consumed (L)" stroke={palette.secondary} strokeWidth={2.2} fill="url(#goldWaterGrad)" />
-                  <Line type="monotone" dataKey="wasted" name="Wasted (L)" stroke={palette.danger} strokeWidth={1.8} dot={{ r: 2.5 }} />
+                  <Area
+                    type="monotone"
+                    dataKey="liters"
+                    name="Consumed (L)"
+                    stroke={palette.secondary}
+                    strokeWidth={2.2}
+                    fill="url(#goldWaterGrad)"
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={1850}
+                    animationEasing="ease-out"
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="wasted"
+                    name="Wasted (L)"
+                    stroke={palette.danger}
+                    strokeWidth={1.8}
+                    dot={{ r: 2.5 }}
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={1950}
+                    animationEasing="ease-out"
+                  />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -787,6 +1094,9 @@ export function OverviewPage() {
           title="Waste Management Graph"
           subtitle="Wet, dry & recyclable kg from /api/waste"
           icon={Recycle}
+          isPulse={isPulse}
+          isActive={activeCardId === 'chart-waste'}
+          onSelect={() => toggleActiveCard('chart-waste')}
           action={
             <Link to="/waste" className="text-[11px] font-semibold text-[#F2DFA8] hover:text-white inline-flex items-center gap-1">
               Details <ArrowRight className="w-3 h-3" aria-hidden="true" />
@@ -808,13 +1118,40 @@ export function OverviewPage() {
                     <Tooltip cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }} />
                     <Legend wrapperStyle={{ fontSize: '10.5px' }} />
                     {wasteBarSeries === 'wet' && (
-                      <Bar dataKey="wet" name="Wet (kg)" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                      <Bar
+                        dataKey="wet"
+                        name="Wet (kg)"
+                        fill="#20D6A0"
+                        radius={[6, 6, 0, 0]}
+                        maxBarSize={36}
+                        isAnimationActive={!reducedMotion}
+                        animationDuration={1650}
+                        animationEasing="ease-out"
+                      />
                     )}
                     {wasteBarSeries === 'dry' && (
-                      <Bar dataKey="dry" name="Dry (kg)" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                      <Bar
+                        dataKey="dry"
+                        name="Dry (kg)"
+                        fill="#FFB547"
+                        radius={[6, 6, 0, 0]}
+                        maxBarSize={36}
+                        isAnimationActive={!reducedMotion}
+                        animationDuration={1650}
+                        animationEasing="ease-out"
+                      />
                     )}
                     {wasteBarSeries === 'recyclable' && (
-                      <Bar dataKey="recyclable" name="Recycled (kg)" fill="#F472B6" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                      <Bar
+                        dataKey="recyclable"
+                        name="Recycled (kg)"
+                        fill="#F472B6"
+                        radius={[6, 6, 0, 0]}
+                        maxBarSize={36}
+                        isAnimationActive={!reducedMotion}
+                        animationDuration={1650}
+                        animationEasing="ease-out"
+                      />
                     )}
                   </BarChart>
                 </ResponsiveContainer>
@@ -840,6 +1177,9 @@ export function OverviewPage() {
           title="Weekly Activity Bar Chart"
           subtitle="Backend telemetry & ticket records grouped by date"
           icon={BarChart3}
+          isPulse={isPulse}
+          isActive={activeCardId === 'chart-weekly'}
+          onSelect={() => toggleActiveCard('chart-weekly')}
           className="xl:col-span-4"
         >
           {loading ? (
@@ -857,16 +1197,52 @@ export function OverviewPage() {
                     <Tooltip cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }} />
                     <Legend wrapperStyle={{ fontSize: '10.5px' }} />
                     {weeklyBarSeries === 'electricity' && (
-                      <Bar dataKey="electricity" name="Elec" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                      <Bar
+                        dataKey="electricity"
+                        name="Elec"
+                        fill="#20D6A0"
+                        radius={[6, 6, 0, 0]}
+                        maxBarSize={36}
+                        isAnimationActive={!reducedMotion}
+                        animationDuration={1700}
+                        animationEasing="ease-out"
+                      />
                     )}
                     {weeklyBarSeries === 'water' && (
-                      <Bar dataKey="water" name="Water" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                      <Bar
+                        dataKey="water"
+                        name="Water"
+                        fill="#FFB547"
+                        radius={[6, 6, 0, 0]}
+                        maxBarSize={36}
+                        isAnimationActive={!reducedMotion}
+                        animationDuration={1700}
+                        animationEasing="ease-out"
+                      />
                     )}
                     {weeklyBarSeries === 'waste' && (
-                      <Bar dataKey="waste" name="Waste" fill="#F472B6" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                      <Bar
+                        dataKey="waste"
+                        name="Waste"
+                        fill="#F472B6"
+                        radius={[6, 6, 0, 0]}
+                        maxBarSize={36}
+                        isAnimationActive={!reducedMotion}
+                        animationDuration={1700}
+                        animationEasing="ease-out"
+                      />
                     )}
                     {weeklyBarSeries === 'actions' && (
-                      <Bar dataKey="actions" name="Tickets" fill="#00E5FF" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                      <Bar
+                        dataKey="actions"
+                        name="Tickets"
+                        fill="#00E5FF"
+                        radius={[6, 6, 0, 0]}
+                        maxBarSize={36}
+                        isAnimationActive={!reducedMotion}
+                        animationDuration={1700}
+                        animationEasing="ease-out"
+                      />
                     )}
                   </BarChart>
                 </ResponsiveContainer>
@@ -888,8 +1264,9 @@ export function OverviewPage() {
 
         <SectionCard
           title="Circular Progress Indicators"
-          subtitle="Live backend ratios · tap a ring to spin it"
+          subtitle="Live backend ratios · tap a ring to highlight"
           icon={Target}
+          disableLift
           className="xl:col-span-4"
         >
           <div className="grid grid-cols-2 gap-3">
@@ -898,24 +1275,44 @@ export function OverviewPage() {
               label="Recycling Rate"
               sublabel={`${formatNumber(totalRecycledKg, 0)} kg diverted`}
               palette={palette}
+              isPulse={isPulse}
+              durationMs={1900}
+              loading={loading}
+              isActive={activeCardId === 'ring-recycling'}
+              onSelect={() => toggleActiveCard('ring-recycling')}
             />
             <GoldProgressRing
               value={avgTankLevel}
               label="Avg Tank Level"
               sublabel={`${tanks.length} tanks live`}
               palette={palette}
+              isPulse={isPulse}
+              durationMs={2150}
+              loading={loading}
+              isActive={activeCardId === 'ring-tanks'}
+              onSelect={() => toggleActiveCard('ring-tanks')}
             />
             <GoldProgressRing
               value={ticketResolutionRate}
               label="Ticket Closure"
               sublabel={`${resolvedCount}/${complaints.length} resolved`}
               palette={palette}
+              isPulse={isPulse}
+              durationMs={2300}
+              loading={loading}
+              isActive={activeCardId === 'ring-tickets'}
+              onSelect={() => toggleActiveCard('ring-tickets')}
             />
             <GoldProgressRing
               value={topEcoScore}
               label="Top Eco Score"
               sublabel={leaderboard[0]?.department_code || 'Backend'}
               palette={palette}
+              isPulse={isPulse}
+              durationMs={2450}
+              loading={loading}
+              isActive={activeCardId === 'ring-eco'}
+              onSelect={() => toggleActiveCard('ring-eco')}
             />
           </div>
         </SectionCard>
@@ -924,6 +1321,9 @@ export function OverviewPage() {
           title="Sustainability Performance"
           subtitle="Department Eco Scores from /api/leaderboard"
           icon={Award}
+          isPulse={isPulse}
+          isActive={activeCardId === 'chart-sustainability'}
+          onSelect={() => toggleActiveCard('chart-sustainability')}
           className="xl:col-span-4"
           action={
             <Link to="/leaderboard" className="text-[11px] font-semibold text-[#F2DFA8] hover:text-white inline-flex items-center gap-1">
@@ -950,7 +1350,15 @@ export function OverviewPage() {
                   <XAxis dataKey="dept" tick={{ fill: palette.axis, fontSize: 10 }} />
                   <YAxis domain={[0, 100]} tick={{ fill: palette.axis, fontSize: 10 }} />
                   <Tooltip />
-                  <Bar dataKey="score" name="Eco Score" fill="url(#scoreGoldGrad)" radius={[8, 8, 0, 0]} />
+                  <Bar
+                    dataKey="score"
+                    name="Eco Score"
+                    fill="url(#scoreGoldGrad)"
+                    radius={[8, 8, 0, 0]}
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={1800}
+                    animationEasing="ease-out"
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -1180,7 +1588,7 @@ export function OverviewPage() {
         >
           <div className="space-y-3.5">
             {goals.map((g) => {
-              const pct = Math.max(0, Math.min(100, (g.actual / g.target) * 100));
+              const pct = loading ? 0 : Math.max(0, Math.min(100, (g.actual / g.target) * 100));
               return (
                 <div key={g.title} className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-[11.5px]">
@@ -1191,7 +1599,7 @@ export function OverviewPage() {
                   </div>
                   <div className="h-2 rounded-full bg-white/8 overflow-hidden border border-[#D4AF37]/15">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#A77C16] via-[#D4AF37] to-[#F2DFA8] transition-all duration-500"
+                      className="h-full rounded-full bg-gradient-to-r from-[#A77C16] via-[#D4AF37] to-[#F2DFA8] transition-[width] duration-[1800ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -1208,6 +1616,7 @@ export function OverviewPage() {
         title="Recommendations & Action Suggestions"
         subtitle="Prioritized sustainability suggestions returned live by GET /api/ai/suggestions"
         icon={Sparkles}
+        disableLift
         action={
           <div className="flex items-center gap-3">
             <Link
@@ -1248,36 +1657,75 @@ export function OverviewPage() {
                 typeof item === 'object' && item !== null
                   ? item.category || item.resource || item.priority || 'Backend AI'
                   : 'Backend AI';
+              const recId = `rec-${idx}`;
+              const isRecActive = activeCardId === recId;
               return (
-                <GlassBubbleCard
-                  key={idx}
-                  interactive
-                  className="rounded-xl p-3.5"
-                  contentClassName="flex items-start gap-3"
+                <div
+                  key={recId}
+                  role="button"
+                  tabIndex={0}
+                  data-card-item="true"
+                  aria-pressed={isRecActive}
+                  onClick={(e) => {
+                    if (isNestedClickTarget(e)) return;
+                    playGlassBubbleSound();
+                    toggleActiveCard(recId);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      playGlassBubbleSound();
+                      toggleActiveCard(recId);
+                    }
+                  }}
+                  className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60 cursor-pointer"
                 >
-                  <span className="w-6 h-6 rounded-lg border border-[#D4AF37]/35 bg-[#D4AF37]/12 text-[#F2DFA8] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
-                    {idx + 1}
-                  </span>
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <p className="text-xs font-semibold text-[#F8F6F0] leading-snug">
-                      {title}
-                    </p>
-                    {detail && detail !== title && (
-                      <p className="text-[11px] text-[#9E9B90] leading-relaxed line-clamp-2">
-                        {detail}
+                  <GlassBubbleCard
+                    interactive={false}
+                    sound={false}
+                    style={{
+                      transform: isRecActive
+                        ? 'translate3d(0, -4px, 0) scale(1.005)'
+                        : 'translate3d(0, 0, 0) scale(1)',
+                      transition: CARD_LIFT_TRANSITION,
+                      borderColor: isRecActive
+                        ? isPulse
+                          ? 'rgba(0, 229, 255, 0.56)'
+                          : 'rgba(212, 175, 55, 0.56)'
+                        : undefined,
+                      boxShadow: isRecActive
+                        ? isPulse
+                          ? '0 14px 28px rgba(0, 0, 0, 0.48), 0 0 18px rgba(0, 229, 255, 0.16)'
+                          : '0 14px 28px rgba(0, 0, 0, 0.48), 0 0 18px rgba(212, 175, 55, 0.16)'
+                        : undefined,
+                    }}
+                    className="rounded-xl p-3.5 will-change-transform"
+                    contentClassName="flex items-start gap-3"
+                  >
+                    <span className="w-6 h-6 rounded-lg border border-[#D4AF37]/35 bg-[#D4AF37]/12 text-[#F2DFA8] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                      {idx + 1}
+                    </span>
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <p className="text-xs font-semibold text-[#F8F6F0] leading-snug">
+                        {title}
                       </p>
-                    )}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                      <Badge tone="amber">{category}</Badge>
-                      <Link
-                        to="/actions"
-                        className="text-[10.5px] font-semibold text-[#F2DFA8] hover:text-white inline-flex items-center gap-0.5"
-                      >
-                        Create Ticket <ArrowRight className="w-3 h-3" aria-hidden="true" />
-                      </Link>
+                      {detail && detail !== title && (
+                        <p className="text-[11px] text-[#9E9B90] leading-relaxed line-clamp-2">
+                          {detail}
+                        </p>
+                      )}
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                        <Badge tone="amber">{category}</Badge>
+                        <Link
+                          to="/actions"
+                          className="text-[10.5px] font-semibold text-[#F2DFA8] hover:text-white inline-flex items-center gap-0.5"
+                        >
+                          Create Ticket <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                </GlassBubbleCard>
+                  </GlassBubbleCard>
+                </div>
               );
             })}
           </div>
