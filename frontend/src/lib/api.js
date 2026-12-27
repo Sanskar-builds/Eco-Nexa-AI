@@ -121,7 +121,7 @@ export const api = {
     if (month) params.set('month', month);
     return `${API_BASE.replace(/\/$/, '')}/ai/report/full?${params.toString()}`;
   },
-  chatAi: (message, language) => http.post('/ai/chat', { message, language }),
+  chatAi: (message, language, source = 'demo') => http.post('/ai/chat', { message, language, source }),
 
   // Rankings / Leaderboard
   getLeaderboard: (params) =>
