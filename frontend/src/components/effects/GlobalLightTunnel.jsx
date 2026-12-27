@@ -26,9 +26,9 @@ export function GlobalLightTunnel() {
         pulseColor={isPulse ? '#00E5FF' : '#F2DFA8'}
         tunnelColor={isPulse ? '#007C91' : '#8A6D1D'}
         tunnelOpacity={0.22}
-        speed={0.14}
+        speed={0.045}
         flowDirection="inward"
-        pulseSpeed={2}
+        pulseSpeed={0.55}
         pulseLength={0.32}
         pulseBlend={0.65}
         pulseWidth={1.15}

@@ -44,6 +44,14 @@
 :root,
 html.dark {
   color-scheme: dark;
+  /* Centralized global background animation speeds */
+  --bg-orbit-duration: 56s;
+  --bg-ring-duration: 64s;
+  --bg-wave-duration: 42s;
+  --bg-earth-duration: 56s;
+  --bg-particle-duration: 20s;
+  --bg-leaf-duration: 16s;
+  --bg-ambient-duration: 48s;
   --bg-canvas: #080A0A;
   --bg-surface: #111414;
   --bg-surface-elevated: #171A19;
@@ -1023,7 +1031,7 @@ textarea::placeholder {
   background-image: radial-gradient(circle, rgba(242, 223, 168, 0.72) 0.8px, transparent 1.7px);
   background-size: 82px 91px;
   mask-image: linear-gradient(120deg, transparent, black 28%, black 78%, transparent);
-  animation: login-particles 18s linear infinite;
+  animation: login-particles var(--bg-particle-duration, 20s) linear infinite;
 }
 
 .login-campus-art::after {
@@ -1760,6 +1768,58 @@ html[data-theme="noir"] .bg-rose-50\/45 {
   .glass-tab { min-height: 40px; }
   .glass-slide { backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
 }
+/* Dashboard universal hover/touch lift + active click highlight */
+.dashboard-lift-card {
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1), border-color 250ms ease, box-shadow 250ms ease;
+  will-change: transform;
+}
+
+.dashboard-lift-card:hover {
+  transform: translate3d(0, -6px, 0) scale(1.008);
+  border-color: rgba(221, 165, 173, 0.45);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5), 0 0 18px rgba(212, 175, 55, 0.14);
+}
+
+.dashboard-lift-card:active {
+  transform: translate3d(0, -6px, 0) scale(1.008);
+}
+
+.dashboard-lift-card[data-active='true'] {
+  transform: translate3d(0, -8px, 0) scale(1.01);
+  border-color: rgba(221, 165, 173, 0.58);
+  box-shadow:
+    0 20px 42px rgba(0, 0, 0, 0.52),
+    0 0 24px rgba(231, 191, 121, 0.18),
+    0 0 14px rgba(221, 165, 173, 0.18);
+}
+
+/* Keep outer multi-card containers still while hovering/tapping a child card inside them */
+.dashboard-lift-card--container:has([data-card-item='true']:hover),
+.dashboard-lift-card--container:has([data-card-item='true']:active) {
+  transform: translate3d(0, 0, 0) scale(1);
+  box-shadow: none;
+}
+
+html[data-theme='pulse'] .dashboard-lift-card:hover {
+  border-color: rgba(0, 229, 255, 0.46);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5), 0 0 18px rgba(0, 229, 255, 0.14);
+}
+
+html[data-theme='pulse'] .dashboard-lift-card[data-active='true'] {
+  border-color: rgba(0, 229, 255, 0.58);
+  box-shadow: 0 20px 42px rgba(0, 0, 0, 0.52), 0 0 24px rgba(0, 229, 255, 0.18);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .glass-card--interactive, .glass-tab, .glass-tab-bar__tab, .glass-slide__thumb { transition: none; }
+  .glass-card--interactive,
+  .glass-tab,
+  .glass-tab-bar__tab,
+  .glass-slide__thumb,
+  .dashboard-lift-card,
+  .dashboard-lift-card:hover,
+  .dashboard-lift-card:active,
+  .dashboard-lift-card[data-active='true'] {
+    transition: none;
+    transform: none !important;
+  }
 }

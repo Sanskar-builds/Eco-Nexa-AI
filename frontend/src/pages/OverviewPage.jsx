@@ -52,13 +52,30 @@ const GOLD = '#D4AF37';
 const CHAMPAGNE = '#F2DFA8';
 const BRONZE = '#A77C16';
 const SLATE_GOLD = '#8C836B';
-// Subtle ~6% rose-gold tint reserved strictly for circular progress indicators
-const ROSE_GOLD_DEEP = '#B38562';
-const ROSE_GOLD_MID = '#E4C0AB';
-const ROSE_GOLD_HIGHLIGHT = '#F5E4CA';
+// Elegant ~10–15% rose-gold tint reserved strictly for circular progress indicators
+const ROSE_GOLD_PRIMARY = '#E7BF79';
+const ROSE_GOLD_MID = '#DDA5AD';
+const ROSE_GOLD_HIGHLIGHT = '#F0D0D0';
 
 const CARD_LIFT_TRANSITION =
-  'transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 280ms ease, box-shadow 280ms ease';
+  'transform 250ms cubic-bezier(0.22, 1, 0.36, 1), border-color 250ms ease, box-shadow 250ms ease';
+
+const ACTIVE_CARD_TRANSFORM = 'translate3d(0, -8px, 0) scale(1.01)';
+const IDLE_CARD_TRANSFORM = 'translate3d(0, 0, 0) scale(1)';
+
+function getActiveCardAccent(isPulse) {
+  return isPulse
+    ? {
+        borderColor: 'rgba(0, 229, 255, 0.58)',
+        boxShadow:
+          '0 20px 42px rgba(0, 0, 0, 0.52), 0 0 24px rgba(0, 229, 255, 0.18)',
+      }
+    : {
+        borderColor: 'rgba(221, 165, 173, 0.58)',
+        boxShadow:
+          '0 20px 42px rgba(0, 0, 0, 0.52), 0 0 24px rgba(231, 191, 121, 0.18), 0 0 14px rgba(221, 165, 173, 0.18)',
+      };
+}
 
 function isNestedClickTarget(event) {
   const target = event?.target;
@@ -171,18 +188,17 @@ function GoldProgressRing({
     };
   }, [clamped, circumference, durationMs, isVisible, loading, reducedMotion]);
 
-  const stopDeep = isPulse ? palette.deep : ROSE_GOLD_DEEP;
-  const stopPrimary = isPulse ? palette.primary : GOLD;
-  const stopRose = isPulse ? '#A8F5FF' : ROSE_GOLD_MID;
+  const stopStart = isPulse ? palette.deep : ROSE_GOLD_PRIMARY;
+  const stopMid = isPulse ? palette.primary : ROSE_GOLD_MID;
   const stopHighlight = isPulse ? palette.secondary : ROSE_GOLD_HIGHLIGHT;
-  const ringGlow = isPulse ? 'rgba(0, 229, 255, 0.34)' : 'rgba(224, 184, 146, 0.32)';
-  const ringTrack = isPulse ? palette.track : 'rgba(220, 184, 145, 0.14)';
-
+  const ringGlow = isPulse ? 'rgba(0, 229, 255, 0.34)' : 'rgba(221, 165, 173, 0.34)';
+  const ringTrack = isPulse ? palette.track : 'rgba(231, 191, 121, 0.14)';
   return (
     <button
       ref={containerRef}
       type="button"
       data-card-item="true"
+      data-active={isActive ? 'true' : 'false'}
       aria-pressed={isActive}
       aria-label={`${label}, ${formatNumber(Math.round(clamped), 0)}${unit}`}
       onClick={(e) => {
@@ -190,21 +206,7 @@ function GoldProgressRing({
         playGlassBubbleSound();
         onSelect?.();
       }}
-      style={{
-        transform: isActive ? 'translate3d(0, -4px, 0) scale(1.005)' : 'translate3d(0, 0, 0) scale(1)',
-        transition: CARD_LIFT_TRANSITION,
-        borderColor: isActive
-          ? isPulse
-            ? 'rgba(0, 229, 255, 0.56)'
-            : 'rgba(228, 192, 171, 0.55)'
-          : undefined,
-        boxShadow: isActive
-          ? isPulse
-            ? '0 14px 28px rgba(0, 0, 0, 0.45), 0 0 20px rgba(0, 229, 255, 0.16)'
-            : '0 14px 28px rgba(0, 0, 0, 0.48), 0 0 20px rgba(212, 175, 55, 0.16)'
-          : undefined,
-      }}
-      className="flex w-full flex-col items-center rounded-2xl border border-[#D4AF37]/16 bg-black/32 p-3.5 text-center hover:border-[#D4AF37]/38 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/50 cursor-pointer will-change-transform"
+      className="dashboard-lift-card flex w-full flex-col items-center rounded-2xl border border-[#D4AF37]/16 bg-black/32 p-3.5 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DDA5AD]/55 cursor-pointer"
     >
       <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
         <svg
@@ -215,9 +217,8 @@ function GoldProgressRing({
         >
           <defs>
             <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={stopDeep} />
-              <stop offset="46%" stopColor={stopPrimary} />
-              <stop offset="78%" stopColor={stopRose} />
+              <stop offset="0%" stopColor={stopStart} />
+              <stop offset="55%" stopColor={stopMid} />
               <stop offset="100%" stopColor={stopHighlight} />
             </linearGradient>
           </defs>
@@ -248,7 +249,7 @@ function GoldProgressRing({
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
           <span className="inline-flex items-baseline text-[19px] font-extrabold text-[#FAF7F0] tabular-nums leading-none tracking-tight">
             <span ref={numberRef}>0</span>
-            <span className="ml-0.5 text-[11px] font-semibold text-[#F2DEC8]">{unit}</span>
+            <span className="ml-0.5 text-[11px] font-semibold text-[#F0D0D0]">{unit}</span>
           </span>
         </div>
       </div>
@@ -277,19 +278,12 @@ function GoldKpiCard({
     muted: 'border-white/15 bg-white/5 text-[#D4CFC0]',
   }[badgeTone] || 'border-[#D4AF37]/35 bg-[#D4AF37]/12 text-[#F2DFA8]';
 
+  const activeAccent = getActiveCardAccent(isPulse);
   const activeStyle = {
-    transform: isActive ? 'translate3d(0, -4px, 0) scale(1.005)' : 'translate3d(0, 0, 0) scale(1)',
+    transform: isActive ? ACTIVE_CARD_TRANSFORM : IDLE_CARD_TRANSFORM,
     transition: CARD_LIFT_TRANSITION,
-    borderColor: isActive
-      ? isPulse
-        ? 'rgba(0, 229, 255, 0.56)'
-        : 'rgba(212, 175, 55, 0.56)'
-      : undefined,
-    boxShadow: isActive
-      ? isPulse
-        ? '0 18px 38px rgba(0, 0, 0, 0.52), 0 0 22px rgba(0, 229, 255, 0.16)'
-        : '0 18px 38px rgba(0, 0, 0, 0.52), 0 0 22px rgba(212, 175, 55, 0.16)'
-      : undefined,
+    borderColor: isActive ? activeAccent.borderColor : undefined,
+    boxShadow: isActive ? activeAccent.boxShadow : undefined,
   };
 
   return (
@@ -315,8 +309,8 @@ function GoldKpiCard({
       <GlassBubbleCard
         interactive={false}
         sound={false}
-        style={activeStyle}
-        className="p-5 will-change-transform"
+        data-active={isActive ? 'true' : 'false'}
+        className="dashboard-lift-card p-5"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
@@ -420,6 +414,7 @@ function SectionCard({
   return (
     <div
       data-section-active={isActive ? 'true' : 'false'}
+      data-active={isActive && !disableLift ? 'true' : 'false'}
       onClick={
         clickable
           ? (e) => {
@@ -428,23 +423,7 @@ function SectionCard({
             }
           : undefined
       }
-      style={{
-        transform: isActive && !disableLift
-          ? 'translate3d(0, -4px, 0) scale(1.005)'
-          : 'translate3d(0, 0, 0) scale(1)',
-        transition: CARD_LIFT_TRANSITION,
-        borderColor: isActive && !disableLift
-          ? isPulse
-            ? 'rgba(0, 229, 255, 0.50)'
-            : 'rgba(212, 175, 55, 0.50)'
-          : undefined,
-        boxShadow: isActive && !disableLift
-          ? isPulse
-            ? '0 16px 34px rgba(0, 0, 0, 0.48), 0 0 20px rgba(0, 229, 255, 0.14)'
-            : '0 16px 34px rgba(0, 0, 0, 0.48), 0 0 20px rgba(212, 175, 55, 0.14)'
-          : undefined,
-      }}
-      className={`gold-glass-card rounded-2xl p-5 min-w-0 max-w-full ${clickable ? 'cursor-pointer will-change-transform' : ''} ${className}`}
+      className={`gold-glass-card dashboard-lift-card rounded-2xl p-5 min-w-0 max-w-full ${disableLift ? 'dashboard-lift-card--container' : ''} ${clickable ? 'cursor-pointer' : ''} ${className}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3 min-w-0">
@@ -831,7 +810,7 @@ export function OverviewPage() {
   return (
     <div className="space-y-6 min-w-0 max-w-full overflow-x-clip">
       {/* Top Hero Greeting Section */}
-      <div className="gold-glass-card relative overflow-hidden rounded-3xl p-5 sm:p-6">
+      <div className="gold-glass-card dashboard-lift-card relative overflow-hidden rounded-3xl p-5 sm:p-6">
         <div
           className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#D4AF37]/10 blur-3xl"
           aria-hidden="true"
@@ -1683,23 +1662,8 @@ export function OverviewPage() {
                   <GlassBubbleCard
                     interactive={false}
                     sound={false}
-                    style={{
-                      transform: isRecActive
-                        ? 'translate3d(0, -4px, 0) scale(1.005)'
-                        : 'translate3d(0, 0, 0) scale(1)',
-                      transition: CARD_LIFT_TRANSITION,
-                      borderColor: isRecActive
-                        ? isPulse
-                          ? 'rgba(0, 229, 255, 0.56)'
-                          : 'rgba(212, 175, 55, 0.56)'
-                        : undefined,
-                      boxShadow: isRecActive
-                        ? isPulse
-                          ? '0 14px 28px rgba(0, 0, 0, 0.48), 0 0 18px rgba(0, 229, 255, 0.16)'
-                          : '0 14px 28px rgba(0, 0, 0, 0.48), 0 0 18px rgba(212, 175, 55, 0.16)'
-                        : undefined,
-                    }}
-                    className="rounded-xl p-3.5 will-change-transform"
+                    data-active={isRecActive ? 'true' : 'false'}
+                    className="dashboard-lift-card rounded-xl p-3.5"
                     contentClassName="flex items-start gap-3"
                   >
                     <span className="w-6 h-6 rounded-lg border border-[#D4AF37]/35 bg-[#D4AF37]/12 text-[#F2DFA8] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">

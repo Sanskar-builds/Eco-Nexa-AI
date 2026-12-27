@@ -41,7 +41,7 @@
       rgba(242, 223, 168, 0.09),
       transparent 38%
     );
-  animation: noirFlow 22s ease-in-out infinite alternate;
+  animation: noirFlow var(--bg-wave-duration, 42s) ease-in-out infinite alternate;
 }
 
 .animated-background.pulse::before {
@@ -56,7 +56,7 @@
       rgba(0, 184, 212, 0.1),
       transparent 38%
     );
-  animation: pulseFlow 22s ease-in-out infinite alternate;
+  animation: pulseFlow var(--bg-wave-duration, 42s) ease-in-out infinite alternate;
 }
 
 .animated-background::after {
@@ -66,7 +66,7 @@
       rgba(255, 255, 255, 0.025),
       transparent 60%
     );
-  animation: ambientDrift 28s ease-in-out infinite alternate;
+  animation: ambientDrift var(--bg-ambient-duration, 48s) ease-in-out infinite alternate;
 }
 
 /* Secondary flowing light wave ribbon for layered depth */
@@ -89,7 +89,7 @@
       rgba(242, 223, 168, 0.055) 210deg,
       transparent 290deg
     );
-  animation: waveSweep 34s ease-in-out infinite alternate;
+  animation: waveSweep var(--bg-ring-duration, 64s) ease-in-out infinite alternate;
 }
 
 .animated-background.pulse .animated-background__wave {
@@ -102,7 +102,7 @@
       rgba(0, 184, 212, 0.055) 210deg,
       transparent 290deg
     );
-  animation: waveSweep 34s ease-in-out infinite alternate;
+  animation: waveSweep var(--bg-ring-duration, 64s) ease-in-out infinite alternate;
 }
 
 .animated-background__canvas {

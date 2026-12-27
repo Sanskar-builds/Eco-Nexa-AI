@@ -59,6 +59,8 @@ import { Badge } from '../components/ui/Badge.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
 import { SmartBinCard } from '../components/waste/SmartBinCard.jsx';
 import { SchedulePickupModal } from '../components/waste/SchedulePickupModal.jsx';
+import { DepartmentWasteBarChart } from '../components/waste/DepartmentWasteBarChart.jsx';
+import { StreamSplitDonutChart } from '../components/waste/StreamSplitDonutChart.jsx';
 import {
   EmptyState,
   FormField,
@@ -818,84 +820,19 @@ export function WastePage() {
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <ChartCard
+            <DepartmentWasteBarChart
               className="lg:col-span-2"
-              title="Department-wise Waste Generation"
-              subtitle="Live wet, dry & recyclable volumes (kg) from GET /api/waste"
-              icon={Building2}
-              iconTone="emerald"
-              height={275}
+              data={deptChartData}
+              departments={departments}
+              selectedSeries={selectedDeptWasteSeries}
+              onSelectSeries={setSelectedDeptWasteSeries}
               loading={loading}
-              isEmpty={deptChartData.length === 0}
-              emptyTitle="No waste records"
-              emptyDescription="Log a waste entry or clear filters."
-              footer={
-                <SeriesFilterBar
-                  items={[
-                    { id: 'wet', label: 'Green · Wet (kg)', color: '#20D6A0' },
-                    { id: 'dry', label: 'Yellow · Dry (kg)', color: '#FFB547' },
-                    { id: 'recyclable', label: 'Pink · Recyclable (kg)', color: '#F472B6' },
-                  ]}
-                  selectedId={selectedDeptWasteSeries}
-                  onSelect={(id) => setSelectedDeptWasteSeries(resolveSingleSelection(id, ['wet', 'dry', 'recyclable']))}
-                  ariaLabel="Select department waste colour"
-                />
-              }
-            >
-              <BarChart data={deptChartData} barGap={4} accessibilityLayer>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
-                <XAxis dataKey="dept" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
-                <YAxis tick={{ fill: '#82929E', fontSize: 11.5 }} axisLine={false} tickLine={false} />
-                <Tooltip
-                  cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
-                  contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
-                />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                {selectedDeptWasteSeries === 'wet' && (
-                  <Bar dataKey="wet" name="Wet (kg)" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={42} />
-                )}
-                {selectedDeptWasteSeries === 'dry' && (
-                  <Bar dataKey="dry" name="Dry (kg)" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={42} />
-                )}
-                {selectedDeptWasteSeries === 'recyclable' && (
-                  <Bar dataKey="recyclable" name="Recyclable (kg)" fill="#F472B6" radius={[6, 6, 0, 0]} maxBarSize={42} />
-                )}
-              </BarChart>
-            </ChartCard>
+            />
 
-            <ChartCard
-              title="Stream Split"
-              subtitle="Live weight breakdown across streams (kg)"
-              icon={Recycle}
-              iconTone="sky"
-              height={210}
+            <StreamSplitDonutChart
+              data={pieData}
               loading={loading}
-              isEmpty={pieData.length === 0}
-              emptyTitle="No data"
-              emptyDescription="No waste logs found."
-              footer={
-                <div className="space-y-1.5">
-                  {pieData.map((d, i) => (
-                    <div key={d.name} className="flex items-center justify-between text-xs px-2">
-                      <span className="inline-flex items-center gap-2 text-[#94A3B8]">
-                        <span className="w-2.5 h-2.5 rounded-full" style={{ background: pieColors[i] }} />
-                        {d.name}
-                      </span>
-                      <span className="font-bold text-[#F8FAFC] tabular-nums">{formatNumber(d.value, 1)} kg</span>
-                    </div>
-                  ))}
-                </div>
-              }
-            >
-              <PieChart accessibilityLayer>
-                <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={54} outerRadius={80} paddingAngle={3}>
-                  {pieData.map((_, i) => (
-                    <Cell key={i} fill={pieColors[i % pieColors.length]} />
-                  ))}
-                </Pie>
-                <Tooltip formatter={(v) => [`${formatNumber(v, 1)} kg`, 'Weight']} />
-              </PieChart>
-            </ChartCard>
+            />
           </div>
 
           {/* Waste Collection History Tabs (Live Backend vs Simulated Smart-Bin Pickups) */}
