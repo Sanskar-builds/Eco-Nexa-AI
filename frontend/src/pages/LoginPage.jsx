@@ -9,6 +9,7 @@ import {
   EyeOff,
   Leaf,
   LockKeyhole,
+  Play,
   ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -77,7 +78,7 @@ function CampusIllustration() {
 }
 
 export function LoginPage() {
-  const { login, loading, isDemoAuth } = useAuth();
+  const { login, demoLoginAsRole, loading, isDemoAuth } = useAuth();
   const { pushToast } = useCampus();
   const navigate = useNavigate();
   const [selectedRole, setSelectedRole] = useState(ROLE_LIST[0].id);
@@ -88,6 +89,7 @@ export function LoginPage() {
   const [authError, setAuthError] = useState('');
   const [resetHelpOpen, setResetHelpOpen] = useState(false);
   const [authView, setAuthView] = useState('signin');
+  const selectedRoleConfig = getRoleConfig(selectedRole);
 
   function validateForm() {
     const errors = {};
@@ -119,6 +121,18 @@ export function LoginPage() {
       navigate(actualRole.defaultRoute, { replace: true });
     } catch (error) {
       setAuthError(error.message || 'Sign-in failed. Check your credentials and try again.');
+    }
+  }
+
+  async function handleJudgeDemo() {
+    setAuthError('');
+    try {
+      const demoUser = await demoLoginAsRole(selectedRole);
+      const demoRole = getRoleConfig(demoUser.role);
+      pushToast('Judge Demo Ready', `Opened the ${demoRole.label} demo workspace.`, 'info');
+      navigate(demoRole.defaultRoute, { replace: true });
+    } catch (error) {
+      setAuthError(error.message || 'Could not open the demo workspace.');
     }
   }
 
@@ -382,6 +396,24 @@ export function LoginPage() {
               <p id="google-login-unavailable" className="mt-2 text-center text-[10px] text-white/35">
                 Google sign-in is unavailable until an OAuth provider is configured.
               </p>
+            </div>
+
+            <div className="mt-4 rounded-2xl border border-[#D4AF37]/14 bg-[#D4AF37]/[.035] p-3.5">
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <span className="text-[10px] font-semibold uppercase tracking-[.18em] text-[#F2DFA8]/80">For judges · Demo preview</span>
+                <span className="rounded-full border border-[#D4AF37]/20 px-2 py-0.5 text-[9px] text-white/45">{selectedRoleConfig.label}</span>
+              </div>
+              <p className="mb-3 text-[10px] leading-4 text-white/40">Opens this sample workspace without using backend credentials.</p>
+              <GlassButton
+                type="button"
+                disabled={loading}
+                onClick={handleJudgeDemo}
+                icon={<Play className="h-3.5 w-3.5" aria-hidden="true" />}
+                iconPosition="start"
+                className="h-10 w-full justify-center text-xs font-semibold"
+              >
+                {loading ? 'Opening demo…' : `Explore ${selectedRoleConfig.shortLabel} Demo`}
+              </GlassButton>
             </div>
 
             <div className="mt-5 flex items-center justify-center gap-2 border-t border-white/[.07] pt-4 text-[10px] text-white/35">
