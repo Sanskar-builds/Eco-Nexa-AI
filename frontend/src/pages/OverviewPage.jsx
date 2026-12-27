@@ -547,7 +547,7 @@ export function OverviewPage() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/12 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#F2DFA8]">
                 <Sparkles className="w-3 h-3 text-[#D4AF37]" aria-hidden="true" />
-                Good Morning, Admin
+                Good Morning, {user?.name || 'Admin'}
               </span>
               {showSimulatedTag ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
