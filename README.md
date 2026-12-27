@@ -113,7 +113,7 @@ npm run build    # Production build check
 | **Electricity Admin** | Electricity monitoring & Electricity section weekly submissions |
 | **Water Admin** | Water tank/leak monitoring & Water section weekly submissions |
 | **Waste Admin** | Waste tracking, leaderboard & Waste section weekly submissions |
-| **Student** | Read-only campus view (cannot submit/edit department records) |
+| **Student** | Read-only campus view (cannot submit/edit department records) |  p
 
 ---
 
