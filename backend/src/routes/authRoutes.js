@@ -1,11 +1,12 @@
 import { Router } from 'express';
-import { login, register, getProfile } from '../controllers/authController.js';
+import { login, register, getProfile, googleLogin } from '../controllers/authController.js';
 import { authenticateToken, authorizeRoles } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
 router.post('/login', login);
 router.post('/register', register);
+router.post('/google', googleLogin);
 router.get('/me', authenticateToken, getProfile);
 
 // Role-based protected route checks

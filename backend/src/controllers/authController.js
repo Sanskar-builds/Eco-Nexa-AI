@@ -83,3 +83,78 @@ export async function register(req, res) {
 export function getProfile(req, res) {
   return res.json({ success: true, user: req.user });
 }
+
+export async function googleLogin(req, res) {
+  try {
+    const { credential, id_token, email: demoEmail, name: demoName, role: requestedRole = 'student' } = req.body;
+    const tokenString = credential || id_token;
+
+    let email = null;
+    let name = null;
+    let avatar = null;
+
+    if (tokenString) {
+      const verifyRes = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(tokenString)}`
+      );
+      if (!verifyRes.ok) {
+        return res.status(401).json({ success: false, message: 'Invalid Google ID token' });
+      }
+      const googleUser = await verifyRes.json();
+      if (process.env.GOOGLE_CLIENT_ID && googleUser.aud !== process.env.GOOGLE_CLIENT_ID) {
+        return res.status(401).json({ success: false, message: 'Google token audience mismatch' });
+      }
+      email = googleUser.email;
+      name = googleUser.name || googleUser.email?.split('@')[0];
+      avatar = googleUser.picture || null;
+    } else if (!process.env.GOOGLE_CLIENT_ID && demoEmail) {
+      // Hackathon fallback when GOOGLE_CLIENT_ID is not yet configured
+      email = demoEmail;
+      name = demoName || demoEmail.split('@')[0];
+    } else {
+      return res.status(400).json({ success: false, message: 'Google credential (id_token) is required' });
+    }
+
+    if (!email) {
+      return res.status(400).json({ success: false, message: 'Google account email not found' });
+    }
+
+    const allowedRoles = ['student', 'staff', 'maintenance', 'admin'];
+    const safeRole = allowedRoles.includes(requestedRole) ? requestedRole : 'student';
+    let userPayload = null;
+
+    if (isMySqlConnected()) {
+      const [rows] = await getPool().query('SELECT * FROM users WHERE email = ? LIMIT 1', [email]);
+      let user = rows[0] || null;
+      if (!user) {
+        const placeholderHash = await bcrypt.hash(`google_oauth_${Date.now()}`, 10);
+        const [result] = await getPool().query(
+          'INSERT INTO users (name, email, password_hash, role, department_id) VALUES (?, ?, ?, ?, ?)',
+          [name, email, placeholderHash, safeRole, 1]
+        );
+        user = { id: result.insertId, name, email, role: safeRole, department_id: 1 };
+      }
+      userPayload = { id: user.id, name: user.name, email: user.email, role: user.role, department_id: user.department_id, avatar };
+    } else {
+      let user = seedStore.users.find((u) => u.email.toLowerCase() === email.toLowerCase()) || null;
+      if (!user) {
+        const placeholderHash = await bcrypt.hash(`google_oauth_${Date.now()}`, 10);
+        user = {
+          id: seedStore.nextIds.users++,
+          name,
+          email,
+          password_hash: placeholderHash,
+          role: safeRole,
+          department_id: 1,
+        };
+        seedStore.users.push(user);
+      }
+      userPayload = { id: user.id, name: user.name, email: user.email, role: user.role, department_id: user.department_id, avatar };
+    }
+
+    const token = jwt.sign(userPayload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+    return res.json({ success: true, token, user: userPayload, provider: 'google' });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+}
