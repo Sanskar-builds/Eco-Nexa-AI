@@ -25,6 +25,7 @@ import {
   ACTION_CATEGORIES,
 } from '../lib/format.js';
 import { Card } from '../components/ui/Card.jsx';
+import { GlassTab } from '../components/liquid-glass/GlassTab.jsx';
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge, statusTone, priorityTone } from '../components/ui/Badge.jsx';
@@ -379,35 +380,15 @@ export function ActionsPage() {
       <Card padding="p-4">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex p-1 rounded-xl bg-[#1B1B30] border border-[#29293E] gap-1" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'complaints'}
-                onClick={() => setActiveTab('complaints')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                  activeTab === 'complaints'
-                    ? 'bg-[#7C3AED] text-white shadow-xs'
-                    : 'text-[#94A3B8] hover:text-[#7C3AED]'
-                }`}
-              >
+            <div className="glass-tablist inline-flex max-w-full flex-wrap gap-1 rounded-xl border p-1" role="tablist" aria-label="Complaint views">
+              <GlassTab id="complaints-tab" panelId="complaints-panel" selected={activeTab === 'complaints'} onSelect={() => setActiveTab('complaints')} className="inline-flex items-center gap-1.5 text-xs">
                 <ClipboardCheck className="w-3.5 h-3.5" />
                 Complaints ({filteredComplaints.length})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'history'}
-                onClick={() => setActiveTab('history')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                  activeTab === 'history'
-                    ? 'bg-[#7C3AED] text-white shadow-xs'
-                    : 'text-[#94A3B8] hover:text-[#7C3AED]'
-                }`}
-              >
+              </GlassTab>
+              <GlassTab id="history-tab" panelId="complaints-panel" selected={activeTab === 'history'} onSelect={() => setActiveTab('history')} className="inline-flex items-center gap-1.5 text-xs">
                 <History className="w-3.5 h-3.5" />
                 Complaint History ({allHistory.length})
-              </button>
+              </GlassTab>
             </div>
 
             <div className="flex items-center gap-2">

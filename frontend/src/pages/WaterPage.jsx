@@ -27,6 +27,7 @@ import { formatNumber, formatDate } from '../lib/format.js';
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { Card, CardHeader } from '../components/ui/Card.jsx';
 import { ChartCard, RESOURCE_CHART_COLORS } from '../components/ui/ChartCard.jsx';
+import { SeriesFilterBar, toggleIndependentSelection } from '../components/ui/SeriesFilterBar.jsx';
 import { ResourceTrendChart } from '../components/ui/ResourceTrendChart.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
@@ -52,6 +53,11 @@ export function WaterPage() {
     socketConnected,
   } = useCampus();
   const [streamMode, setStreamMode] = useState(false);
+  const ALL_WATER_SERIES = ['consumed', 'wasted'];
+  const [selectedWaterSeries, setSelectedWaterSeries] = useState(ALL_WATER_SERIES);
+  const handleSelectWaterSeries = (id, event) => {
+    setSelectedWaterSeries((prev) => toggleIndependentSelection(prev, id, ALL_WATER_SERIES, event));
+  };
 
   const [records, setRecords] = useState([]);
   const [tanks, setTanks] = useState([]);
@@ -440,15 +446,33 @@ export function WaterPage() {
               isEmpty={deptChartData.length === 0}
               emptyTitle="No water data"
               emptyDescription="Clear filters or log a tank reading."
+              footer={
+                <SeriesFilterBar
+                  items={[
+                    { id: 'consumed', label: 'Consumed (L)', color: '#3B82F6' },
+                    { id: 'wasted', label: 'Wasted (L)', color: '#FF5C6C' },
+                  ]}
+                  selectedIds={selectedWaterSeries}
+                  onSelect={handleSelectWaterSeries}
+                  allLabel="All Series"
+                />
+              }
             >
               <BarChart data={deptChartData} barGap={6} accessibilityLayer>
-                <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-                <XAxis dataKey="code" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-                <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
+                <XAxis dataKey="code" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+                <YAxis tick={{ fill: '#82929E', fontSize: 11.5 }} axisLine={false} tickLine={false} />
+                <Tooltip
+                  cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+                  contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
+                />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="consumed" name="Consumed (L)" fill={RESOURCE_CHART_COLORS.water} radius={[6, 6, 0, 0]} maxBarSize={36} />
-                <Bar dataKey="wasted" name="Wasted (L)" fill={RESOURCE_CHART_COLORS.danger} radius={[6, 6, 0, 0]} maxBarSize={36} />
+                {selectedWaterSeries.includes('consumed') && (
+                  <Bar dataKey="consumed" name="Consumed (L)" fill="#3B82F6" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                )}
+                {selectedWaterSeries.includes('wasted') && (
+                  <Bar dataKey="wasted" name="Wasted (L)" fill="#FF5C6C" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                )}
               </BarChart>
             </ChartCard>
 

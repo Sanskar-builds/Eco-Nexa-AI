@@ -11,8 +11,11 @@ import {
   ServerOff,
 } from 'lucide-react';
 import {
+  AreaChart,
+  Area,
   BarChart,
   Bar,
+  Line,
   XAxis,
   YAxis,
   Tooltip,
@@ -22,6 +25,8 @@ import {
 } from 'recharts';
 import { api } from '../lib/api.js';
 import { useCampus } from '../context/CampusContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
+import { SeriesFilterBar, toggleIndependentSelection } from '../components/ui/SeriesFilterBar.jsx';
 import { formatNumber, formatINR, formatMonth, MONTHS_OPTIONS } from '../lib/format.js';
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { Card, CardHeader } from '../components/ui/Card.jsx';
@@ -48,6 +53,8 @@ export function ElectricityPage() {
     socketConnected,
   } = useCampus();
 
+  const { isPulse } = useTheme();
+  const [selectedBranches, setSelectedBranches] = useState([]);
   const [records, setRecords] = useState([]);
   const [unusualRecords, setUnusualRecords] = useState([]);
   const [summary, setSummary] = useState({ total_kwh: 0, alerts_count: 0 });
@@ -108,6 +115,29 @@ export function ElectricityPage() {
     });
     return Array.from(map.values());
   }, [records]);
+
+  const allBranchCodes = useMemo(
+    () => deptChartData.map((d) => d.code),
+    [deptChartData]
+  );
+
+  const visibleDeptChartData = useMemo(() => {
+    if (selectedBranches.length === 0 || selectedBranches.length === allBranchCodes.length) {
+      return deptChartData;
+    }
+    return deptChartData.filter((d) => selectedBranches.includes(d.code));
+  }, [deptChartData, selectedBranches, allBranchCodes]);
+
+  const handleSelectBranch = (branchId, event) => {
+    setSelectedBranches((prev) => {
+      const base = prev.length === 0 ? allBranchCodes : prev;
+      const next = toggleIndependentSelection(base, branchId, allBranchCodes, event);
+      return next.length === allBranchCodes.length ? [] : next;
+    });
+  };
+
+  const elecPrimary = isPulse ? '#00E5FF' : '#D4AF37';
+  const elecSecondary = isPulse ? '#00B8D4' : '#F2DFA8';
 
   const roomChartData = useMemo(
     () =>
@@ -308,25 +338,72 @@ export function ElectricityPage() {
           {/* Charts Row */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <ChartCard
-              title="Department-wise Consumption"
-              subtitle="Live usage vs baseline (kWh) from GET /api/electricity"
+              title="Electricity Consumption (3D Trend)"
+              subtitle="Independent branch selection — click a branch pill below to isolate it"
               icon={Building2}
               iconTone="emerald"
-              height={275}
+              height={280}
               loading={loading}
-              isEmpty={deptChartData.length === 0}
+              isEmpty={visibleDeptChartData.length === 0}
               emptyTitle="No electricity records"
               emptyDescription="Try clearing filters or log a meter reading."
+              footer={
+                allBranchCodes.length > 1 ? (
+                  <SeriesFilterBar
+                    items={allBranchCodes.map((code, i) => ({
+                      id: code,
+                      label: code,
+                      color: i % 2 === 0 ? elecPrimary : elecSecondary,
+                    }))}
+                    selectedIds={selectedBranches.length === 0 ? allBranchCodes : selectedBranches}
+                    onSelect={handleSelectBranch}
+                    allLabel="All Branches"
+                  />
+                ) : undefined
+              }
             >
-              <BarChart data={deptChartData} barGap={6} accessibilityLayer>
-                <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-                <XAxis dataKey="code" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-                <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
+              <AreaChart data={visibleDeptChartData} accessibilityLayer margin={{ top: 14, right: 12, left: -8, bottom: 4 }}>
+                <defs>
+                  <linearGradient id="elec3DAreaFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={elecPrimary} stopOpacity={0.44} />
+                    <stop offset="60%" stopColor={elecSecondary} stopOpacity={0.14} />
+                    <stop offset="100%" stopColor="#05090D" stopOpacity={0.01} />
+                  </linearGradient>
+                  <filter id="elec3DGlow" x="-20%" y="-20%" width="140%" height="160%">
+                    <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor={elecPrimary} floodOpacity="0.42" />
+                  </filter>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
+                <XAxis dataKey="code" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+                <YAxis tick={{ fill: '#82929E', fontSize: 11.5 }} axisLine={false} tickLine={false} />
+                <Tooltip
+                  cursor={{ stroke: elecPrimary, strokeWidth: 1, strokeDasharray: '4 4' }}
+                  contentStyle={{ borderRadius: 12, fontSize: 12 }}
+                />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="baseline" name="Baseline (kWh)" fill="#47475D" radius={[6, 6, 0, 0]} maxBarSize={32} />
-                <Bar dataKey="kwh" name="Actual (kWh)" fill={RESOURCE_CHART_COLORS.electricity} radius={[6, 6, 0, 0]} maxBarSize={32} />
-              </BarChart>
+                <Area
+                  type="monotone"
+                  dataKey="kwh"
+                  name="Actual (kWh)"
+                  stroke={elecPrimary}
+                  strokeWidth={3}
+                  fill="url(#elec3DAreaFill)"
+                  style={{ filter: 'url(#elec3DGlow)' }}
+                  dot={{ r: 4.5, fill: '#0B1720', stroke: elecPrimary, strokeWidth: 2.2 }}
+                  activeDot={{ r: 7, fill: elecPrimary, stroke: '#F4F7FA', strokeWidth: 2 }}
+                  animationDuration={750}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="baseline"
+                  name="Baseline (kWh)"
+                  stroke="#82929E"
+                  strokeWidth={2}
+                  strokeDasharray="5 4"
+                  dot={{ r: 3, fill: '#82929E' }}
+                  animationDuration={800}
+                />
+              </AreaChart>
             </ChartCard>
 
             <ChartCard

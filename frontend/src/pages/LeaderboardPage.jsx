@@ -432,7 +432,34 @@ export function LeaderboardPage() {
           </div>
         )
       ) : tab === 'classes' ? (
-        <div className="space-y-5">
+        <div className="space-y-4">
+          {sortedClassRankings.length >= 2 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="rounded-2xl border border-[#20D6A0]/40 bg-[#20D6A0]/10 px-4 py-3 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#20D6A0]">Highest Ranked Class</p>
+                  <p className="text-sm font-extrabold text-[#F4F7FA] truncate">
+                    #1 · {sortedClassRankings[0].class_or_room} ({sortedClassRankings[0].department_code})
+                  </p>
+                </div>
+                <span className="text-xl font-extrabold tabular-nums text-[#20D6A0] shrink-0">
+                  {formatNumber(sortedClassRankings[0].total_eco_score, 1)} pts
+                </span>
+              </div>
+              <div className="rounded-2xl border border-[#FFB547]/40 bg-[#FFB547]/10 px-4 py-3 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#FFB547]">Lowest Ranked Class</p>
+                  <p className="text-sm font-extrabold text-[#F4F7FA] truncate">
+                    #{sortedClassRankings.length} · {sortedClassRankings[sortedClassRankings.length - 1].class_or_room} ({sortedClassRankings[sortedClassRankings.length - 1].department_code})
+                  </p>
+                </div>
+                <span className="text-xl font-extrabold tabular-nums text-[#FFB547] shrink-0">
+                  {formatNumber(sortedClassRankings[sortedClassRankings.length - 1].total_eco_score, 1)} pts
+                </span>
+              </div>
+            </div>
+          )}
+
           <DataTable
             title="Department-wise Classroom, Lab & Room Analytics"
             subtitle="Ranked strictly by Sustainability Points (highest points = #1). Compare classrooms, computer labs & monitored spaces."

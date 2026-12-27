@@ -15,7 +15,6 @@ import {
   TrendingDown,
   Zap,
   FlaskConical,
-  VideoOff,
   ShieldCheck,
 } from 'lucide-react';
 import {
@@ -45,15 +44,20 @@ import { Modal } from '../ui/Modal.jsx';
 import { EmptyState } from '../ui/EmptyState.jsx';
 import { cn } from '../../lib/utils.js';
 
-function CctvCountSlot({ icon: Icon, label }) {
+function FanCountRow({ fans }) {
+  const total = Number(fans?.total ?? 0);
+  const on = Math.max(0, Math.min(total, Number(fans?.on ?? 0)));
+  const off = Math.max(0, total - on);
   return (
-    <span
-      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold border border-white/10 bg-black/35 text-[#94A3B8]"
-      title={`${label} — Camera Offline / Detection Unavailable`}
-    >
-      <Icon className="w-2.5 h-2.5 shrink-0 opacity-75" aria-hidden="true" />
-      <span>{label}: —</span>
-    </span>
+    <div className="mt-2.5 pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
+      <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/35 bg-emerald-500/12 px-2 py-0.5 text-[#20D6A0] tabular-nums">
+        <Fan className="w-3 h-3 shrink-0" aria-hidden="true" />
+        Fans ON: {on}
+      </span>
+      <span className="inline-flex items-center gap-1 rounded-lg border border-white/12 bg-black/35 px-2 py-0.5 text-[#94A3B8] tabular-nums">
+        Fans OFF: {off}
+      </span>
+    </div>
   );
 }
 
@@ -320,7 +324,7 @@ export function ElectricityRoomHeatmap() {
               <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
               High-Consumption Hotspots ({highRooms.length})
             </span>
-            <span className="text-[11px] text-rose-700">Click any hotspot to inspect ON/OFF states</span>
+            <span className="text-[11px] text-rose-300">Click any hotspot to inspect room consumption &amp; fan counts</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {highRooms.map((r) => {
@@ -408,7 +412,7 @@ export function ElectricityRoomHeatmap() {
                         type="button"
                         onClick={() => setSelectedRoomId(room.id)}
                         style={tileStyle}
-                        className="group text-left rounded-2xl border p-3.5 transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]"
+                        className="group text-left rounded-2xl border p-3.5 transition-all hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(0,0,0,0.45),0_0_20px_rgba(0,229,255,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF]"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
@@ -443,21 +447,8 @@ export function ElectricityRoomHeatmap() {
                           Baseline: {formatNumber(baseline, viewMode === 'daily' ? 1 : 0)} kWh · {pct}%
                         </p>
 
-                        {/* CCTV-Assisted Aggregate Equipment Monitoring (no manual ON/OFF controls) */}
-                        <div className="mt-2.5 pt-2 border-t border-white/10 space-y-1.5">
-                          <div className="flex items-center justify-between gap-1.5 text-[9.5px] font-bold uppercase tracking-wider text-[#FFB547]">
-                            <span className="inline-flex items-center gap-1">
-                              <VideoOff className="w-3 h-3 shrink-0" aria-hidden="true" />
-                              Camera Offline
-                            </span>
-                            <span className="opacity-75 normal-case font-medium">Detection Unavailable</span>
-                          </div>
-                          <div className="flex flex-wrap gap-1">
-                            <CctvCountSlot icon={Fan} label="Fans ON" />
-                            <CctvCountSlot icon={Lightbulb} label="Lights ON" />
-                            <CctvCountSlot icon={Monitor} label="PCs ON" />
-                          </div>
-                        </div>
+                        {/* Read-only Fan ON / OFF counts from monitoring data */}
+                        <FanCountRow fans={room.devices?.fans} />
                       </button>
                     );
                   })}
@@ -567,50 +558,38 @@ export function ElectricityRoomHeatmap() {
               </div>
             )}
 
-            {/* CCTV-Assisted Equipment Detection (Privacy-Preserving Aggregate Monitoring) */}
+            {/* Read-only Fan Monitoring Counts (No manual controls) */}
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h5 className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
-                  CCTV-Assisted Equipment Monitoring
+                  Room Fan Monitoring Summary
                 </h5>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/12 px-2.5 py-0.5 text-[10px] font-bold text-[#FFB547]">
-                  <VideoOff className="w-3 h-3" aria-hidden="true" />
-                  Camera Offline · Detection Unavailable
-                </span>
+                <Badge tone="amber">Simulated Monitoring Data</Badge>
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {[
-                  { key: 'fans', label: 'Fans ON', icon: Fan },
-                  { key: 'lights', label: 'Lights ON', icon: Lightbulb },
-                  { key: 'pcs', label: 'Computers ON', icon: Monitor },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.key}
-                      className="rounded-xl border border-[#1B2933] bg-black/30 p-3.5 flex flex-col gap-1.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F4F7FA]">
-                          <Icon className="w-4 h-4 text-[#00E5FF] shrink-0" aria-hidden="true" />
-                          <span>{item.label}</span>
-                        </span>
-                        <Badge tone="slate">Pending Feed</Badge>
-                      </div>
-                      <p className="text-lg font-extrabold tabular-nums text-[#82929E]">
-                        — <span className="text-[11px] font-medium">No live camera feed</span>
-                      </p>
+              {(() => {
+                const total = Number(selectedRoom.devices?.fans?.total ?? 0);
+                const on = Math.max(0, Math.min(total, Number(selectedRoom.devices?.fans?.on ?? 0)));
+                const off = Math.max(0, total - on);
+                return (
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3.5 text-center">
+                      <p className="text-[10.5px] font-semibold uppercase tracking-wider text-[#20D6A0]">Fans ON</p>
+                      <p className="text-2xl font-extrabold tabular-nums text-[#F4F7FA] mt-1">{on}</p>
                     </div>
-                  );
-                })}
-              </div>
-
-              <p className="text-[10.5px] text-[#82929E] flex items-start gap-1.5 leading-relaxed">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#20D6A0] shrink-0 mt-0.5" aria-hidden="true" />
-                <span>
-                  Authorized CCTV feeds &amp; vision detection model are not connected in this environment, so live counts are never fabricated. Aggregate equipment monitoring only — no individual identification or personal footage storage.
-                </span>
+                    <div className="rounded-xl border border-[#1B2933] bg-black/30 p-3.5 text-center">
+                      <p className="text-[10.5px] font-semibold uppercase tracking-wider text-[#82929E]">Fans OFF</p>
+                      <p className="text-2xl font-extrabold tabular-nums text-[#F4F7FA] mt-1">{off}</p>
+                    </div>
+                    <div className="rounded-xl border border-[#1B2933] bg-black/30 p-3.5 text-center">
+                      <p className="text-[10.5px] font-semibold uppercase tracking-wider text-[#82929E]">Total Fans</p>
+                      <p className="text-2xl font-extrabold tabular-nums text-[#F4F7FA] mt-1">{total}</p>
+                    </div>
+                  </div>
+                );
+              })()}
+              <p className="text-[10.5px] text-[#82929E] flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#20D6A0] shrink-0" aria-hidden="true" />
+                <span>Read-only equipment monitoring — manual ON/OFF controls are disabled.</span>
               </p>
             </div>
 

@@ -43,20 +43,20 @@ export function SmartBinCard({ bin, onCollect }) {
   const TypeIcon = meta.icon;
 
   const barGradient = isOverflow
-    ? 'from-rose-600 to-rose-400'
+    ? 'from-rose-800 via-rose-600 to-rose-400'
     : isWarning
-    ? 'from-amber-600 to-amber-400'
-    : meta.normalBar;
+    ? 'from-amber-800 via-amber-500 to-yellow-300'
+    : 'from-emerald-800 via-emerald-500 to-teal-300';
 
   return (
     <Card
       className={cn(
-        'flex flex-col justify-between gap-3.5 transition-shadow',
+        'flex flex-col justify-between gap-3.5 transition-all duration-300',
         isOverflow
-          ? '!border-rose-300 ring-1 ring-rose-100'
+          ? '!border-rose-500/60 shadow-[0_0_22px_rgba(255,92,108,0.14)]'
           : isWarning
-          ? '!border-amber-300'
-          : ''
+          ? '!border-amber-500/50 shadow-[0_0_18px_rgba(255,181,71,0.10)]'
+          : '!border-emerald-500/35'
       )}
     >
       {/* Header */}

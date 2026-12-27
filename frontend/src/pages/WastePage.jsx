@@ -51,6 +51,7 @@ import {
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { Card, CardHeader } from '../components/ui/Card.jsx';
 import { ChartCard } from '../components/ui/ChartCard.jsx';
+import { SeriesFilterBar, toggleIndependentSelection } from '../components/ui/SeriesFilterBar.jsx';
 import { ResourceTrendChart } from '../components/ui/ResourceTrendChart.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
@@ -103,6 +104,11 @@ export function WastePage() {
   const [deptFilter, setDeptFilter] = useState(''); // department code ('' = All)
   const [binTypeFilter, setBinTypeFilter] = useState('');
   const [overflowOnly, setOverflowOnly] = useState(false);
+  const ALL_WASTE_SERIES = ['wet', 'dry', 'recyclable'];
+  const [selectedWasteSeries, setSelectedWasteSeries] = useState(ALL_WASTE_SERIES);
+  const handleSelectWasteSeries = (id, event) => {
+    setSelectedWasteSeries((prev) => toggleIndependentSelection(prev, id, ALL_WASTE_SERIES, event));
+  };
 
   // Simulated smart-bin & schedule state (clearly labelled SIM)
   const [bins, setBins] = useState(() => INITIAL_SMART_BINS.map((b) => ({ ...b })));
@@ -668,19 +674,40 @@ export function WastePage() {
               </label>
             </div>
           }
+          footer={
+            <SeriesFilterBar
+              items={[
+                { id: 'wet', label: 'Wet (kg)', color: '#20D6A0' },
+                { id: 'dry', label: 'Dry (kg)', color: '#94A3B8' },
+                { id: 'recyclable', label: 'Recyclable (Blue)', color: '#3B82F6' },
+              ]}
+              selectedIds={selectedWasteSeries}
+              onSelect={handleSelectWasteSeries}
+              allLabel="All Streams"
+            />
+          }
         >
           <BarChart data={periodSeries} barGap={4} accessibilityLayer>
-            <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-            <XAxis dataKey="label" tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-            <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
+            <XAxis dataKey="label" tick={{ fill: '#82929E', fontSize: 11.5 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+            <YAxis tick={{ fill: '#82929E', fontSize: 11 }} axisLine={false} tickLine={false} />
+            <Tooltip
+              cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+              contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
+            />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="wet" name="Wet (kg)" fill={isDark ? '#8B5CF6' : '#7C3AED'} radius={[4, 4, 0, 0]} maxBarSize={26} />
-            <Bar dataKey="dry" name="Dry (kg)" fill={isDark ? '#AAB8B1' : '#94A3B8'} radius={[4, 4, 0, 0]} maxBarSize={26} />
-            <Bar dataKey="recyclable" name="Recyclable (kg)" fill={isDark ? '#C4B5FD' : '#3B82F6'} radius={[4, 4, 0, 0]} maxBarSize={26} />
-            {comparePeriod && <Bar dataKey="wetPrevious" name="Previous wet (kg)" fill="#64748B" fillOpacity={0.7} radius={[4, 4, 0, 0]} maxBarSize={18} />}
-            {comparePeriod && <Bar dataKey="dryPrevious" name="Previous dry (kg)" fill="#C3CDC7" fillOpacity={0.8} radius={[4, 4, 0, 0]} maxBarSize={18} />}
-            {comparePeriod && <Bar dataKey="recyclablePrevious" name="Previous recyclable (kg)" fill="#34344A" radius={[4, 4, 0, 0]} maxBarSize={18} />}
+            {selectedWasteSeries.includes('wet') && (
+              <Bar dataKey="wet" name="Wet (kg)" fill="#20D6A0" radius={[5, 5, 0, 0]} maxBarSize={28} />
+            )}
+            {selectedWasteSeries.includes('dry') && (
+              <Bar dataKey="dry" name="Dry (kg)" fill="#94A3B8" radius={[5, 5, 0, 0]} maxBarSize={28} />
+            )}
+            {selectedWasteSeries.includes('recyclable') && (
+              <Bar dataKey="recyclable" name="Recyclable (kg)" fill="#3B82F6" radius={[5, 5, 0, 0]} maxBarSize={28} />
+            )}
+            {comparePeriod && selectedWasteSeries.includes('wet') && <Bar dataKey="wetPrevious" name="Previous wet (kg)" fill="#166534" fillOpacity={0.7} radius={[4, 4, 0, 0]} maxBarSize={18} />}
+            {comparePeriod && selectedWasteSeries.includes('dry') && <Bar dataKey="dryPrevious" name="Previous dry (kg)" fill="#475569" fillOpacity={0.8} radius={[4, 4, 0, 0]} maxBarSize={18} />}
+            {comparePeriod && selectedWasteSeries.includes('recyclable') && <Bar dataKey="recyclablePrevious" name="Previous recyclable (kg)" fill="#1D4ED8" fillOpacity={0.75} radius={[4, 4, 0, 0]} maxBarSize={18} />}
           </BarChart>
         </ChartCard>
 

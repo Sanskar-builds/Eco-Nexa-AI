@@ -66,11 +66,49 @@ export function AnimatedWaterTankCard({
     isLeak
   );
 
-  const fillGradient = isLeak
-    ? 'from-rose-600 via-rose-500 to-rose-400'
-    : isLow
-    ? 'from-amber-600 via-amber-500 to-amber-400'
-    : 'from-[#7C3AED] via-[#3B82F6] to-[#60A5FA]';
+  // Exact capacity color rules:
+  // > 90% => Red | 50% to 90% => Green | 20% to <50% => Amber/Orange | <20% => Red
+  const capacityMeta = isLeak
+    ? {
+        label: 'LEAK DETECTED',
+        tone: 'rose',
+        gradient: 'from-red-900 via-red-700 to-rose-500',
+        border: '!border-red-500/80',
+        accentHex: '#FF5C6C',
+      }
+    : pct > 90
+    ? {
+        label: 'High (>90%)',
+        tone: 'rose',
+        gradient: 'from-rose-800 via-rose-600 to-rose-400',
+        border: '!border-rose-500/55',
+        accentHex: '#FF5C6C',
+      }
+    : pct >= 50
+    ? {
+        label: 'Optimal (50–90%)',
+        tone: 'emerald',
+        gradient: 'from-emerald-800 via-emerald-500 to-teal-300',
+        border: '!border-emerald-500/45',
+        accentHex: '#20D6A0',
+      }
+    : pct >= 20
+    ? {
+        label: 'Moderate (20–49%)',
+        tone: 'amber',
+        gradient: 'from-amber-800 via-amber-500 to-yellow-300',
+        border: '!border-amber-500/50',
+        accentHex: '#FFB547',
+      }
+    : {
+        label: 'Critical Low (<20%)',
+        tone: 'rose',
+        gradient: 'from-rose-800 via-rose-600 to-rose-400',
+        border: '!border-rose-500/60',
+        accentHex: '#FF5C6C',
+      };
+
+  const fillGradient = capacityMeta.gradient;
 
   const FlowIcon =
     flow.status === 'Filling'
@@ -82,14 +120,9 @@ export function AnimatedWaterTankCard({
   return (
     <Card
       className={cn(
-        'flex flex-col justify-between gap-4 transition-shadow',
-        isLeak
-          ? '!border-rose-300 ring-1 ring-rose-100'
-          : isLow
-          ? '!border-amber-300 ring-1 ring-amber-100'
-          : isSimPreview
-          ? '!border-amber-300 border-dashed'
-          : ''
+        'flex flex-col justify-between gap-4 transition-all duration-500',
+        isLeak ? 'tank-leak-pulse' : capacityMeta.border,
+        !isLeak && isSimPreview ? 'border-dashed' : ''
       )}
     >
       {/* Tank Header */}
@@ -121,14 +154,12 @@ export function AnimatedWaterTankCard({
         </div>
 
         {isLeak ? (
-          <Badge tone="rose" dot>Leakage</Badge>
-        ) : isLow ? (
-          <Badge tone="amber" dot>Low Level</Badge>
+          <span className="inline-flex items-center gap-1 rounded-full border border-red-400/70 bg-red-900/75 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-red-100 animate-pulse">
+            <AlertOctagon className="w-3 h-3" aria-hidden="true" />
+            LEAK DETECTED
+          </span>
         ) : (
-          <Badge tone={flow.tone}>
-            <FlowIcon className="w-3 h-3" aria-hidden="true" />
-            {flow.status}
-          </Badge>
+          <Badge tone={capacityMeta.tone} dot>{capacityMeta.label}</Badge>
         )}
       </div>
 
@@ -260,25 +291,27 @@ export function AnimatedWaterTankCard({
         </div>
       </div>
 
-      {/* Inline Alert Banner (Leakage or Low Level) */}
-      {(isLeak || isLow) && (
+      {/* Inline Alert Banner (Leakage or Capacity Threshold) */}
+      {(isLeak || pct > 90 || pct < 20) && (
         <div
           className={cn(
-            'rounded-xl border px-3 py-2 text-[11px] font-medium flex items-center gap-2',
+            'rounded-xl border px-3 py-2 text-[11px] font-semibold flex items-center gap-2',
             isLeak
-              ? 'border-rose-200 bg-rose-50/80 text-rose-800'
-              : 'border-amber-200 bg-amber-50/80 text-amber-800'
+              ? 'border-red-400/60 bg-red-950/75 text-red-100'
+              : 'border-rose-400/45 bg-rose-950/45 text-rose-200'
           )}
         >
           {isLeak ? (
-            <AlertOctagon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <AlertOctagon className="w-3.5 h-3.5 shrink-0 text-red-300" aria-hidden="true" />
           ) : (
-            <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-rose-300" aria-hidden="true" />
           )}
           <span className="truncate">
             {isLeak
-              ? `Leakage: ${formatNumber(tank.liters_wasted)} L wasted`
-              : `Low water level (<${LOW_LEVEL_THRESHOLD}%) — schedule refill`}
+              ? `LEAK DETECTED — ${formatNumber(tank.liters_wasted)} L wasted`
+              : pct > 90
+              ? `Above 90% capacity — overflow risk`
+              : `Below 20% capacity — schedule refill`}
           </span>
         </div>
       )}

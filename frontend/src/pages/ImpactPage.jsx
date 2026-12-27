@@ -654,6 +654,20 @@ export function ImpactPage() {
           height={265}
         >
           <BarChart data={beforeAfterChart} barGap={12} accessibilityLayer>
+            <defs>
+              <linearGradient id="impactBeforeGrad3D" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#7C8E9B" />
+                <stop offset="100%" stopColor="#3B4954" />
+              </linearGradient>
+              <linearGradient id="impactAfterGrad3D" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#7EEFFF" />
+                <stop offset="55%" stopColor="#00E5FF" />
+                <stop offset="100%" stopColor="#008BA3" />
+              </linearGradient>
+              <filter id="impactBarGlow" x="-20%" y="-20%" width="140%" height="150%">
+                <feDropShadow dx="0" dy="5" stdDeviation="4" floodColor="#00E5FF" floodOpacity="0.32" />
+              </filter>
+            </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.16)" vertical={false} />
             <XAxis dataKey="metric" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
             <YAxis tick={{ fill: '#82929E', fontSize: 11.5 }} axisLine={false} tickLine={false} />
@@ -662,8 +676,8 @@ export function ImpactPage() {
               contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="Before" name="Before (Baseline)" fill="#526573" radius={[6, 6, 0, 0]} maxBarSize={44} animationDuration={650} />
-            <Bar dataKey="After" name="After (Projected)" fill="#00E5FF" radius={[6, 6, 0, 0]} maxBarSize={44} animationDuration={750} />
+            <Bar dataKey="Before" name="Before (Baseline)" fill="url(#impactBeforeGrad3D)" radius={[8, 8, 0, 0]} maxBarSize={48} animationDuration={650} />
+            <Bar dataKey="After" name="After (Projected)" fill="url(#impactAfterGrad3D)" style={{ filter: 'url(#impactBarGlow)' }} radius={[8, 8, 0, 0]} maxBarSize={48} animationDuration={750} />
           </BarChart>
         </ChartCard>
 
