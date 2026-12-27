@@ -27,6 +27,7 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import { useCampus } from '../context/CampusContext.jsx';
+import { api } from '../lib/api.js';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { GlassActionButton } from './liquid-glass.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -513,16 +514,42 @@ export function Layout({ children }) {
             </button>
 
             {isMainAdmin && (
-              <button
-                type="button"
-                onClick={() => setEmailsOpen(true)}
-                aria-label="Manage campus email access"
-                title="Add or assign email IDs to sections"
-                className="inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-semibold text-emerald-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
-              >
-                <UserPlus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span className="hidden md:inline">Add Email</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setEmailsOpen(true)}
+                  aria-label="Manage campus email access"
+                  title="Add or assign email IDs to sections"
+                  className="inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-semibold text-emerald-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+                >
+                  <UserPlus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="hidden md:inline">Add Email</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const res = await api.triggerDemoIncident({ send_whatsapp: true });
+                      const waStatus = res?.data?.whatsapp?.status;
+                      pushToast(
+                        'Live Demo Incident',
+                        waStatus === 'sent'
+                          ? 'Leakage, Power alert, Complaint & WhatsApp Alert sent!'
+                          : 'Leakage & Power alert + complaint triggered!',
+                        'warning'
+                      );
+                      triggerRefresh();
+                    } catch (err) {
+                      pushToast('Demo Trigger Failed', err.message, 'danger');
+                    }
+                  }}
+                  title="Trigger live Water Leakage + Power Alert + Complaint for demo"
+                  className="hidden lg:inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border border-amber-400/40 bg-amber-500/15 hover:bg-amber-500/25 text-xs font-semibold text-amber-200 transition-colors"
+                >
+                  <Zap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Demo Alert</span>
+                </button>
+              </>
             )}
 
             <Link
@@ -537,60 +564,6 @@ export function Layout({ children }) {
               <Sparkles className="w-3 h-3" aria-hidden="true" />
               Pramsathi AI
             </Link>
-
-            <button
-              type="button"
-              role="switch"
-              aria-checked={smartFallbackEnabled}
-              aria-label={`Toggle Smart Fallback (${smartFallbackEnabled ? 'enabled' : 'disabled'})`}
-              title={
-                backendOnline === false
-                  ? `Smart Fallback ${smartFallbackEnabled ? 'ON' : 'OFF'} — Backend offline (local preference)`
-                  : health?.ai_configured
-                  ? `Pramsathi AI configured on backend · Fallback preference ${smartFallbackEnabled ? 'ON' : 'OFF'}`
-                  : `Smart Fallback preference ${smartFallbackEnabled ? 'ON' : 'OFF'} — click to toggle`
-              }
-              onClick={toggleSmartFallback}
-              className={`relative z-10 pointer-events-auto cursor-pointer inline-flex items-center gap-1.5 h-9 px-2 sm:px-2.5 rounded-full text-[11px] font-semibold border transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 ${
-                smartFallbackEnabled
-                  ? isPulse
-                    ? 'border-[#00E5FF]/55 bg-[#00E5FF]/14 text-[#00E5FF] shadow-[0_0_14px_rgba(0,229,255,0.2)] hover:bg-[#00E5FF]/22 focus-visible:ring-[#00E5FF]/60'
-                    : 'border-[#D4AF37]/60 bg-[#D4AF37]/16 text-[#F2DFA8] shadow-[0_0_14px_rgba(212,175,55,0.2)] hover:bg-[#D4AF37]/24 focus-visible:ring-[#D4AF37]/60'
-                  : 'border-[var(--border-subtle)] bg-black/30 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-white/25 focus-visible:ring-white/30'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span className="hidden xl:inline whitespace-nowrap">
-                {health?.ai_configured ? 'Pramsathi AI' : 'Smart Fallback'}
-              </span>
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider leading-none ${
-                  backendOnline === false
-                    ? 'bg-rose-500/20 text-rose-300'
-                    : smartFallbackEnabled
-                    ? isPulse
-                      ? 'bg-[#20D6A0]/20 text-[#20D6A0]'
-                      : 'bg-[#D4AF37]/25 text-[#FFF2C6]'
-                    : 'bg-white/10 text-[#94A3B8]'
-                }`}
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    backendOnline === false
-                      ? 'bg-rose-400'
-                      : smartFallbackEnabled
-                      ? isPulse
-                        ? 'bg-[#20D6A0]'
-                        : 'bg-[#D4AF37]'
-                      : 'bg-[#64748B]'
-                  }`}
-                  aria-hidden="true"
-                />
-                {backendOnline === false
-                  ? smartFallbackEnabled ? 'OFFLINE·ON' : 'OFFLINE·OFF'
-                  : smartFallbackEnabled ? 'ON' : 'OFF'}
-              </span>
-            </button>
 
             <GlassActionButton
               size="sm"

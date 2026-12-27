@@ -13,6 +13,8 @@ import {
   X,
   RotateCcw,
   AlertCircle,
+  Mic,
+  MicOff,
 } from 'lucide-react';
 import { SUGGESTED_QUESTIONS, formatChatTime } from '../../lib/aiChatStorage.js';
 import { Card } from '../ui/Card.jsx';
@@ -55,14 +57,206 @@ export function AiChatbotPanel({
   sending = false,
 }) {
   const endRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const keepListeningRef = useRef(false);
+  const isSpeakingRef = useRef(false);
+  const lastSpokenCleanRef = useRef('');
+  const voiceReplyNextRef = useRef(false);
+  const lastSpokenIdRef = useRef(null);
+  const finalBufferRef = useRef('');
+  const silenceTimerRef = useRef(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
+  const [voiceLang, setVoiceLang] = useState('hi-IN');
+  const [listening, setListening] = useState(false);
+  const [voiceError, setVoiceError] = useState('');
 
   const messages = activeSession?.messages || [];
+
+  function clearSilenceTimer() {
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+  }
+
+  function flushSpeechBuffer() {
+    clearSilenceTimer();
+    const fullSentence = finalBufferRef.current.trim();
+    finalBufferRef.current = '';
+    if (fullSentence) {
+      onInputChange?.('');
+      voiceReplyNextRef.current = true;
+      onSend?.(fullSentence);
+    }
+  }
+
+  function speakText(text) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) return;
+    window.speechSynthesis.cancel();
+    const hasHindi = /[\u0900-\u097F]/.test(text);
+    const utterance = new SpeechSynthesisUtterance(text.replace(/[*#`_]/g, '').replace(/[—–]/g, ', '));
+    const targetLang = hasHindi ? 'hi-IN' : voiceLang === 'hi-IN' ? 'en-IN' : voiceLang;
+    utterance.lang = targetLang;
+    const voices = window.speechSynthesis.getVoices?.() || [];
+    const voice = voices.find((item) => item.lang.toLowerCase() === targetLang.toLowerCase()) ||
+      voices.find((item) => item.lang.toLowerCase().startsWith(targetLang.slice(0, 2).toLowerCase()));
+    if (voice) utterance.voice = voice;
+    utterance.rate = 0.96;
+    utterance.pitch = 1.02;
+    isSpeakingRef.current = true;
+    lastSpokenCleanRef.current = utterance.text.toLowerCase();
+    const finish = () => {
+      isSpeakingRef.current = false;
+      lastSpokenCleanRef.current = '';
+    };
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function isLikelyTtsEcho(transcript) {
+    if (!isSpeakingRef.current || !lastSpokenCleanRef.current) return false;
+    const normalized = transcript.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+    if (!normalized) return true;
+    const words = normalized.split(' ');
+    if (words.length < 2) return false;
+    const spoken = lastSpokenCleanRef.current.replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ');
+    return spoken.includes(normalized);
+  }
+
+  function startRecognitionInstance() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+    try {
+      recognitionRef.current?.abort?.();
+    } catch {
+      // ignore
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = voiceLang;
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+    recognition.onstart = () => setListening(true);
+    recognition.onend = () => {
+      // Keep voice assistant ON continuously until the user manually clicks Mic to stop
+      if (keepListeningRef.current) {
+        try {
+          recognition.start();
+          return;
+        } catch {
+          // ignore if already starting
+        }
+      }
+      setListening(false);
+    };
+    recognition.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        keepListeningRef.current = false;
+        setListening(false);
+        setVoiceError(`Mic permission blocked (${e.error}).`);
+        return;
+      }
+      if (e.error !== 'no-speech' && e.error !== 'aborted') {
+        setVoiceError(`Mic error: ${e.error}`);
+      }
+    };
+    recognition.onresult = (e) => {
+      let interimTranscript = '';
+      let freshFinal = '';
+      for (let i = e.resultIndex; i < e.results.length; i += 1) {
+        const res = e.results[i];
+        const piece = res?.[0]?.transcript || '';
+        if (res.isFinal) {
+          freshFinal = `${freshFinal} ${piece}`.trim();
+        } else {
+          interimTranscript = `${interimTranscript} ${piece}`.trim();
+        }
+      }
+
+      const heardText = `${freshFinal} ${interimTranscript}`.trim();
+      if (!heardText) return;
+
+      // Ignore the assistant's own playback; the first user words stop it immediately.
+      if (isSpeakingRef.current) {
+        if (isLikelyTtsEcho(heardText)) return;
+        window.speechSynthesis?.cancel();
+        isSpeakingRef.current = false;
+        lastSpokenCleanRef.current = '';
+        finalBufferRef.current = '';
+      }
+
+      if (freshFinal) {
+        finalBufferRef.current = `${finalBufferRef.current} ${freshFinal}`.trim();
+      }
+
+      const livePreview = `${finalBufferRef.current} ${interimTranscript}`.trim();
+      if (livePreview) {
+        onInputChange?.(livePreview);
+      }
+
+      // Give the user time to pause and continue before treating the sentence as complete.
+      clearSilenceTimer();
+      if (finalBufferRef.current || interimTranscript) {
+        silenceTimerRef.current = setTimeout(() => {
+          if (!finalBufferRef.current && interimTranscript) {
+            finalBufferRef.current = interimTranscript;
+          }
+          flushSpeechBuffer();
+        }, 2800);
+      }
+    };
+    recognitionRef.current = recognition;
+    recognition.start();
+  }
+
+  function toggleVoiceMic() {
+    setVoiceError('');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setVoiceError('Use Chrome or Edge for Hindi/English voice input.');
+      return;
+    }
+    if (keepListeningRef.current) {
+      keepListeningRef.current = false;
+      clearSilenceTimer();
+      finalBufferRef.current = '';
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+    finalBufferRef.current = '';
+    keepListeningRef.current = true;
+    startRecognitionInstance();
+  }
+
+  useEffect(() => {
+    return () => {
+      keepListeningRef.current = false;
+      clearSilenceTimer();
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // ignore
+      }
+      window.speechSynthesis?.cancel();
+    };
+  }, []);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length, sending, activeSession?.id]);
+
+  useEffect(() => {
+    if (messages.length === 0 || !voiceReplyNextRef.current) return;
+    const last = messages[messages.length - 1];
+    if (!last || last.role === 'user' || last.id === lastSpokenIdRef.current) return;
+    voiceReplyNextRef.current = false;
+    if (last.isError) return;
+    lastSpokenIdRef.current = last.id;
+    speakText(last.text);
+  }, [messages, voiceLang]);
 
   async function handleCopy(msgId, text) {
     try {
@@ -207,16 +401,27 @@ export function AiChatbotPanel({
             </div>
             <div className="min-w-0">
               <h3 className="text-sm font-bold text-[#F8FAFC] truncate">
-                {activeSession?.title || 'Eco-Nexa AI Assistant'}
+                {activeSession?.title && activeSession.title !== 'New Chat'
+                  ? activeSession.title
+                  : 'Pramsathi AI — Voice & Chat'}
               </h3>
               <p className="text-[11px] text-[#94A3B8] truncate">
-                Live API: <code className="font-mono">POST /api/ai/chat</code> · No fake analytics
+                Speak or type in <strong>Hindi / English</strong> · <code className="font-mono">POST /api/ai/chat</code>
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <Badge tone="emerald" dot className="hidden sm:inline-flex">
+            <select
+              value={voiceLang}
+              onChange={(e) => setVoiceLang(e.target.value)}
+              aria-label="Voice language"
+              className="rounded-xl border border-[#34344A] bg-[#0B0B14] px-2.5 py-1.5 text-xs font-semibold text-[#F8FAFC]"
+            >
+              <option value="hi-IN">हिंदी (Hindi)</option>
+              <option value="en-IN">English (IN)</option>
+            </select>
+            <Badge tone="emerald" dot className="hidden xl:inline-flex">
               Backend Linked
             </Badge>
             <button
@@ -309,24 +514,26 @@ export function AiChatbotPanel({
                     )}
                     {m.source && <EngineBadge source={m.source} />}
                     {!isUser && !m.isError && (
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(m.id, m.text)}
-                        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold text-[#94A3B8] hover:bg-[#211A35] hover:text-[#7C3AED] transition-colors"
-                        aria-label="Copy response"
-                      >
-                        {isCopied ? (
-                          <>
-                            <Check className="w-3 h-3 text-[#7C3AED]" />
-                            Copied
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3 h-3" />
-                            Copy
-                          </>
-                        )}
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(m.id, m.text)}
+                          className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold text-[#94A3B8] hover:bg-[#211A35] hover:text-[#7C3AED] transition-colors"
+                          aria-label="Copy response"
+                        >
+                          {isCopied ? (
+                            <>
+                              <Check className="w-3 h-3 text-[#7C3AED]" />
+                              Copied
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3 h-3" />
+                              Copy
+                            </>
+                          )}
+                        </button>
+                      </>
                     )}
                     {m.isError && m.retryPrompt && onRetry && (
                       <button
@@ -370,22 +577,46 @@ export function AiChatbotPanel({
           ))}
         </div>
 
+        {voiceError && (
+          <div className="px-4 py-1.5 text-[11px] text-rose-300 bg-rose-950/40 border-t border-rose-500/20">
+            {voiceError}
+          </div>
+        )}
+
         {/* Composer */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
             onSend?.();
           }}
-          className="p-3.5 sm:p-4 border-t border-[#29293E] bg-white flex items-center gap-2.5"
+          className="p-3.5 sm:p-4 border-t border-[#29293E] bg-[#151525] flex items-center gap-2.5"
         >
+          <button
+            type="button"
+            onClick={toggleVoiceMic}
+            title={listening ? 'Stop listening' : 'Speak in Hindi or English'}
+            aria-label={listening ? 'Stop voice input' : 'Start voice input'}
+            className={cn(
+              'shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-xl border transition-all',
+              listening
+                ? 'border-rose-400 bg-rose-600 text-white animate-pulse'
+                : 'border-[#34344A] bg-[#0B0B14] text-[#C4B5FD] hover:border-[#7C3AED] hover:bg-[#211A35]'
+            )}
+          >
+            {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+          </button>
           <input
             type="text"
             value={input}
             disabled={sending}
             onChange={(e) => onInputChange?.(e.target.value)}
-            placeholder="Ask about electricity, water, waste, or sustainability..."
+            placeholder={
+              listening
+                ? 'Listening... बोलिए या English में पूछें...'
+                : 'Ask or speak in Hindi / English about electricity, water, waste...'
+            }
             aria-label="Ask AI Chatbot"
-            className="flex-1 min-w-0 rounded-xl border border-[#34344A] px-4 py-2.5 text-sm text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/25 focus:border-[#7C3AED] disabled:opacity-60"
+            className="flex-1 min-w-0 rounded-xl border border-[#34344A] bg-[#0B0B14] px-4 py-2.5 text-sm text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/25 focus:border-[#7C3AED] disabled:opacity-60"
           />
           <button
             type="submit"
