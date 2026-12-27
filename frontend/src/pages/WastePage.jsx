@@ -51,6 +51,7 @@ import {
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { Card, CardHeader } from '../components/ui/Card.jsx';
 import { ChartCard } from '../components/ui/ChartCard.jsx';
+import { ResourceTrendChart } from '../components/ui/ResourceTrendChart.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
@@ -108,6 +109,7 @@ export function WastePage() {
   const [schedule, setSchedule] = useState(() => INITIAL_COLLECTION_SCHEDULE.map((s) => ({ ...s })));
   const [simHistory, setSimHistory] = useState(() => [...INITIAL_SIM_COLLECTION_HISTORY]);
   const [period, setPeriod] = useState('weekly');
+  const [comparePeriod, setComparePeriod] = useState(false);
   const [historyTab, setHistoryTab] = useState('live'); // 'live' | 'pickups'
 
   // Log waste modal
@@ -234,7 +236,19 @@ export function WastePage() {
     return Array.from(map.values());
   }, [records]);
 
-  const periodSeries = WASTE_PERIOD_SERIES[period] || WASTE_PERIOD_SERIES.weekly;
+  const periodSeries = useMemo(() => {
+    const source = WASTE_PERIOD_SERIES[period] || WASTE_PERIOD_SERIES.weekly;
+    return source.map((point, index) => ({
+      ...point,
+      ...(comparePeriod && index > 0
+        ? {
+            wetPrevious: source[index - 1].wet,
+            dryPrevious: source[index - 1].dry,
+            recyclablePrevious: source[index - 1].recyclable,
+          }
+        : {}),
+    }));
+  }, [period, comparePeriod]);
 
   const handleCollectBin = useCallback(
     (targetBin) => {
@@ -345,6 +359,7 @@ export function WastePage() {
           icon={Trash2}
           tone="emerald"
           sublabel={`${records.length} backend log(s)`}
+          loading={loading}
         />
         <StatCard
           label="Wet / Organic Waste"
@@ -353,6 +368,7 @@ export function WastePage() {
           icon={Leaf}
           tone="emerald"
           sublabel="Compostable waste stream"
+          loading={loading}
         />
         <StatCard
           label="Dry Waste"
@@ -361,6 +377,7 @@ export function WastePage() {
           icon={Package}
           tone="amber"
           sublabel="Paper, plastic & scrap"
+          loading={loading}
         />
         <StatCard
           label="Recycling Rate"
@@ -371,6 +388,7 @@ export function WastePage() {
           sublabel={`${formatNumber(summary.total_recyclable_kg, 1)} kg recyclable recovered`}
           badge={overflowBins.length > 0 ? `${overflowBins.length} overflow` : recyclingRate >= 40 ? 'Strong' : 'Needs focus'}
           badgeTone={overflowBins.length > 0 ? 'danger' : recyclingRate >= 40 ? 'success' : 'warning'}
+          loading={loading}
         />
       </div>
 
@@ -559,6 +577,20 @@ export function WastePage() {
         )}
       </div>
 
+      <ResourceTrendChart
+        title="Recorded Waste Trend"
+        subtitle="Timestamped backend logs · compare matching previous intervals"
+        icon={TrendingUp}
+        rows={filteredLiveRecords}
+        metrics={[
+          { key: 'wet_waste_kg', label: 'Wet (kg)', color: '#2D6A4F' },
+          { key: 'dry_waste_kg', label: 'Dry (kg)', color: '#73857D' },
+          { key: 'recyclable_kg', label: 'Recyclable (kg)', color: '#52B788' },
+        ]}
+        loading={loading}
+        emptyDescription="Daily, weekly and monthly trends appear when dated backend waste logs are available."
+      />
+
       {/* Wet & Dry Analytics (Simulated Period Series) + Collection Schedule */}
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-5">
         <ChartCard
@@ -585,18 +617,31 @@ export function WastePage() {
                   {p.label}
                 </button>
               ))}
+              <label className="inline-flex items-center gap-1.5 px-2 text-[10px] font-semibold text-[#54675F] whitespace-nowrap">
+                <input
+                  type="checkbox"
+                  checked={comparePeriod}
+                  onChange={(event) => setComparePeriod(event.target.checked)}
+                  className="accent-[#1B4332]"
+                  aria-label="Compare with previous interval"
+                />
+                Compare
+              </label>
             </div>
           }
         >
-          <BarChart data={periodSeries} barGap={4}>
+          <BarChart data={periodSeries} barGap={4} accessibilityLayer>
             <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
             <XAxis dataKey="label" tick={{ fill: '#4B5D55', fontSize: 11.5 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
             <YAxis tick={{ fill: '#61736B', fontSize: 11 }} axisLine={false} tickLine={false} />
             <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="wet" name="Wet (kg)" fill={isDark ? '#2D9C6F' : '#1B4332'} radius={[4, 4, 0, 0]} maxBarSize={26} />
-            <Bar dataKey="dry" name="Dry (kg)" fill={isDark ? '#849B91' : '#73857D'} radius={[4, 4, 0, 0]} maxBarSize={26} />
+            <Bar dataKey="wet" name="Wet (kg)" fill={isDark ? '#2D9C6F' : '#2D6A4F'} radius={[4, 4, 0, 0]} maxBarSize={26} />
+            <Bar dataKey="dry" name="Dry (kg)" fill={isDark ? '#AAB8B1' : '#73857D'} radius={[4, 4, 0, 0]} maxBarSize={26} />
             <Bar dataKey="recyclable" name="Recyclable (kg)" fill={isDark ? '#95D5B2' : '#52B788'} radius={[4, 4, 0, 0]} maxBarSize={26} />
+            {comparePeriod && <Bar dataKey="wetPrevious" name="Previous wet (kg)" fill="#A8B8AF" fillOpacity={0.7} radius={[4, 4, 0, 0]} maxBarSize={18} />}
+            {comparePeriod && <Bar dataKey="dryPrevious" name="Previous dry (kg)" fill="#C3CDC7" fillOpacity={0.8} radius={[4, 4, 0, 0]} maxBarSize={18} />}
+            {comparePeriod && <Bar dataKey="recyclablePrevious" name="Previous recyclable (kg)" fill="#D4DDD8" radius={[4, 4, 0, 0]} maxBarSize={18} />}
           </BarChart>
         </ChartCard>
 
@@ -703,7 +748,7 @@ export function WastePage() {
               emptyTitle="No waste records"
               emptyDescription="Log a waste entry or clear filters."
             >
-              <BarChart data={deptChartData} barGap={4}>
+              <BarChart data={deptChartData} barGap={4} accessibilityLayer>
                 <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
                 <XAxis dataKey="dept" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
                 <YAxis tick={{ fill: '#61736B', fontSize: 11.5 }} axisLine={false} tickLine={false} />
@@ -739,7 +784,7 @@ export function WastePage() {
                 </div>
               }
             >
-              <PieChart>
+              <PieChart accessibilityLayer>
                 <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={54} outerRadius={80} paddingAngle={3}>
                   {pieData.map((_, i) => (
                     <Cell key={i} fill={pieColors[i % pieColors.length]} />

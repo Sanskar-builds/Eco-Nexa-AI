@@ -1,0 +1,142 @@
+import { useMemo, useState } from 'react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { ChartCard } from './ChartCard.jsx';
+
+function parseDate(value) {
+  if (!value) return null;
+  const date = new Date(`${String(value).slice(0, 10)}T12:00:00`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function startOfWeek(date) {
+  const result = new Date(date);
+  result.setDate(result.getDate() - ((result.getDay() + 6) % 7));
+  result.setHours(12, 0, 0, 0);
+  return result;
+}
+
+function addMonths(date, amount) {
+  return new Date(date.getFullYear(), date.getMonth() + amount, 1, 12);
+}
+
+function makeBuckets(anchor, period) {
+  const count = period === 'daily' ? 7 : period === 'weekly' ? 4 : 6;
+  if (period === 'daily') {
+    return Array.from({ length: count }, (_, index) => {
+      const current = new Date(anchor);
+      current.setDate(current.getDate() - (count - index - 1));
+      const previous = new Date(current);
+      previous.setDate(previous.getDate() - count);
+      return {
+        label: current.toLocaleDateString('en', { weekday: 'short', day: 'numeric' }),
+        start: current,
+        end: new Date(current.getFullYear(), current.getMonth(), current.getDate() + 1, 12),
+        previousStart: previous,
+        previousEnd: new Date(previous.getFullYear(), previous.getMonth(), previous.getDate() + 1, 12),
+      };
+    });
+  }
+  if (period === 'weekly') {
+    const latestWeek = startOfWeek(anchor);
+    return Array.from({ length: count }, (_, index) => {
+      const start = new Date(latestWeek);
+      start.setDate(start.getDate() - (count - index - 1) * 7);
+      const previousStart = new Date(start);
+      previousStart.setDate(previousStart.getDate() - count * 7);
+      const end = new Date(start);
+      end.setDate(end.getDate() + 7);
+      const previousEnd = new Date(previousStart);
+      previousEnd.setDate(previousEnd.getDate() + 7);
+      return { label: `Week ${index + 1}`, start, end, previousStart, previousEnd };
+    });
+  }
+  const latestMonth = new Date(anchor.getFullYear(), anchor.getMonth(), 1, 12);
+  return Array.from({ length: count }, (_, index) => {
+    const start = addMonths(latestMonth, index - count + 1);
+    const previousStart = addMonths(start, -count);
+    return {
+      label: start.toLocaleDateString('en', { month: 'short', year: '2-digit' }),
+      start,
+      end: addMonths(start, 1),
+      previousStart,
+      previousEnd: addMonths(previousStart, 1),
+    };
+  });
+}
+
+export function ResourceTrendChart({
+  title,
+  subtitle,
+  icon,
+  rows,
+  dateKey = 'record_date',
+  metrics,
+  loading = false,
+  height = 270,
+  emptyDescription = 'Add timestamped readings to build a trend.',
+}) {
+  const [period, setPeriod] = useState('weekly');
+  const [compare, setCompare] = useState(false);
+  const datedRows = useMemo(
+    () => (rows || []).map((row) => ({ row, date: parseDate(row[dateKey]) })).filter((item) => item.date),
+    [rows, dateKey]
+  );
+  const data = useMemo(() => {
+    if (!datedRows.length) return [];
+    const anchor = datedRows.reduce((latest, item) => (item.date > latest ? item.date : latest), datedRows[0].date);
+    return makeBuckets(anchor, period).map((bucket) => {
+      const output = { label: bucket.label };
+      metrics.forEach((metric) => {
+        output[metric.key] = datedRows
+          .filter(({ date }) => date >= bucket.start && date < bucket.end)
+          .reduce((sum, { row }) => sum + Number(row[metric.key] || 0), 0);
+        if (compare) {
+          const previous = datedRows
+            .filter(({ date }) => date >= bucket.previousStart && date < bucket.previousEnd)
+            .reduce((sum, { row }) => sum + Number(row[metric.key] || 0), 0);
+          output[`${metric.key}Previous`] = previous || null;
+        }
+      });
+      return output;
+    });
+  }, [datedRows, period, compare, metrics]);
+
+  return (
+    <ChartCard
+      title={title}
+      subtitle={subtitle}
+      icon={icon}
+      height={height}
+      loading={loading}
+      isEmpty={!datedRows.length}
+      emptyTitle="No dated readings available"
+      emptyDescription={emptyDescription}
+      period={period}
+      onPeriodChange={setPeriod}
+      compare={compare}
+      onCompareChange={setCompare}
+    >
+      <BarChart data={data} barGap={4} accessibilityLayer>
+        <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
+        <XAxis dataKey="label" tick={{ fill: '#4B5D55', fontSize: 11 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
+        <YAxis tick={{ fill: '#61736B', fontSize: 10.5 }} axisLine={false} tickLine={false} />
+        <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }} />
+        <Legend wrapperStyle={{ fontSize: 11 }} />
+        {metrics.map((metric) => (
+          <Bar key={metric.key} dataKey={metric.key} name={metric.label} fill={metric.color} radius={[4, 4, 0, 0]} maxBarSize={24} />
+        ))}
+        {compare && metrics.map((metric) => (
+          <Bar key={`${metric.key}-previous`} dataKey={`${metric.key}Previous`} name={`${metric.label} · previous`} fill={metric.previousColor || '#A8B8AF'} fillOpacity={0.6} radius={[4, 4, 0, 0]} maxBarSize={16} />
+        ))}
+      </BarChart>
+    </ChartCard>
+  );
+}

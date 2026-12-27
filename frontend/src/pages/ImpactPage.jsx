@@ -653,7 +653,7 @@ export function ImpactPage() {
           iconTone="amber"
           height={265}
         >
-          <BarChart data={beforeAfterChart} barGap={10}>
+          <BarChart data={beforeAfterChart} barGap={10} accessibilityLayer>
             <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
             <XAxis dataKey="metric" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
             <YAxis tick={{ fill: '#61736B', fontSize: 11.5 }} axisLine={false} tickLine={false} />
@@ -671,7 +671,7 @@ export function ImpactPage() {
           iconTone="emerald"
           height={265}
         >
-          <BarChart data={estVsVerifiedChart} barGap={10}>
+          <BarChart data={estVsVerifiedChart} barGap={10} accessibilityLayer>
             <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
             <XAxis dataKey="metric" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
             <YAxis tick={{ fill: '#61736B', fontSize: 11.5 }} axisLine={false} tickLine={false} />

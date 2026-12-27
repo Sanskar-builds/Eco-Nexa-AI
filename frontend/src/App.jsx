@@ -17,6 +17,7 @@ import { WastePage } from './pages/WastePage.jsx';
 import { AiPage } from './pages/AiPage.jsx';
 import { LeaderboardPage } from './pages/LeaderboardPage.jsx';
 import { ImpactPage } from './pages/ImpactPage.jsx';
+import { CarbonFootprintPage } from './pages/CarbonFootprintPage.jsx';
 import { ActionsPage } from './pages/ActionsPage.jsx';
 import { NotificationsPage } from './pages/NotificationsPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
@@ -72,6 +73,7 @@ export default function App() {
                 <Route path="/ai" element={<ShellRoute><AiPage /></ShellRoute>} />
                 <Route path="/leaderboard" element={<ShellRoute><LeaderboardPage /></ShellRoute>} />
                 <Route path="/impact" element={<ShellRoute><ImpactPage /></ShellRoute>} />
+                <Route path="/carbon" element={<ShellRoute><CarbonFootprintPage /></ShellRoute>} />
                 <Route path="/actions" element={<ShellRoute><ActionsPage /></ShellRoute>} />
                 <Route path="/notifications" element={<ShellRoute><NotificationsPage /></ShellRoute>} />
                 <Route path="*" element={<Navigate to="/" replace />} />

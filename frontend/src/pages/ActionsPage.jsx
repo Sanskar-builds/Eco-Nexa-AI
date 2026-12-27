@@ -11,12 +11,10 @@ import {
   Wrench,
   Search,
   LayoutGrid,
+  Columns3,
   List,
-  Droplets,
-  Lightbulb,
-  Fan,
-  Trash2,
-  HelpCircle,
+  Image as ImageIcon,
+  X,
 } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { useCampus } from '../context/CampusContext.jsx';
@@ -31,6 +29,7 @@ import { StatCard } from '../components/ui/StatCard.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge, statusTone, priorityTone } from '../components/ui/Badge.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
+import { ComplaintCard } from '../components/actions/ComplaintCard.jsx';
 import {
   LoadingState,
   EmptyState,
@@ -56,13 +55,30 @@ const STAFF_PRESETS = [
   'Campus Maintenance Desk',
 ];
 
-const CATEGORY_ICON_MAP = {
-  'Water Leakage': { icon: Droplets, cls: 'bg-sky-50 text-sky-700' },
-  'Lights Left ON': { icon: Lightbulb, cls: 'bg-amber-50 text-amber-700' },
-  'Fans Left ON': { icon: Fan, cls: 'bg-[#EEF9F0] text-[#1B4332]' },
-  'Waste Collection': { icon: Trash2, cls: 'bg-[#EEF9F0] text-[#2D6A4F]' },
-  'Other Resource Issues': { icon: HelpCircle, cls: 'bg-[#F2F5F3] text-[#4B5D55]' },
-};
+const ATTACHMENTS_KEY = 'econexa_complaint_attachments_v1';
+
+function loadAttachments() {
+  try {
+    const raw = localStorage.getItem(ATTACHMENTS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveAttachments(map) {
+  try {
+    localStorage.setItem(ATTACHMENTS_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota errors safely
+  }
+}
+
+const SECTION_META = [
+  { status: 'Pending', label: 'Pending', dotCls: 'bg-amber-500', headerCls: 'border-amber-200 bg-amber-50/70 text-amber-900' },
+  { status: 'In Progress', label: 'In Progress', dotCls: 'bg-sky-500', headerCls: 'border-sky-200 bg-sky-50 text-sky-900' },
+  { status: 'Resolved', label: 'Resolved', dotCls: 'bg-[#2D6A4F]', headerCls: 'border-[#B7E4C7] bg-[#EEF9F0] text-[#1B4332]' },
+];
 
 function matchesCategoryFilter(rawCat, filterKey) {
   if (!filterKey) return true;
@@ -77,14 +93,20 @@ export function ActionsPage() {
   const [allHistory, setAllHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('complaints'); // 'complaints' | 'history'
-  const [viewMode, setViewMode] = useState('cards'); // 'cards' | 'table'
+  const [viewMode, setViewMode] = useState('sections'); // 'sections' | 'cards' | 'table'
 
   // Filters & search
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [deptFilter, setDeptFilter] = useState('');
+  const [roomFilter, setRoomFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
+
+  // Local image attachments (previewed on cards & lightbox)
+  const [attachments, setAttachments] = useState(loadAttachments);
+  const [pendingImageUrl, setPendingImageUrl] = useState(null);
+  const [previewImage, setPreviewImage] = useState(null);
 
   // Create modal
   const [createOpen, setCreateOpen] = useState(false);
@@ -153,6 +175,12 @@ export function ActionsPage() {
     'Washroom',
   ];
 
+  // Dynamic room filter options from live complaints
+  const roomFilterOptions = useMemo(
+    () => Array.from(new Set(complaints.map((c) => c.location).filter(Boolean))).sort(),
+    [complaints]
+  );
+
   // Filtered + searched complaints
   const filteredComplaints = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -160,6 +188,7 @@ export function ActionsPage() {
       if (statusFilter && c.status !== statusFilter) return false;
       if (priorityFilter && c.priority !== priorityFilter) return false;
       if (deptFilter && String(c.department_id) !== String(deptFilter)) return false;
+      if (roomFilter && c.location !== roomFilter) return false;
       if (!matchesCategoryFilter(c.category, categoryFilter)) return false;
       if (q) {
         const hay = `${c.id} ${c.title} ${c.description || ''} ${c.location || ''} ${c.reported_by || ''} ${c.assigned_to || ''} ${labelizeCategory(c.category)}`.toLowerCase();
@@ -167,7 +196,7 @@ export function ActionsPage() {
       }
       return true;
     });
-  }, [complaints, search, statusFilter, priorityFilter, deptFilter, categoryFilter]);
+  }, [complaints, search, statusFilter, priorityFilter, deptFilter, roomFilter, categoryFilter]);
 
   const counts = useMemo(
     () => ({
@@ -183,7 +212,24 @@ export function ActionsPage() {
     setStatusFilter('');
     setCategoryFilter('');
     setDeptFilter('');
+    setRoomFilter('');
     setPriorityFilter('');
+  }
+
+  function handlePickAttachment(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      pushToast('Invalid File', 'Please select an image file (JPG, PNG, WebP).', 'danger');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      pushToast('Image Too Large', 'Keep preview images under 2 MB for local storage.', 'warning');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setPendingImageUrl(String(reader.result));
+    reader.readAsDataURL(file);
   }
 
   async function handleCreate(e) {
@@ -201,7 +247,7 @@ export function ActionsPage() {
 
     setCreating(true);
     try {
-      await api.createComplaint({
+      const createdRes = await api.createComplaint({
         title: newForm.title.trim(),
         category: newForm.category,
         description: newForm.description.trim(),
@@ -211,8 +257,17 @@ export function ActionsPage() {
         reporter_role: user?.role || 'admin',
         priority: newForm.priority,
       });
+      const newId = createdRes?.data?.id;
+      if (newId && pendingImageUrl) {
+        setAttachments((prev) => {
+          const next = { ...prev, [newId]: pendingImageUrl };
+          saveAttachments(next);
+          return next;
+        });
+      }
       pushToast('Complaint Logged', 'Submitted to backend API & Socket.IO feed.', 'success');
       setCreateOpen(false);
+      setPendingImageUrl(null);
       setFormErrors({});
       setNewForm({
         title: '',
@@ -296,6 +351,7 @@ export function ActionsPage() {
           sublabel="Awaiting maintenance assignment"
           badge={counts.pending > 0 ? 'Action needed' : 'Clear'}
           badgeTone={counts.pending > 0 ? 'warning' : 'success'}
+          loading={loading}
         />
         <StatCard
           label="In Progress"
@@ -305,6 +361,7 @@ export function ActionsPage() {
           sublabel="Assigned to campus staff"
           badge="Active"
           badgeTone="info"
+          loading={loading}
         />
         <StatCard
           label="Resolved"
@@ -314,6 +371,7 @@ export function ActionsPage() {
           sublabel="Closed with full audit trail"
           badge={`${complaints.length} total`}
           badgeTone="success"
+          loading={loading}
         />
       </div>
 
@@ -357,9 +415,20 @@ export function ActionsPage() {
                 <div className="inline-flex p-0.5 rounded-xl bg-[#F2F5F3] border border-[#E3E8E5]">
                   <button
                     type="button"
+                    aria-label="Board sections view"
+                    aria-pressed={viewMode === 'sections'}
+                    onClick={() => setViewMode('sections')}
+                    title="Pending / In Progress / Resolved Sections"
+                    className={`p-1.5 rounded-lg transition-colors ${viewMode === 'sections' ? 'bg-white text-[#1B4332] shadow-xs' : 'text-[#61736B]'}`}
+                  >
+                    <Columns3 className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
                     aria-label="Card view"
                     aria-pressed={viewMode === 'cards'}
                     onClick={() => setViewMode('cards')}
+                    title="Card Grid"
                     className={`p-1.5 rounded-lg transition-colors ${viewMode === 'cards' ? 'bg-white text-[#1B4332] shadow-xs' : 'text-[#61736B]'}`}
                   >
                     <LayoutGrid className="w-4 h-4" />
@@ -369,6 +438,7 @@ export function ActionsPage() {
                     aria-label="Table view"
                     aria-pressed={viewMode === 'table'}
                     onClick={() => setViewMode('table')}
+                    title="Table View"
                     className={`p-1.5 rounded-lg transition-colors ${viewMode === 'table' ? 'bg-white text-[#1B4332] shadow-xs' : 'text-[#61736B]'}`}
                   >
                     <List className="w-4 h-4" />
@@ -383,7 +453,7 @@ export function ActionsPage() {
           </div>
 
           {activeTab === 'complaints' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 pt-2 border-t border-[#EDF1EF]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5 pt-2 border-t border-[#EDF1EF]">
               {/* Search */}
               <div className="relative sm:col-span-2 lg:col-span-2">
                 <Search className="w-3.5 h-3.5 text-[#73857D] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
@@ -429,10 +499,24 @@ export function ActionsPage() {
                 aria-label="Filter by department"
                 className="rounded-xl border border-[#D4DDD8] bg-white px-3 py-2 text-xs font-medium text-[#12211B]"
               >
-                <option value="">All Departments</option>
+                <option value="">All Depts</option>
                 {deptList.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.code}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={roomFilter}
+                onChange={(e) => setRoomFilter(e.target.value)}
+                aria-label="Filter by room"
+                className="rounded-xl border border-[#D4DDD8] bg-white px-3 py-2 text-xs font-medium text-[#12211B]"
+              >
+                <option value="">All Rooms</option>
+                {roomFilterOptions.map((loc) => (
+                  <option key={loc} value={loc}>
+                    {loc}
                   </option>
                 ))}
               </select>
@@ -445,6 +529,7 @@ export function ActionsPage() {
                   className="flex-1 min-w-0 rounded-xl border border-[#D4DDD8] bg-white px-2.5 py-2 text-xs font-medium text-[#12211B]"
                 >
                   <option value="">Priority</option>
+                  <option value="critical">Critical</option>
                   <option value="high">High</option>
                   <option value="medium">Medium</option>
                   <option value="low">Low</option>
@@ -534,93 +619,73 @@ export function ActionsPage() {
               },
             ]}
           />
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredComplaints.map((c) => {
-              const catLabel = labelizeCategory(c.category);
-              const catMeta = CATEGORY_ICON_MAP[catLabel] || CATEGORY_ICON_MAP['Other Resource Issues'];
-              const CatIcon = catMeta.icon;
+        ) : viewMode === 'sections' ? (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+            {SECTION_META.map((sec) => {
+              const items = filteredComplaints.filter((c) => c.status === sec.status);
               return (
-                <Card key={c.id} className="flex flex-col justify-between gap-4 hover:border-[#B7E4C7] transition-colors">
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                      <div className="flex items-center gap-2">
-                        <Badge tone={statusTone(c.status)} dot>{c.status}</Badge>
-                        <Badge tone={priorityTone(c.priority)} className="capitalize">{c.priority}</Badge>
-                      </div>
-                      <span className="text-[11px] font-mono text-[#73857D]">#{c.id}</span>
-                    </div>
-
-                    <div className="flex items-start gap-3">
-                      <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${catMeta.cls}`}>
-                        <CatIcon className="w-4 h-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="text-[15px] font-bold text-[#12211B] leading-snug">{c.title}</h3>
-                        <p className="text-[11.5px] font-semibold text-[#1B4332] mt-0.5">{catLabel}</p>
-                      </div>
-                    </div>
-
-                    {c.description && (
-                      <p className="text-xs text-[#54675F] mt-2.5 leading-relaxed">{c.description}</p>
-                    )}
-
-                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#4B5D55]">
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-[#73857D]" />
-                        {c.location}
-                      </span>
-                    </div>
-
-                    <div className="mt-3 rounded-xl bg-[#F6F8F7] border border-[#E3E8E5] px-3 py-2 text-[11.5px] flex flex-wrap justify-between gap-2">
-                      <span className="text-[#54675F]">
-                        Reported by <strong className="text-[#12211B]">{c.reported_by}</strong>
-                      </span>
-                      <span className="text-[#54675F]">
-                        Staff:{' '}
-                        <strong className="text-[#12211B]">{c.assigned_to || 'Unassigned'}</strong>
-                      </span>
-                    </div>
+                <div key={sec.status} className="space-y-3 min-w-0">
+                  <div className={`rounded-xl border px-3.5 py-2.5 flex items-center justify-between gap-2 ${sec.headerCls}`}>
+                    <span className="inline-flex items-center gap-2 text-xs font-bold">
+                      <span className={`w-2.5 h-2.5 rounded-full ${sec.dotCls}`} />
+                      {sec.label}
+                    </span>
+                    <Badge tone={statusTone(sec.status)}>{items.length}</Badge>
                   </div>
-
-                  <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#EDF1EF]">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAssignTarget(c);
-                        setAssignForm({ assigned_to: c.assigned_to || '', remarks: '' });
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D4DDD8] bg-white text-xs font-semibold text-[#2E4038] hover:bg-[#F5F7F6] transition-colors"
-                    >
-                      <UserPlus className="w-3.5 h-3.5" />
-                      Assign Staff
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setStatusTarget(c);
-                        setStatusForm({
-                          status: c.status === 'Pending' ? 'In Progress' : 'Resolved',
-                          remarks: '',
-                        });
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#B7E4C7] bg-[#EEF9F0] text-xs font-semibold text-[#1B4332] hover:bg-[#D8F3DC] transition-colors"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Update Status
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openHistory(c)}
-                      className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#54675F] hover:text-[#1B4332] hover:bg-[#F2F5F3] transition-colors"
-                    >
-                      <History className="w-3.5 h-3.5" />
-                      History
-                    </button>
-                  </div>
-                </Card>
+                  {items.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-[#D4DDD8] bg-[#F8FAF9] p-6 text-center text-xs text-[#61736B]">
+                      No {sec.label.toLowerCase()} complaints
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {items.map((c) => (
+                        <ComplaintCard
+                          key={c.id}
+                          complaint={c}
+                          attachmentUrl={attachments[c.id] || null}
+                          onAssign={(target) => {
+                            setAssignTarget(target);
+                            setAssignForm({ assigned_to: target.assigned_to || '', remarks: '' });
+                          }}
+                          onUpdateStatus={(target) => {
+                            setStatusTarget(target);
+                            setStatusForm({
+                              status: target.status === 'Pending' ? 'In Progress' : 'Resolved',
+                              remarks: '',
+                            });
+                          }}
+                          onOpenHistory={openHistory}
+                          onPreviewImage={setPreviewImage}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
               );
             })}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {filteredComplaints.map((c) => (
+              <ComplaintCard
+                key={c.id}
+                complaint={c}
+                attachmentUrl={attachments[c.id] || null}
+                onAssign={(target) => {
+                  setAssignTarget(target);
+                  setAssignForm({ assigned_to: target.assigned_to || '', remarks: '' });
+                }}
+                onUpdateStatus={(target) => {
+                  setStatusTarget(target);
+                  setStatusForm({
+                    status: target.status === 'Pending' ? 'In Progress' : 'Resolved',
+                    remarks: '',
+                  });
+                }}
+                onOpenHistory={openHistory}
+                onPreviewImage={setPreviewImage}
+              />
+            ))}
           </div>
         )
       )}
@@ -704,6 +769,7 @@ export function ActionsPage() {
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
                 <option value="high">High</option>
+                <option value="critical">Critical</option>
               </select>
             </FormField>
           </div>
@@ -777,6 +843,38 @@ export function ActionsPage() {
             />
           </FormField>
 
+          <FormField label="Image Attachment (Optional · Local Preview)">
+            <div className="space-y-2">
+              <label className="inline-flex items-center gap-2 rounded-xl border border-dashed border-[#B7E4C7] bg-[#EEF9F0]/60 hover:bg-[#EEF9F0] px-3.5 py-2 text-xs font-semibold text-[#1B4332] cursor-pointer transition-colors">
+                <ImageIcon className="w-4 h-4" aria-hidden="true" />
+                Attach Photo (max 2 MB)
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePickAttachment}
+                  className="hidden"
+                />
+              </label>
+              {pendingImageUrl && (
+                <div className="relative inline-block rounded-xl overflow-hidden border border-[#DCE4DF]">
+                  <img
+                    src={pendingImageUrl}
+                    alt="Attachment preview"
+                    className="h-24 w-40 object-cover block"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setPendingImageUrl(null)}
+                    aria-label="Remove attached image"
+                    className="absolute top-1 right-1 p-1 rounded-full bg-black/65 text-white hover:bg-rose-600 transition-colors"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              )}
+            </div>
+          </FormField>
+
           <div className="flex justify-end gap-2.5 pt-2">
             <button type="button" onClick={() => setCreateOpen(false)} className={secondaryBtnClass}>
               Cancel
@@ -786,6 +884,23 @@ export function ActionsPage() {
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* Image Attachment Lightbox Modal */}
+      <Modal
+        open={Boolean(previewImage)}
+        onClose={() => setPreviewImage(null)}
+        title={previewImage?.title || 'Attachment Preview'}
+        subtitle="Stored locally as a preview attachment in this browser."
+        size="lg"
+      >
+        {previewImage && (
+          <img
+            src={previewImage.url}
+            alt={previewImage.title}
+            className="w-full max-h-[65vh] object-contain rounded-xl border border-[#E3E8E5] bg-[#F8FAF9]"
+          />
+        )}
       </Modal>
 
       {/* Assign Maintenance Staff Modal */}

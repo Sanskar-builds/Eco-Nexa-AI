@@ -26,7 +26,8 @@ import { useCampus } from '../context/CampusContext.jsx';
 import { formatNumber, formatDate } from '../lib/format.js';
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { Card, CardHeader } from '../components/ui/Card.jsx';
-import { ChartCard } from '../components/ui/ChartCard.jsx';
+import { ChartCard, RESOURCE_CHART_COLORS } from '../components/ui/ChartCard.jsx';
+import { ResourceTrendChart } from '../components/ui/ResourceTrendChart.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
@@ -253,6 +254,7 @@ export function WaterPage() {
           icon={Droplets}
           tone="sky"
           sublabel={`${records.length} backend reading(s)`}
+          loading={loading}
         />
         <StatCard
           label="Total Water Wasted"
@@ -261,6 +263,7 @@ export function WaterPage() {
           icon={Waves}
           tone="amber"
           sublabel={`${formatNumber(wastagePct, 1)}% wastage ratio`}
+          loading={loading}
         />
         <StatCard
           label="Leakage Alerts"
@@ -270,6 +273,7 @@ export function WaterPage() {
           sublabel="From GET /api/water/leakages"
           badge={leakages.length > 0 ? 'Inspect valve' : 'All clear'}
           badgeTone={leakages.length > 0 ? 'danger' : 'success'}
+          loading={loading}
         />
       </div>
 
@@ -331,6 +335,19 @@ export function WaterPage() {
         </Card>
       ) : (
         <>
+          <ResourceTrendChart
+            title="Water Usage Trend"
+            subtitle="Timestamped backend readings · compare matching previous intervals"
+            icon={Droplets}
+            rows={records}
+            metrics={[
+              { key: 'liters_consumed', label: 'Consumed (L)', color: '#0284C7', previousColor: '#7DD3FC' },
+              { key: 'liters_wasted', label: 'Wasted (L)', color: '#E11D48', previousColor: '#FDA4AF' },
+            ]}
+            loading={loading}
+            emptyDescription="Daily, weekly and monthly trends appear when dated water readings are available."
+          />
+
           {/* Animated Multi-Tank Monitoring Grid (animates ONLY on data change) */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -424,14 +441,14 @@ export function WaterPage() {
               emptyTitle="No water data"
               emptyDescription="Clear filters or log a tank reading."
             >
-              <BarChart data={deptChartData} barGap={6}>
+              <BarChart data={deptChartData} barGap={6} accessibilityLayer>
                 <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
                 <XAxis dataKey="code" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
                 <YAxis tick={{ fill: '#61736B', fontSize: 11.5 }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="consumed" name="Consumed (L)" fill="#2D6A4F" radius={[6, 6, 0, 0]} maxBarSize={36} />
-                <Bar dataKey="wasted" name="Wasted (L)" fill="#E11D48" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="consumed" name="Consumed (L)" fill={RESOURCE_CHART_COLORS.water} radius={[6, 6, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="wasted" name="Wasted (L)" fill={RESOURCE_CHART_COLORS.danger} radius={[6, 6, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ChartCard>
 

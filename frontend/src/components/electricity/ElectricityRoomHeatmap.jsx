@@ -500,7 +500,7 @@ export function ElectricityRoomHeatmap() {
           </div>
           <div className="w-full h-[265px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={comparisonData} barGap={3}>
+              <BarChart data={comparisonData} barGap={3} accessibilityLayer>
                 <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
                 <XAxis
                   dataKey="name"
@@ -672,7 +672,7 @@ export function ElectricityRoomHeatmap() {
                 <p className="text-xs font-bold text-[#12211B] mb-2">Daily Comparison (kWh)</p>
                 <div className="w-full h-[160px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={modalComparisonChart}>
+                    <BarChart data={modalComparisonChart} accessibilityLayer>
                       <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
                       <XAxis dataKey="period" tick={{ fill: '#4B5D55', fontSize: 10.5 }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fill: '#61736B', fontSize: 10 }} axisLine={false} tickLine={false} />
@@ -688,7 +688,7 @@ export function ElectricityRoomHeatmap() {
                 <p className="text-xs font-bold text-[#12211B] mb-2">Monthly Comparison (kWh)</p>
                 <div className="w-full h-[160px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={modalMonthlyChart}>
+                    <BarChart data={modalMonthlyChart} accessibilityLayer>
                       <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
                       <XAxis dataKey="period" tick={{ fill: '#4B5D55', fontSize: 10.5 }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fill: '#61736B', fontSize: 10 }} axisLine={false} tickLine={false} />

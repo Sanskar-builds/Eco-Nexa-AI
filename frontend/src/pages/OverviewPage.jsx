@@ -53,7 +53,7 @@ import {
 import { cn } from '../lib/utils.js';
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { Card, CardHeader } from '../components/ui/Card.jsx';
-import { ChartCard } from '../components/ui/ChartCard.jsx';
+import { ChartCard, RESOURCE_CHART_COLORS } from '../components/ui/ChartCard.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge, statusTone, priorityTone } from '../components/ui/Badge.jsx';
 import { LoadingState, EmptyState, secondaryBtnClass } from '../components/ui/EmptyState.jsx';
@@ -317,7 +317,7 @@ export function OverviewPage() {
             emptyTitle="No department data"
             emptyDescription="Add department records in the backend to view this chart."
           >
-            <BarChart data={deptBreakdown} barGap={6}>
+            <BarChart data={deptBreakdown} barGap={6} accessibilityLayer>
               <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
               <XAxis dataKey="code" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
               <YAxis tick={{ fill: '#61736B', fontSize: 11.5 }} axisLine={false} tickLine={false} />
@@ -330,8 +330,8 @@ export function OverviewPage() {
                 }
               />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="electricity" name="Electricity (kWh)" fill="#2D6A4F" radius={[6, 6, 0, 0]} maxBarSize={38} />
-              <Bar dataKey="waterScaled" name="Water (×10 L)" fill="#74C69D" radius={[6, 6, 0, 0]} maxBarSize={38} />
+              <Bar dataKey="electricity" name="Electricity (kWh)" fill={RESOURCE_CHART_COLORS.electricity} radius={[6, 6, 0, 0]} maxBarSize={38} />
+              <Bar dataKey="waterScaled" name="Water (×10 L)" fill={RESOURCE_CHART_COLORS.water} radius={[6, 6, 0, 0]} maxBarSize={38} />
             </BarChart>
           </ChartCard>
         );
@@ -364,7 +364,7 @@ export function OverviewPage() {
               </div>
             }
           >
-            <PieChart>
+            <PieChart accessibilityLayer>
               <Pie data={wastePie} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius="52%" outerRadius="78%" paddingAngle={3}>
                 {wastePie.map((_, i) => (
                   <Cell key={i} fill={wasteColors[i % wasteColors.length]} />
@@ -388,7 +388,7 @@ export function OverviewPage() {
             emptyTitle="No room readings"
             emptyDescription="Log meter readings on Electricity page."
           >
-            <BarChart data={roomElectricityChart} barGap={4}>
+            <BarChart data={roomElectricityChart} barGap={4} accessibilityLayer>
               <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
               <XAxis dataKey="room" tick={{ fill: '#4B5D55', fontSize: 10.5 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
               <YAxis tick={{ fill: '#61736B', fontSize: 11 }} axisLine={false} tickLine={false} />
@@ -713,6 +713,7 @@ export function OverviewPage() {
               : 'Normal'
           }
           badgeTone={(overview?.electricity?.unusual_alerts_count || 0) > 0 ? 'warning' : 'success'}
+          loading={loading}
         />
         <StatCard
           delay={0.06}
@@ -728,6 +729,7 @@ export function OverviewPage() {
               : 'No leaks'
           }
           badgeTone={(overview?.water?.leakage_alerts_count || 0) > 0 ? 'danger' : 'success'}
+          loading={loading}
         />
         <StatCard
           delay={0.12}
@@ -739,6 +741,7 @@ export function OverviewPage() {
           sublabel={`${formatNumber(overview?.waste?.recycling_rate_pct || 0, 1)}% recycling rate`}
           badge={`${formatNumber(overview?.waste?.total_recyclable_kg || 0, 1)} kg recycled`}
           badgeTone="success"
+          loading={loading}
         />
         <StatCard
           delay={0.18}
@@ -750,6 +753,7 @@ export function OverviewPage() {
           sublabel={`${openComplaints.length} open / ${complaints.length} complaints`}
           badge={leaderboard[0]?.department_code || 'Backend'}
           badgeTone="success"
+          loading={loading}
         />
       </div>
 

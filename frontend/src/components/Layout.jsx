@@ -9,6 +9,7 @@ import {
   Sparkles,
   Trophy,
   Calculator,
+  Cloud,
   ClipboardCheck,
   Bell,
   Leaf,
@@ -44,6 +45,7 @@ const NAV_GROUPS = [
     items: [
       { to: '/ai', label: 'AI Insights & Chat', icon: Sparkles },
       { to: '/impact', label: 'Impact Calculator', icon: Calculator },
+      { to: '/carbon', label: 'Carbon Footprint', icon: Cloud },
     ],
   },
   {
@@ -63,6 +65,7 @@ const PAGE_TITLES = {
   '/waste': { title: 'Waste Management', subtitle: 'Wet, dry & recyclable segregation logs' },
   '/ai': { title: 'AI Insights & Assistant', subtitle: 'Anomaly detection, monthly reports & eco-chatbot' },
   '/impact': { title: 'Impact Calculator', subtitle: 'Simulate savings, CO₂ reduction & verify outcomes' },
+  '/carbon': { title: 'Carbon Footprint', subtitle: 'Estimated CO₂e impact, department comparison & documented assumptions' },
   '/leaderboard': { title: 'Green Leaderboard', subtitle: 'Department & class eco scores, badges & rewards' },
   '/actions': { title: 'Actions & Complaints', subtitle: 'Track reported issues from log to resolution' },
   '/notifications': { title: 'Notification Center', subtitle: 'Live Socket.IO alerts, unread inbox & alert history' },

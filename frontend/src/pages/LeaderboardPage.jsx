@@ -492,7 +492,7 @@ export function LeaderboardPage() {
             />
             <div className="w-full h-[300px]">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={RANKING_HISTORY_SERIES}>
+                <LineChart data={RANKING_HISTORY_SERIES} accessibilityLayer>
                   <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
                   <XAxis dataKey="period" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
                   <YAxis domain={[60, 100]} tick={{ fill: '#61736B', fontSize: 11 }} axisLine={false} tickLine={false} />

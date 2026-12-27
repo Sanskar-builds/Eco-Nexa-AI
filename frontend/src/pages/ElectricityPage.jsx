@@ -25,7 +25,7 @@ import { useCampus } from '../context/CampusContext.jsx';
 import { formatNumber, formatINR, formatMonth, MONTHS_OPTIONS } from '../lib/format.js';
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { Card, CardHeader } from '../components/ui/Card.jsx';
-import { ChartCard } from '../components/ui/ChartCard.jsx';
+import { ChartCard, RESOURCE_CHART_COLORS } from '../components/ui/ChartCard.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
@@ -168,6 +168,7 @@ export function ElectricityPage() {
           icon={Zap}
           tone="amber"
           sublabel={`${records.length} backend meter reading(s)`}
+          loading={loading}
         />
         <StatCard
           label="Estimated Tariff Cost"
@@ -175,6 +176,7 @@ export function ElectricityPage() {
           icon={IndianRupee}
           tone="emerald"
           sublabel="Sum of backend cost_inr records"
+          loading={loading}
         />
         <StatCard
           label="Unusual Spike Alerts"
@@ -184,6 +186,7 @@ export function ElectricityPage() {
           sublabel="From GET /api/electricity/unusual"
           badge={unusualRecords.length > 0 ? 'Action needed' : 'Healthy'}
           badgeTone={unusualRecords.length > 0 ? 'danger' : 'success'}
+          loading={loading}
         />
       </div>
 
@@ -315,14 +318,14 @@ export function ElectricityPage() {
               emptyTitle="No electricity records"
               emptyDescription="Try clearing filters or log a meter reading."
             >
-              <BarChart data={deptChartData} barGap={6}>
+              <BarChart data={deptChartData} barGap={6} accessibilityLayer>
                 <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
                 <XAxis dataKey="code" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
                 <YAxis tick={{ fill: '#61736B', fontSize: 11.5 }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="baseline" name="Baseline (kWh)" fill="#CBD8D1" radius={[6, 6, 0, 0]} maxBarSize={32} />
-                <Bar dataKey="kwh" name="Actual (kWh)" fill="#2D6A4F" radius={[6, 6, 0, 0]} maxBarSize={32} />
+                <Bar dataKey="kwh" name="Actual (kWh)" fill={RESOURCE_CHART_COLORS.electricity} radius={[6, 6, 0, 0]} maxBarSize={32} />
               </BarChart>
             </ChartCard>
 
@@ -337,7 +340,7 @@ export function ElectricityPage() {
               emptyTitle="No room readings match"
               emptyDescription="Adjust filters or log a new room meter reading."
             >
-              <BarChart data={roomChartData} barGap={4}>
+              <BarChart data={roomChartData} barGap={4} accessibilityLayer>
                 <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
                 <XAxis dataKey="label" tick={{ fill: '#4B5D55', fontSize: 10.5 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
                 <YAxis tick={{ fill: '#61736B', fontSize: 11.5 }} axisLine={false} tickLine={false} />
@@ -346,7 +349,7 @@ export function ElectricityPage() {
                 <Bar dataKey="baseline" name="Baseline" fill="#CBD8D1" radius={[5, 5, 0, 0]} maxBarSize={28} />
                 <Bar dataKey="kwh" name="Actual (kWh)" fill="#D97706" radius={[5, 5, 0, 0]} maxBarSize={28}>
                   {roomChartData.map((entry, idx) => (
-                    <Cell key={idx} fill={entry.isUnusual ? '#DC2626' : '#D97706'} />
+                    <Cell key={idx} fill={entry.isUnusual ? '#DC2626' : RESOURCE_CHART_COLORS.electricity} />
                   ))}
                 </Bar>
               </BarChart>
