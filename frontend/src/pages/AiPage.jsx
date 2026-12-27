@@ -43,7 +43,7 @@ const TABS = [
   { id: 'alerts', label: 'Anomaly Alerts', icon: AlertTriangle },
   { id: 'waste', label: 'Waste Analysis', icon: Recycle },
   { id: 'report', label: 'Monthly Reports', icon: FileText },
-  { id: 'chat', label: 'AI Chatbot', icon: MessageSquare },
+  { id: 'chat', label: 'Pramsathi AI', icon: MessageSquare },
   { id: 'combined', label: 'Combined Analysis', icon: Layers },
 ];
 

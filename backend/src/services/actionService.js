@@ -91,11 +91,13 @@ export async function createAutoComplaintIfMissing({
     priority,
   });
   io?.emit('action:new_complaint', created);
-  sendWhatsAppAlert({
-    title,
-    message: description || title,
-    location,
-    severity: priority.toUpperCase(),
-  }).catch(() => {});
+  if (process.env.AUTO_WHATSAPP_ALERTS === 'true') {
+    sendWhatsAppAlert({
+      title,
+      message: description || title,
+      location,
+      severity: priority.toUpperCase(),
+    }).catch(() => {});
+  }
   return created;
 }

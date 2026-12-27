@@ -495,6 +495,19 @@ export function Layout({ children }) {
               </button>
             )}
 
+            <Link
+              to="/ai?tab=chat"
+              title="Open Pramsathi AI Chatbot"
+              className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors hover:border-[#C4B5FD] hover:bg-[#2E1F4D] ${
+                health?.ai_configured
+                  ? 'bg-[#211A35] text-[#C4B5FD] border-[#A78BFA]/45'
+                  : 'bg-[#151525] text-[#CBD5E1] border-[#29293E]'
+              }`}
+            >
+              <Sparkles className="w-3 h-3" aria-hidden="true" />
+              Pramsathi AI
+            </Link>
+
             <button
               type="button"
               role="switch"
@@ -504,7 +517,7 @@ export function Layout({ children }) {
                 backendOnline === false
                   ? `Smart Fallback ${smartFallbackEnabled ? 'ON' : 'OFF'} — Backend offline (local preference)`
                   : health?.ai_configured
-                  ? `Gemini AI configured on backend · Fallback preference ${smartFallbackEnabled ? 'ON' : 'OFF'}`
+                  ? `Pramsathi AI configured on backend · Fallback preference ${smartFallbackEnabled ? 'ON' : 'OFF'}`
                   : `Smart Fallback preference ${smartFallbackEnabled ? 'ON' : 'OFF'} — click to toggle`
               }
               onClick={toggleSmartFallback}
@@ -518,7 +531,7 @@ export function Layout({ children }) {
             >
               <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden xl:inline whitespace-nowrap">
-                {health?.ai_configured ? 'Gemini AI' : 'Smart Fallback'}
+                {health?.ai_configured ? 'Pramsathi AI' : 'Smart Fallback'}
               </span>
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider leading-none ${

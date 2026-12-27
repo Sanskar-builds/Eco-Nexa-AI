@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { getCampusOverview, getElectricityRecords } from './trackingService.js';
+import { getCampusOverview, getElectricityRecords, getWaterRecords, getWasteRecords } from './trackingService.js';
 import { listComplaints } from './actionService.js';
 import { getLeaderboard } from './rankingService.js';
 import { listImpactRecords } from './impactService.js';
@@ -141,11 +141,22 @@ function detectChatStyle(message, language) {
   return 'english';
 }
 
+function getTopDeptBy(records, valueFn) {
+  const totals = new Map();
+  for (const r of records) {
+    const key = r.department_code || r.department_name || `Dept ${r.department_id}`;
+    const prev = totals.get(key) || { code: key, name: r.department_name || key, total: 0 };
+    prev.total += valueFn(r);
+    totals.set(key, prev);
+  }
+  return Array.from(totals.values()).sort((a, b) => b.total - a.total)[0] || null;
+}
+
 function buildSmartChatFallback(message, style, ctx) {
   const q = message.toLowerCase().trim();
-  const { overview, leaderboard, openComplaints, classroomAlerts, impactTotals } = ctx;
+  const { overview, leaderboard, openComplaints, impactTotals, wasteRecords, electricityRecords, waterRecords } = ctx;
 
-  // Greetings & conversational small-talk (only answer greeting + ask what they want to know)
+  // Greetings & conversational small-talk
   if (/^(hi|hello|hey|hii+|namaste|namaskar|kaise ho|kya haal|how are you|good morning|good evening)/i.test(q)) {
     if (style === 'hinglish') {
       return 'Hey! Main bilkul badhiya hoon. Batao, kya aapko aaj ki electricity, water, waste ya leaderboard ke baare me jaanna hai?';
@@ -162,18 +173,39 @@ function buildSmartChatFallback(message, style, ctx) {
     return "You're welcome! Would you like to know about anything else?";
   }
 
-  if (/\b(rank|leaderboard|top|best|score|badge|department|विभाग|रैंक|लीडरबोर्ड)\b/i.test(q)) {
-    const top = leaderboard[0];
+  // Resource-specific checks FIRST (before leaderboard)
+  if (/\b(waste|bin|dustbin|wet|dry|recycl|kachra|कचरा|गीला|सूखा)\b/i.test(q)) {
+    if (/\b(which|most|highest|top|max|sabse|kaun|zyada)\b/i.test(q)) {
+      const topWaste = getTopDeptBy(wasteRecords, (r) => Number(r.wet_waste_kg) + Number(r.dry_waste_kg));
+      if (topWaste) {
+        if (style === 'hinglish') {
+          return `Abhi sabse zyada kachra ${topWaste.name} (${topWaste.code}) me generate ho raha hai — total ${topWaste.total.toFixed(1)} kg. Kya aapko iska wet/dry breakdown ya recycling rate bhi jaanna hai?`;
+        }
+        if (style === 'hindi') {
+          return `अभी सबसे ज़्यादा कचरा ${topWaste.name} (${topWaste.code}) में निकल रहा है — कुल ${topWaste.total.toFixed(1)} किग्रा। क्या आपको गीला/सूखा विवरण या रीसाइक्लिंग दर जाननी है?`;
+        }
+        return `${topWaste.name} (${topWaste.code}) generates the most waste right now at ${topWaste.total.toFixed(1)} kg total. Would you like to know its wet vs dry breakdown or recycling rate?`;
+      }
+    }
     if (style === 'hinglish') {
-      return `Green Leaderboard me abhi ${top?.department_name} (${top?.department_code}) ${top?.total_eco_score} score ke saath #1 par hai. Kya aapko baaki departments ki ranking aur badges ke baare me bhi jaanna hai?`;
+      return `Aaj ${overview.waste.total_wet_kg} kg geela aur ${overview.waste.total_dry_kg} kg sookha kachra record hua hai (${overview.waste.recycling_rate_pct}% recycling rate). Kya aapko recycling tips ya dustbin status ke baare me jaanna hai?`;
     }
     if (style === 'hindi') {
-      return `ग्रीन लीडरबोर्ड में अभी ${top?.department_name} (${top?.department_code}) ${top?.total_eco_score} स्कोर के साथ #1 पर है। क्या आपको बाकी विभागों की रैंकिंग के बारे में जानना है?`;
+      return `आज ${overview.waste.total_wet_kg} किग्रा गीला और ${overview.waste.total_dry_kg} किग्रा सूखा कचरा दर्ज हुआ है। क्या आपको रीसाइक्लिंग या डस्टबिन स्टेटस के बारे में जानना है?`;
     }
-    return `${top?.department_name} (${top?.department_code}) is currently #1 on the Green Leaderboard with a score of ${top?.total_eco_score}. Would you like to know about the other departments or rewards?`;
+    return `Logged waste is ${overview.waste.total_wet_kg} kg wet and ${overview.waste.total_dry_kg} kg dry (${overview.waste.recycling_rate_pct}% recycled). Would you like to know about dustbin fill levels or recycling tips?`;
   }
 
   if (/\b(water|tank|leak|pani|पानी|लीकेज|टैंक)\b/i.test(q)) {
+    if (/\b(which|most|highest|top|max|sabse|kaun|zyada)\b/i.test(q)) {
+      const topWater = getTopDeptBy(waterRecords, (r) => Number(r.liters_consumed));
+      if (topWater) {
+        if (style === 'hinglish') {
+          return `Sabse zyada pani ${topWater.name} (${topWater.code}) me use ho raha hai (${topWater.total} L). Kya aapko tank levels ya leakage alerts ke baare me bhi jaanna hai?`;
+        }
+        return `${topWater.name} (${topWater.code}) has the highest water usage at ${topWater.total} L. Would you like to know about tank levels or leakage alerts?`;
+      }
+    }
     if (style === 'hinglish') {
       return `Abhi tak campus me total ${overview.water.total_liters_consumed} L pani use hua hai. Kya aapko tank levels ya leakage alerts ke baare me bhi jaanna hai?`;
     }
@@ -183,7 +215,16 @@ function buildSmartChatFallback(message, style, ctx) {
     return `The campus has used ${overview.water.total_liters_consumed} L of water so far. Would you like to know about tank levels or active leakage alerts?`;
   }
 
-  if (/\b(electric|power|kwh|fan|light|bijli|बिजली|पंखा|लाइट|स्पइक)\b/i.test(q)) {
+  if (/\b(electric\w*|power|kwh|fan\w*|light\w*|bijli|बिजली|पंखा|लाइट|स्पइक)\b/i.test(q)) {
+    if (/\b(which|most|highest|top|max|sabse|kaun|zyada)\b/i.test(q)) {
+      const topElec = getTopDeptBy(electricityRecords, (r) => Number(r.kwh_used));
+      if (topElec) {
+        if (style === 'hinglish') {
+          return `Sabse zyada bijli ${topElec.name} (${topElec.code}) me kharch hui hai — total ${topElec.total} kWh. Kya aapko high-consumption alerts ya room-wise usage ke baare me jaanna hai?`;
+        }
+        return `${topElec.name} (${topElec.code}) uses the most electricity at ${topElec.total} kWh. Would you like to know about unusual spikes or room-wise usage?`;
+      }
+    }
     if (style === 'hinglish') {
       return `Total electricity usage abhi ${overview.electricity.total_kwh} kWh hai. Kya aapko high-consumption alerts ya room-wise usage ke baare me jaanna hai?`;
     }
@@ -191,16 +232,6 @@ function buildSmartChatFallback(message, style, ctx) {
       return `कुल बिजली की खपत अभी ${overview.electricity.total_kwh} kWh है। क्या आपको असामान्य अलर्ट या रूम-वाइज खपत के बारे में जानना है?`;
     }
     return `Total electricity usage is ${overview.electricity.total_kwh} kWh right now. Would you like to know about unusual spikes or room-wise usage?`;
-  }
-
-  if (/\b(waste|bin|dustbin|wet|dry|recycl|kachra|कचरा|गीला|सूखा)\b/i.test(q)) {
-    if (style === 'hinglish') {
-      return `Aaj ${overview.waste.total_wet_kg} kg geela aur ${overview.waste.total_dry_kg} kg sookha kachra record hua hai (${overview.waste.recycling_rate_pct}% recycling rate). Kya aapko recycling tips ya dustbin status ke baare me jaanna hai?`;
-    }
-    if (style === 'hindi') {
-      return `आज ${overview.waste.total_wet_kg} किग्रा गीला और ${overview.waste.total_dry_kg} किग्रा सूखा कचरा दर्ज हुआ है। क्या आपको रीसाइक्लिंग या डस्टबिन स्टेटस के बारे में जानना है?`;
-    }
-    return `Logged waste is ${overview.waste.total_wet_kg} kg wet and ${overview.waste.total_dry_kg} kg dry (${overview.waste.recycling_rate_pct}% recycled). Would you like to know about dustbin fill levels or recycling tips?`;
   }
 
   if (/\b(complaint|action|issue|pending|tap|maintenance|शिकायत|नल|पेंडिंग)\b/i.test(q)) {
@@ -223,6 +254,17 @@ function buildSmartChatFallback(message, style, ctx) {
     return `Estimated total cost savings stand at ₹${impactTotals.estimated_cost_savings_inr}. Would you like to know the kWh, water, and CO2 breakdown?`;
   }
 
+  if (/\b(rank|leaderboard|top|best|score|badge|winner|रैंक|लीडरबोर्ड)\b/i.test(q)) {
+    const top = leaderboard[0];
+    if (style === 'hinglish') {
+      return `Green Leaderboard me abhi ${top?.department_name} (${top?.department_code}) ${top?.total_eco_score} score ke saath #1 par hai. Kya aapko baaki departments ki ranking aur badges ke baare me bhi jaanna hai?`;
+    }
+    if (style === 'hindi') {
+      return `ग्रीन लीडरबोर्ड में अभी ${top?.department_name} (${top?.department_code}) ${top?.total_eco_score} स्कोर के साथ #1 पर है। क्या आपको बाकी विभागों की रैंकिंग के बारे में जानना है?`;
+    }
+    return `${top?.department_name} (${top?.department_code}) is currently #1 on the Green Leaderboard with a score of ${top?.total_eco_score}. Would you like to know about the other departments or rewards?`;
+  }
+
   if (style === 'hinglish') {
     return 'Haan, main sun raha hoon! Kya aapko electricity, water, waste, complaints ya leaderboard me se kisi ek ke baare me jaanna hai?';
   }
@@ -233,11 +275,13 @@ function buildSmartChatFallback(message, style, ctx) {
 }
 
 export async function chatWithEcoAi(message, language = 'auto') {
-  const [overview, leaderboard, complaints, electricity, impactData] = await Promise.all([
+  const [overview, leaderboard, complaints, electricityRecords, waterRecords, wasteRecords, impactData] = await Promise.all([
     getCampusOverview(),
     getLeaderboard(),
     listComplaints(),
     getElectricityRecords(),
+    getWaterRecords(),
+    getWasteRecords(),
     listImpactRecords(),
   ]);
   const openComplaints = complaints.filter((c) => c.status !== 'Resolved');
@@ -248,8 +292,11 @@ export async function chatWithEcoAi(message, language = 'auto') {
     openComplaints,
     classroomAlertsCount: classroomAlerts.length,
     classroomAlerts: classroomAlerts.slice(0, 5),
-    fansOnRooms: electricity.filter((e) => e.fan_status === 'ON').map((e) => e.room_number),
+    fansOnRooms: electricityRecords.filter((e) => e.fan_status === 'ON').map((e) => e.room_number),
     impactTotals: impactData.totals,
+    electricityRecords,
+    waterRecords,
+    wasteRecords,
   };
 
   const style = detectChatStyle(message, language);
