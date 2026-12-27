@@ -27,7 +27,7 @@ export function SpotlightHero({
       }}
       onMouseLeave={() => setSpot((s) => ({ ...s, active: false }))}
       className={cn(
-        'relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F2A1F] via-[#1B4332] to-[#2D6A4F] border border-[#2D6A4F]/60 shadow-[0_14px_40px_rgba(27,67,50,0.2)] text-white',
+        'relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B0B14] via-[#7C3AED] to-[#7C3AED] border border-[#7C3AED]/60 shadow-[0_14px_40px_rgba(124,58,237,0.2)] text-white',
         className
       )}
     >
@@ -36,13 +36,13 @@ export function SpotlightHero({
         aria-hidden="true"
         animate={{ x: [0, 30, -15, 0], y: [0, -18, 12, 0] }}
         transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#52B788]/25 blur-3xl"
+        className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#3B82F6]/25 blur-3xl"
       />
       <motion.div
         aria-hidden="true"
         animate={{ x: [0, -25, 20, 0], y: [0, 18, -14, 0] }}
         transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute -bottom-28 -left-20 w-72 h-72 rounded-full bg-[#D8F3DC]/15 blur-3xl"
+        className="pointer-events-none absolute -bottom-28 -left-20 w-72 h-72 rounded-full bg-[#2E1F4D]/15 blur-3xl"
       />
 
       {/* Interactive Spotlight */}
@@ -51,7 +51,7 @@ export function SpotlightHero({
         className="pointer-events-none absolute inset-0 transition-opacity duration-300"
         style={{
           opacity: spot.active ? 1 : 0,
-          background: `radial-gradient(360px circle at ${spot.x}px ${spot.y}px, rgba(183, 228, 199, 0.16), transparent 70%)`,
+          background: `radial-gradient(360px circle at ${spot.x}px ${spot.y}px, rgba(196, 181, 253, 0.16), transparent 70%)`,
         }}
       />
 
@@ -61,16 +61,16 @@ export function SpotlightHero({
         className="pointer-events-none absolute inset-0 opacity-[0.07]"
         style={{
           backgroundImage:
-            'linear-gradient(to right, #D8F3DC 1px, transparent 1px), linear-gradient(to bottom, #D8F3DC 1px, transparent 1px)',
+            'linear-gradient(to right, #2E1F4D 1px, transparent 1px), linear-gradient(to bottom, #2E1F4D 1px, transparent 1px)',
           backgroundSize: '32px 32px',
         }}
       />
 
-      {/* Falling Light Streaks Tunnel (Eco-Nexa AI Forest/Mint palette) */}
+      {/* Falling violet and blue light streaks */}
       {showStreaks && (
         <LightStreaks
-          colors={['#D8F3DC', '#95D5B2', '#52B788', '#FFFFFF']}
-          backgroundColor="#52B788"
+          colors={['#2E1F4D', '#C4B5FD', '#3B82F6', '#FFFFFF']}
+          backgroundColor="#3B82F6"
           speed={0.28}
           streakCount={3}
           streakWidth={0.8}

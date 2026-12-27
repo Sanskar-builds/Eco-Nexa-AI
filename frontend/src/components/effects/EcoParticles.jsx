@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
  * React Bits-style ambient interactive particle field (canvas).
  * Lightweight, respects prefers-reduced-motion, Forest/Light Green tuned.
  */
-export function EcoParticles({ count = 34, color = 'rgba(149, 213, 178, 0.55)', className = '' }) {
+export function EcoParticles({ count = 34, color = 'rgba(124, 58, 237, 0.55)', className = '' }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {

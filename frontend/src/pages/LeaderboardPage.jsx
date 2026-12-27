@@ -167,11 +167,11 @@ export function LeaderboardPage() {
           scoreCls: 'text-amber-300',
         },
         {
-          ring: 'ring-[#52B788]/40 border-[#52B788]/45 bg-[#152D23]',
+          ring: 'ring-[#3B82F6]/40 border-[#3B82F6]/45 bg-[#152D23]',
           icon: Medal,
-          iconCls: 'bg-[#2D6A4F] text-[#D8F3DC]',
+          iconCls: 'bg-[#7C3AED] text-[#2E1F4D]',
           label: 'Rank #2',
-          scoreCls: 'text-[#95D5B2]',
+          scoreCls: 'text-[#C4B5FD]',
         },
         {
           ring: 'ring-orange-400/35 border-orange-400/45 bg-[#241E1B]',
@@ -190,11 +190,11 @@ export function LeaderboardPage() {
           scoreCls: 'text-amber-700',
         },
         {
-          ring: 'ring-[#B7E4C7] border-[#B7E4C7] bg-gradient-to-b from-[#EEF9F0] to-white',
+          ring: 'ring-[#A78BFA] border-[#A78BFA] bg-gradient-to-b from-[#211A35] to-white',
           icon: Medal,
-          iconCls: 'bg-[#1B4332] text-[#D8F3DC]',
+          iconCls: 'bg-[#7C3AED] text-[#2E1F4D]',
           label: 'Rank #2',
-          scoreCls: 'text-[#1B4332]',
+          scoreCls: 'text-[#7C3AED]',
         },
         {
           ring: 'ring-orange-200 border-orange-200 bg-gradient-to-b from-orange-50/70 to-white',
@@ -208,8 +208,8 @@ export function LeaderboardPage() {
   return (
     <div className="space-y-6 min-w-0 max-w-full overflow-x-clip">
       {/* Live API vs Demo Notice Bar */}
-      <div className="rounded-2xl border border-[#B7E4C7] bg-[#EEF9F0] px-4 py-3 flex flex-wrap items-center justify-between gap-3 no-print">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#1B4332]">
+      <div className="rounded-2xl border border-[#A78BFA] bg-[#211A35] px-4 py-3 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#7C3AED]">
           <LivePill label="LIVE MONTHLY BACKEND" />
           <DemoPill label="DEMO: WEEKLY, CSIT & HISTORY" />
           <span className="font-medium">
@@ -248,8 +248,8 @@ export function LeaderboardPage() {
                   className={cn(
                     'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all',
                     active
-                      ? 'bg-[#1B4332] text-white shadow-xs'
-                      : 'bg-[#F2F5F3] text-[#4B5D55] hover:bg-[#EEF9F0] hover:text-[#1B4332]'
+                      ? 'bg-[#7C3AED] text-white shadow-xs'
+                      : 'bg-[#1B1B30] text-[#94A3B8] hover:bg-[#211A35] hover:text-[#7C3AED]'
                   )}
                 >
                   <Icon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -261,7 +261,7 @@ export function LeaderboardPage() {
 
           <div className="flex flex-wrap items-center gap-2">
             <div
-              className="inline-flex rounded-xl border border-[#D4DDD8] bg-[#F5F7F6] p-0.5"
+              className="inline-flex rounded-xl border border-[#34344A] bg-[#0B0B14] p-0.5"
               role="group"
               aria-label="Competition period"
             >
@@ -271,8 +271,8 @@ export function LeaderboardPage() {
                 className={cn(
                   'rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
                   competitionMode === 'monthly'
-                    ? 'bg-[#1B4332] text-white'
-                    : 'text-[#4B5D55] hover:text-[#12211B]'
+                    ? 'bg-[#7C3AED] text-white'
+                    : 'text-[#94A3B8] hover:text-[#F8FAFC]'
                 )}
               >
                 Monthly
@@ -283,8 +283,8 @@ export function LeaderboardPage() {
                 className={cn(
                   'rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
                   competitionMode === 'weekly'
-                    ? 'bg-[#1B4332] text-white'
-                    : 'text-[#4B5D55] hover:text-[#12211B]'
+                    ? 'bg-[#7C3AED] text-white'
+                    : 'text-[#94A3B8] hover:text-[#F8FAFC]'
                 )}
               >
                 Weekly (Demo)
@@ -296,7 +296,7 @@ export function LeaderboardPage() {
                 value={monthFilter}
                 onChange={(e) => setMonthFilter(e.target.value)}
                 aria-label="Filter by month"
-                className="rounded-xl border border-[#D4DDD8] bg-white px-3 py-1.5 text-xs font-semibold text-[#12211B]"
+                className="rounded-xl border border-[#34344A] bg-white px-3 py-1.5 text-xs font-semibold text-[#F8FAFC]"
               >
                 {MONTHS_OPTIONS.map((m) => (
                   <option key={m.value} value={m.value}>
@@ -349,7 +349,7 @@ export function LeaderboardPage() {
                   >
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#12211B]">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F8FAFC]">
                           <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${style.iconCls}`}>
                             <Icon className="w-4 h-4" />
                           </span>
@@ -357,13 +357,13 @@ export function LeaderboardPage() {
                         </span>
                         <AchievementBadge name={entry.badge} />
                       </div>
-                      <h3 className="text-base font-bold text-[#12211B]">{entry.department_name}</h3>
-                      <p className="text-xs text-[#54675F] mt-0.5">{entry.class_or_room}</p>
+                      <h3 className="text-base font-bold text-[#F8FAFC]">{entry.department_name}</h3>
+                      <p className="text-xs text-[#94A3B8] mt-0.5">{entry.class_or_room}</p>
                       <div className="mt-4 flex items-baseline gap-1.5">
                         <span className={`text-3xl font-extrabold tabular-nums ${style.scoreCls}`}>
                           {formatNumber(entry.total_eco_score, 1)}
                         </span>
-                        <span className="text-xs font-semibold text-[#61736B]">Green Score</span>
+                        <span className="text-xs font-semibold text-[#94A3B8]">Green Score</span>
                       </div>
                       <div className="mt-3">
                         <ScoreProgressBar
@@ -373,7 +373,7 @@ export function LeaderboardPage() {
                         />
                       </div>
                     </div>
-                    <div className="mt-4 pt-3 border-t border-[#E3E8E5]/80 flex items-center gap-1.5 text-[11.5px] font-medium text-[#4B5D55]">
+                    <div className="mt-4 pt-3 border-t border-[#29293E]/80 flex items-center gap-1.5 text-[11.5px] font-medium text-[#94A3B8]">
                       <Star className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                       <span className="truncate">{entry.reward_title}</span>
                     </div>
@@ -395,14 +395,14 @@ export function LeaderboardPage() {
               action={isWeeklyDemo ? <DemoPill label="DEMO SCORES" /> : <LivePill label="LIVE BACKEND" />}
               rows={activeDeptRows}
               columns={[
-                { key: 'rank', header: 'Rank', cellClassName: 'font-extrabold tabular-nums text-[#1B4332]', render: (r) => `#${r.rank}` },
+                { key: 'rank', header: 'Rank', cellClassName: 'font-extrabold tabular-nums text-[#7C3AED]', render: (r) => `#${r.rank}` },
                 {
                   key: 'department_name',
                   header: 'Department',
                   render: (r) => (
                     <>
-                      <p className="font-bold text-[#12211B]">{r.department_name}</p>
-                      <p className="text-xs text-[#61736B]">{r.class_or_room}</p>
+                      <p className="font-bold text-[#F8FAFC]">{r.department_name}</p>
+                      <p className="text-xs text-[#94A3B8]">{r.class_or_room}</p>
                     </>
                   ),
                 },
@@ -426,7 +426,7 @@ export function LeaderboardPage() {
                   header: 'Green Score',
                   align: 'right',
                   render: (r) => (
-                    <span className="text-base font-extrabold tabular-nums text-[#12211B]">
+                    <span className="text-base font-extrabold tabular-nums text-[#F8FAFC]">
                       {formatNumber(r.total_eco_score, 1)}
                     </span>
                   ),
@@ -437,7 +437,7 @@ export function LeaderboardPage() {
                   render: (r) => (
                     <div className="space-y-1">
                       <AchievementBadge name={r.badge} />
-                      <p className="text-[11px] text-[#61736B]">{r.reward_title}</p>
+                      <p className="text-[11px] text-[#94A3B8]">{r.reward_title}</p>
                     </div>
                   ),
                 },
@@ -457,8 +457,8 @@ export function LeaderboardPage() {
           emptyTitle="No class rankings available"
           emptyDescription="Submit scores via the backend to populate class rankings."
           columns={[
-            { key: 'rank', header: 'Rank', cellClassName: 'font-extrabold tabular-nums text-[#1B4332]', render: (r) => `#${r.rank}` },
-            { key: 'class_or_room', header: 'Class / Room', cellClassName: 'font-semibold text-[#12211B]' },
+            { key: 'rank', header: 'Rank', cellClassName: 'font-extrabold tabular-nums text-[#7C3AED]', render: (r) => `#${r.rank}` },
+            { key: 'class_or_room', header: 'Class / Room', cellClassName: 'font-semibold text-[#F8FAFC]' },
             { key: 'department_code', header: 'Department', render: (r) => <Badge tone="slate">{r.department_code}</Badge> },
             {
               key: 'progress',
@@ -470,7 +470,7 @@ export function LeaderboardPage() {
               header: 'Green Score',
               align: 'right',
               render: (r) => (
-                <span className="font-extrabold tabular-nums text-[#12211B]">
+                <span className="font-extrabold tabular-nums text-[#F8FAFC]">
                   {formatNumber(r.total_eco_score, 1)}
                 </span>
               ),
@@ -493,13 +493,13 @@ export function LeaderboardPage() {
             <div className="w-full h-[300px]">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={RANKING_HISTORY_SERIES} accessibilityLayer>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-                  <XAxis dataKey="period" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
-                  <YAxis domain={[60, 100]} tick={{ fill: '#61736B', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+                  <XAxis dataKey="period" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
+                  <YAxis domain={[60, 100]} tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Line type="monotone" dataKey="ECE" stroke="#0284C7" strokeWidth={2.5} dot={{ r: 3.5 }} />
-                  <Line type="monotone" dataKey="CSIT" stroke="#2D6A4F" strokeWidth={2.5} dot={{ r: 3.5 }} />
+                  <Line type="monotone" dataKey="ECE" stroke="#3B82F6" strokeWidth={2.5} dot={{ r: 3.5 }} />
+                  <Line type="monotone" dataKey="CSIT" stroke="#7C3AED" strokeWidth={2.5} dot={{ r: 3.5 }} />
                   <Line type="monotone" dataKey="CIVIL" stroke="#D97706" strokeWidth={2.5} dot={{ r: 3.5 }} />
                   <Line type="monotone" dataKey="MECH" stroke="#7C3AED" strokeWidth={2} dot={{ r: 3 }} />
                   <Line type="monotone" dataKey="CSE" stroke="#DC2626" strokeWidth={2} dot={{ r: 3 }} />
@@ -516,16 +516,16 @@ export function LeaderboardPage() {
             action={<DemoPill label="DEMO ARCHIVE" />}
             rows={REWARDS_HISTORY}
             columns={[
-              { key: 'period', header: 'Month', cellClassName: 'font-bold text-[#1B4332]' },
-              { key: 'winner', header: 'Winner', cellClassName: 'font-semibold text-[#12211B]' },
+              { key: 'period', header: 'Month', cellClassName: 'font-bold text-[#7C3AED]' },
+              { key: 'winner', header: 'Winner', cellClassName: 'font-semibold text-[#F8FAFC]' },
               { key: 'badge', header: 'Badge', render: (r) => <AchievementBadge name={r.badge} /> },
-              { key: 'reward', header: 'Reward / Certificate', cellClassName: 'text-xs text-[#4B5D55]' },
+              { key: 'reward', header: 'Reward / Certificate', cellClassName: 'text-xs text-[#94A3B8]' },
               {
                 key: 'score',
                 header: 'Score',
                 align: 'right',
                 render: (r) => (
-                  <span className="font-extrabold tabular-nums text-[#12211B]">
+                  <span className="font-extrabold tabular-nums text-[#F8FAFC]">
                     {formatNumber(r.score, 1)}
                   </span>
                 ),

@@ -125,16 +125,16 @@ export function ResourceTrendChart({
       onCompareChange={setCompare}
     >
       <BarChart data={data} barGap={4} accessibilityLayer>
-        <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-        <XAxis dataKey="label" tick={{ fill: '#4B5D55', fontSize: 11 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
-        <YAxis tick={{ fill: '#61736B', fontSize: 10.5 }} axisLine={false} tickLine={false} />
-        <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }} />
+        <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+        <XAxis dataKey="label" tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
+        <YAxis tick={{ fill: '#94A3B8', fontSize: 10.5 }} axisLine={false} tickLine={false} />
+        <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
         <Legend wrapperStyle={{ fontSize: 11 }} />
         {metrics.map((metric) => (
           <Bar key={metric.key} dataKey={metric.key} name={metric.label} fill={metric.color} radius={[4, 4, 0, 0]} maxBarSize={24} />
         ))}
         {compare && metrics.map((metric) => (
-          <Bar key={`${metric.key}-previous`} dataKey={`${metric.key}Previous`} name={`${metric.label} · previous`} fill={metric.previousColor || '#A8B8AF'} fillOpacity={0.6} radius={[4, 4, 0, 0]} maxBarSize={16} />
+          <Bar key={`${metric.key}-previous`} dataKey={`${metric.key}Previous`} name={`${metric.label} · previous`} fill={metric.previousColor || '#64748B'} fillOpacity={0.6} radius={[4, 4, 0, 0]} maxBarSize={16} />
         ))}
       </BarChart>
     </ChartCard>

@@ -23,7 +23,7 @@ const BADGE_SHOWCASE = [
   {
     name: 'Waste Warrior',
     icon: Recycle,
-    tone: 'bg-[#EEF9F0] border-[#B7E4C7] text-[#1B4332]',
+    tone: 'bg-[#211A35] border-[#A78BFA] text-[#7C3AED]',
     desc: 'Awarded for highest wet/dry segregation and recycling diversion.',
   },
 ];
@@ -44,7 +44,7 @@ export function CertificatesRewardsPanel({ rewards = [], champion, isDemo = fals
                 </span>
                 <AchievementBadge name={b.name} />
               </div>
-              <p className="text-xs text-[#4B5D55] leading-relaxed">{b.desc}</p>
+              <p className="text-xs text-[#94A3B8] leading-relaxed">{b.desc}</p>
             </Card>
           );
         })}
@@ -55,14 +55,14 @@ export function CertificatesRewardsPanel({ rewards = [], champion, isDemo = fals
         <Card
           className={`p-6 sm:p-8 border-2 relative overflow-hidden ${
             isDark
-              ? '!border-[#2E7256] bg-[#11211b]'
-              : 'border-[#B7E4C7] bg-gradient-to-br from-[#F9FCFA] via-white to-[#EEF9F0]'
+              ? '!border-[#8B5CF6] bg-[#151525]'
+              : 'border-[#A78BFA] bg-gradient-to-br from-[#151525] via-white to-[#211A35]'
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4 no-print">
             <div className="flex items-center gap-2">
-              <Award className="w-5 h-5 text-[#1B4332]" aria-hidden="true" />
-              <span className="text-sm font-bold text-[#12211B]">Green Certificate Preview</span>
+              <Award className="w-5 h-5 text-[#7C3AED]" aria-hidden="true" />
+              <span className="text-sm font-bold text-[#F8FAFC]">Green Certificate Preview</span>
               {isDemo ? <DemoPill label="DEMO CERTIFICATE" /> : <LivePill label="BACKEND WINNER" />}
             </div>
             <button
@@ -78,26 +78,26 @@ export function CertificatesRewardsPanel({ rewards = [], champion, isDemo = fals
           <div
             className={`rounded-2xl border-2 border-dashed p-6 sm:p-8 text-center space-y-2 ${
               isDark
-                ? 'border-[#52B788]/55 bg-[#162A22]'
-                : 'border-[#2D6A4F]/50 bg-white/80'
+                ? 'border-[#3B82F6]/55 bg-[#1B1B30]'
+                : 'border-[#7C3AED]/50 bg-white/80'
             }`}
           >
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#2D6A4F]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#7C3AED]">
               Eco-Nexa AI · Sustainability Excellence Certificate
             </p>
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-[#12211B] tracking-tight pt-1">
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-[#F8FAFC] tracking-tight pt-1">
               {champion.department_name}
             </h3>
-            <p className="text-xs text-[#54675F]">
+            <p className="text-xs text-[#94A3B8]">
               {champion.class_or_room} · Official Score:{' '}
-              <strong className="text-[#1B4332] tabular-nums">
+              <strong className="text-[#7C3AED] tabular-nums">
                 {formatNumber(champion.total_eco_score, 1)} / 100
               </strong>
             </p>
             <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
               <AchievementBadge name={champion.badge} />
             </div>
-            <p className="text-xs text-[#61736B] pt-2">
+            <p className="text-xs text-[#94A3B8] pt-2">
               Recognized for: <strong>{champion.reward_title || 'Monthly Green Trophy'}</strong>
             </p>
           </div>
@@ -120,11 +120,11 @@ export function CertificatesRewardsPanel({ rewards = [], champion, isDemo = fals
         emptyTitle="No rewards returned"
         emptyDescription="Submit rankings to award badges & rewards."
         columns={[
-          { key: 'rank', header: 'Rank', cellClassName: 'font-extrabold tabular-nums text-[#1B4332]', render: (r) => `#${r.rank}` },
-          { key: 'department_name', header: 'Department', cellClassName: 'font-bold text-[#12211B]' },
+          { key: 'rank', header: 'Rank', cellClassName: 'font-extrabold tabular-nums text-[#7C3AED]', render: (r) => `#${r.rank}` },
+          { key: 'department_name', header: 'Department', cellClassName: 'font-bold text-[#F8FAFC]' },
           { key: 'badge', header: 'Badge Earned', render: (r) => <AchievementBadge name={r.badge} /> },
-          { key: 'reward_title', header: 'Reward Awarded', cellClassName: 'text-xs text-[#4B5D55]' },
-          { key: 'total_eco_score', header: 'Green Score', align: 'right', render: (r) => <span className="font-extrabold tabular-nums text-[#12211B]">{formatNumber(r.total_eco_score, 1)}</span> },
+          { key: 'reward_title', header: 'Reward Awarded', cellClassName: 'text-xs text-[#94A3B8]' },
+          { key: 'total_eco_score', header: 'Green Score', align: 'right', render: (r) => <span className="font-extrabold tabular-nums text-[#F8FAFC]">{formatNumber(r.total_eco_score, 1)}</span> },
         ]}
       />
 
@@ -141,15 +141,15 @@ export function CertificatesRewardsPanel({ rewards = [], champion, isDemo = fals
           {REWARDS_HISTORY.map((item) => (
             <div
               key={item.id}
-              className="rounded-xl border border-[#E3E8E5] bg-[#F8FAF9] p-3.5 flex flex-wrap items-center justify-between gap-2"
+              className="rounded-xl border border-[#29293E] bg-[#151525] p-3.5 flex flex-wrap items-center justify-between gap-2"
             >
               <div className="min-w-0 space-y-1">
-                <p className="text-[10.5px] font-bold text-[#2D6A4F]">{item.period}</p>
-                <p className="text-xs font-bold text-[#12211B] truncate">{item.winner}</p>
-                <p className="text-[11px] text-[#61736B] truncate">{item.reward}</p>
+                <p className="text-[10.5px] font-bold text-[#7C3AED]">{item.period}</p>
+                <p className="text-xs font-bold text-[#F8FAFC] truncate">{item.winner}</p>
+                <p className="text-[11px] text-[#94A3B8] truncate">{item.reward}</p>
               </div>
               <div className="text-right space-y-1 shrink-0">
-                <p className="text-base font-extrabold tabular-nums text-[#1B4332]">
+                <p className="text-base font-extrabold tabular-nums text-[#7C3AED]">
                   {formatNumber(item.score, 1)}
                 </p>
                 <AchievementBadge name={item.badge} />

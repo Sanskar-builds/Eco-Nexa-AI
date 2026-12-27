@@ -62,16 +62,16 @@ import { StarBorder } from '../components/effects/StarBorder.jsx';
 import { DashboardWidgetGrid } from '../components/widgets/DashboardWidgetGrid.jsx';
 import { WidgetCatalogModal } from '../components/widgets/WidgetCatalogModal.jsx';
 
-const WASTE_COLORS_LIGHT = ['#1B4332', '#73857D', '#52B788'];
-const WASTE_COLORS_DARK = ['#2D9C6F', '#849B91', '#95D5B2'];
+const WASTE_COLORS_LIGHT = ['#7C3AED', '#94A3B8', '#3B82F6'];
+const WASTE_COLORS_DARK = ['#8B5CF6', '#94A3B8', '#C4B5FD'];
 
 const QUICK_ACTIONS = [
   { label: 'Log Electricity', to: '/electricity', icon: Zap, tone: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100' },
   { label: 'Log Water', to: '/water', icon: Droplets, tone: 'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100' },
-  { label: 'Log Waste', to: '/waste', icon: Trash2, tone: 'bg-[#EEF9F0] text-[#1B4332] border-[#B7E4C7] hover:bg-[#D8F3DC]' },
+  { label: 'Log Waste', to: '/waste', icon: Trash2, tone: 'bg-[#211A35] text-[#7C3AED] border-[#A78BFA] hover:bg-[#2E1F4D]' },
   { label: 'Report Issue', to: '/actions', icon: Plus, tone: 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100' },
   { label: 'Impact Calc', to: '/impact', icon: Calculator, tone: 'bg-violet-50 text-violet-800 border-violet-200 hover:bg-violet-100' },
-  { label: 'Leaderboard', to: '/leaderboard', icon: Trophy, tone: 'bg-[#F5F7F6] text-[#2E4038] border-[#D4DDD8] hover:bg-[#EEF9F0]' },
+  { label: 'Leaderboard', to: '/leaderboard', icon: Trophy, tone: 'bg-[#0B0B14] text-[#CBD5E1] border-[#34344A] hover:bg-[#211A35]' },
 ];
 
 export function OverviewPage() {
@@ -318,11 +318,11 @@ export function OverviewPage() {
             emptyDescription="Add department records in the backend to view this chart."
           >
             <BarChart data={deptBreakdown} barGap={6} accessibilityLayer>
-              <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-              <XAxis dataKey="code" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
-              <YAxis tick={{ fill: '#61736B', fontSize: 11.5 }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+              <XAxis dataKey="code" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
+              <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
               <Tooltip
-                contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }}
+                contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }}
                 formatter={(v, name) =>
                   name === 'Water (×10 L)'
                     ? [`${formatNumber(v * 10)} L`, 'Water']
@@ -351,14 +351,14 @@ export function OverviewPage() {
             footer={
               <div className="grid grid-cols-3 gap-1.5">
                 {wastePie.map((item, i) => (
-                  <div key={item.name} className="rounded-xl bg-[#F6F8F7] px-1.5 py-2 text-center border border-[#E3E8E5]">
+                  <div key={item.name} className="rounded-xl bg-[#1B1B30] px-1.5 py-2 text-center border border-[#29293E]">
                     <div className="flex items-center justify-center gap-1 mb-0.5">
                       <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: wasteColors[i % wasteColors.length] }} />
-                      <span className="text-[10px] font-medium text-[#54675F] whitespace-nowrap">
+                      <span className="text-[10px] font-medium text-[#94A3B8] whitespace-nowrap">
                         {item.name === 'Recyclable' ? 'Recycled' : item.name.replace(' Waste', '')}
                       </span>
                     </div>
-                    <p className="text-xs font-bold text-[#12211B] tabular-nums">{formatNumber(item.value, 1)} kg</p>
+                    <p className="text-xs font-bold text-[#F8FAFC] tabular-nums">{formatNumber(item.value, 1)} kg</p>
                   </div>
                 ))}
               </div>
@@ -389,12 +389,12 @@ export function OverviewPage() {
             emptyDescription="Log meter readings on Electricity page."
           >
             <BarChart data={roomElectricityChart} barGap={4} accessibilityLayer>
-              <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-              <XAxis dataKey="room" tick={{ fill: '#4B5D55', fontSize: 10.5 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
-              <YAxis tick={{ fill: '#61736B', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+              <XAxis dataKey="room" tick={{ fill: '#94A3B8', fontSize: 10.5 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
+              <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="baseline" name="Baseline (kWh)" fill="#CBD8D1" radius={[5, 5, 0, 0]} maxBarSize={26} />
+              <Bar dataKey="baseline" name="Baseline (kWh)" fill="#47475D" radius={[5, 5, 0, 0]} maxBarSize={26} />
               <Bar dataKey="actual" name="Actual (kWh)" fill="#D97706" radius={[5, 5, 0, 0]} maxBarSize={26}>
                 {roomElectricityChart.map((entry, idx) => (
                   <Cell key={idx} fill={entry.unusual ? '#DC2626' : '#D97706'} />
@@ -412,7 +412,7 @@ export function OverviewPage() {
               subtitle="Latest levels from GET /api/water/tanks"
               icon={Droplets}
               iconTone="sky"
-              action={<Link to="/water" className="text-xs font-semibold text-[#1B4332] hover:underline">View all</Link>}
+              action={<Link to="/water" className="text-xs font-semibold text-[#7C3AED] hover:underline">View all</Link>}
             />
             {tanks.length === 0 ? (
               <EmptyState icon={Droplets} title="No tanks available" description="Log a water tank reading to view levels." />
@@ -423,17 +423,17 @@ export function OverviewPage() {
                   return (
                     <div key={t.tank_name} className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-[#12211B] truncate">
-                          {t.tank_name} <span className="text-[#61736B] font-normal">· {t.department_code}</span>
+                        <span className="font-semibold text-[#F8FAFC] truncate">
+                          {t.tank_name} <span className="text-[#94A3B8] font-normal">· {t.department_code}</span>
                         </span>
                         <div className="flex items-center gap-2 shrink-0">
                           {t.leakage_detected && <Badge tone="rose" className="!py-0 !px-1.5 !text-[10px]">Leak</Badge>}
-                          <span className="font-bold tabular-nums text-[#12211B]">{pct}%</span>
+                          <span className="font-bold tabular-nums text-[#F8FAFC]">{pct}%</span>
                         </div>
                       </div>
-                      <div className="h-2.5 rounded-full bg-[#EDF1EF] overflow-hidden">
+                      <div className="h-2.5 rounded-full bg-[#25253A] overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all duration-500 ${t.leakage_detected ? 'bg-rose-500' : pct < 45 ? 'bg-amber-500' : 'bg-[#2D6A4F]'}`}
+                          className={`h-full rounded-full transition-all duration-500 ${t.leakage_detected ? 'bg-rose-500' : pct < 45 ? 'bg-amber-500' : 'bg-[#7C3AED]'}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -453,7 +453,7 @@ export function OverviewPage() {
               subtitle="Priority electricity spikes & water leakages"
               icon={AlertTriangle}
               iconTone="rose"
-              action={<Link to="/ai" className="text-xs font-semibold text-[#1B4332] hover:underline">AI Analysis</Link>}
+              action={<Link to="/ai" className="text-xs font-semibold text-[#7C3AED] hover:underline">AI Analysis</Link>}
             />
             {activeAlerts.length === 0 ? (
               <EmptyState icon={Sparkles} title="All systems nominal" description="No active spikes or leakage alerts reported." />
@@ -470,10 +470,10 @@ export function OverviewPage() {
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-xs font-bold text-[#12211B] truncate">{a.title}</span>
+                      <span className="text-xs font-bold text-[#F8FAFC] truncate">{a.title}</span>
                       <Badge tone={a.type === 'water' ? 'rose' : 'amber'}>{a.type === 'water' ? 'Leakage' : 'Spike'}</Badge>
                     </div>
-                    <p className="text-xs text-[#4B5D55]">{a.detail}</p>
+                    <p className="text-xs text-[#94A3B8]">{a.detail}</p>
                   </Link>
                 ))}
               </div>
@@ -489,33 +489,33 @@ export function OverviewPage() {
               subtitle="Audit history & live Socket.IO events"
               icon={Activity}
               iconTone="emerald"
-              action={<Link to="/actions" className="text-xs font-semibold text-[#1B4332] hover:underline">All logs</Link>}
+              action={<Link to="/actions" className="text-xs font-semibold text-[#7C3AED] hover:underline">All logs</Link>}
             />
             {recentActivities.length === 0 ? (
               <EmptyState icon={Activity} title="No activity yet" description="Actions and live sensor events appear here." />
             ) : (
               <div className="overflow-y-auto flex-1 min-h-0 pr-1">
-                <ol className="relative border-l-2 border-[#D8F3DC] ml-2 space-y-3.5 pl-5">
+                <ol className="relative border-l-2 border-[#2E1F4D] ml-2 space-y-3.5 pl-5">
                   {recentActivities.map((act) => (
                     <li key={act.id} className="relative">
                       <span
                         className={`absolute -left-[25px] top-1.5 w-3 h-3 rounded-full ring-4 ring-white ${
-                          act.isLive ? 'bg-[#52B788]' : 'bg-[#1B4332]'
+                          act.isLive ? 'bg-[#3B82F6]' : 'bg-[#7C3AED]'
                         }`}
                       />
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="text-xs font-bold text-[#12211B] truncate">{act.title}</span>
+                          <span className="text-xs font-bold text-[#F8FAFC] truncate">{act.title}</span>
                           {act.isLive && (
                             <Badge tone="emerald" className="!py-0 !px-1.5 !text-[10px]">Live</Badge>
                           )}
                         </div>
-                        <span className="text-[10.5px] text-[#73857D] tabular-nums shrink-0">
+                        <span className="text-[10.5px] text-[#94A3B8] tabular-nums shrink-0">
                           {formatDateTime(act.at).split(',')[1]?.trim()}
                         </span>
                       </div>
-                      <p className="text-xs text-[#54675F] mt-0.5 leading-snug">
-                        {act.detail} <span className="text-[#73857D]">· {act.actor}</span>
+                      <p className="text-xs text-[#94A3B8] mt-0.5 leading-snug">
+                        {act.detail} <span className="text-[#94A3B8]">· {act.actor}</span>
                       </p>
                     </li>
                   ))}
@@ -533,14 +533,14 @@ export function OverviewPage() {
             subtitle="Live from GET /api/actions/complaints"
             icon={ClipboardCheck}
             iconTone="emerald"
-            action={<Link to="/actions" className="text-xs font-semibold text-[#1B4332] hover:underline inline-flex items-center gap-1">Manage All <ArrowRight className="w-3.5 h-3.5" /></Link>}
+            action={<Link to="/actions" className="text-xs font-semibold text-[#7C3AED] hover:underline inline-flex items-center gap-1">Manage All <ArrowRight className="w-3.5 h-3.5" /></Link>}
             rows={complaints.slice(0, 6)}
             loading={loading}
             emptyTitle="No complaints found"
             emptyDescription="Submit a complaint under Actions & Issues."
             columns={[
-              { key: 'title', header: 'Issue', render: (c) => (<><p className="font-semibold text-[#12211B] text-[13px]">{c.title}</p><p className="text-[11px] text-[#61736B]">{c.location}</p></>) },
-              { key: 'category', header: 'Category', cellClassName: 'text-xs text-[#4B5D55] whitespace-nowrap', render: (c) => labelizeCategory(c.category) },
+              { key: 'title', header: 'Issue', render: (c) => (<><p className="font-semibold text-[#F8FAFC] text-[13px]">{c.title}</p><p className="text-[11px] text-[#94A3B8]">{c.location}</p></>) },
+              { key: 'category', header: 'Category', cellClassName: 'text-xs text-[#94A3B8] whitespace-nowrap', render: (c) => labelizeCategory(c.category) },
               { key: 'priority', header: 'Priority', render: (c) => <Badge tone={priorityTone(c.priority)} className="capitalize">{c.priority}</Badge> },
               { key: 'status', header: 'Status', render: (c) => <Badge tone={statusTone(c.status)} dot>{c.status}</Badge> },
             ]}
@@ -549,45 +549,45 @@ export function OverviewPage() {
 
       case 'top-performer':
         return (
-          <Card className="h-full bg-gradient-to-br from-[#1B4332] via-[#235340] to-[#2D6A4F] !border-[#1B4332] text-white flex flex-col justify-between overflow-hidden">
+          <Card className="h-full bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#7C3AED] !border-[#7C3AED] text-white flex flex-col justify-between overflow-hidden">
             <div className="min-h-0 overflow-y-auto">
               <div className="flex items-center justify-between gap-2 mb-4">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#D8F3DC]/15 border border-[#B7E4C7]/25 text-[#D8F3DC] text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2E1F4D]/15 border border-[#A78BFA]/25 text-[#2E1F4D] text-[11px] font-semibold">
                   <Trophy className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">Top Green Performer</span>
                 </span>
-                <Link to="/leaderboard" className="text-xs font-semibold text-[#D8F3DC] hover:text-white inline-flex items-center gap-1 shrink-0">
+                <Link to="/leaderboard" className="text-xs font-semibold text-[#2E1F4D] hover:text-white inline-flex items-center gap-1 shrink-0">
                   Rankings <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
               {leaderboard[0] ? (
                 <>
                   <p className="text-lg font-bold tracking-tight text-white">{leaderboard[0].department_name}</p>
-                  <p className="text-xs text-[#D8F3DC]/75 mt-0.5">{leaderboard[0].class_or_room} · {leaderboard[0].badge}</p>
+                  <p className="text-xs text-[#2E1F4D]/75 mt-0.5">{leaderboard[0].class_or_room} · {leaderboard[0].badge}</p>
                   <div className="mt-4 flex items-baseline gap-2">
-                    <span className="text-4xl font-extrabold tabular-nums text-[#D8F3DC]">{formatNumber(leaderboard[0].total_eco_score, 1)}</span>
-                    <span className="text-xs text-[#D8F3DC]/70">/ 100 Score</span>
+                    <span className="text-4xl font-extrabold tabular-nums text-[#2E1F4D]">{formatNumber(leaderboard[0].total_eco_score, 1)}</span>
+                    <span className="text-xs text-[#2E1F4D]/70">/ 100 Score</span>
                   </div>
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                     <div className="rounded-xl bg-white/10 border border-white/10 py-2">
-                      <p className="text-[10px] text-[#D8F3DC]/70">Elec</p>
+                      <p className="text-[10px] text-[#2E1F4D]/70">Elec</p>
                       <p className="text-sm font-bold tabular-nums">{leaderboard[0].electricity_score}</p>
                     </div>
                     <div className="rounded-xl bg-white/10 border border-white/10 py-2">
-                      <p className="text-[10px] text-[#D8F3DC]/70">Water</p>
+                      <p className="text-[10px] text-[#2E1F4D]/70">Water</p>
                       <p className="text-sm font-bold tabular-nums">{leaderboard[0].water_score}</p>
                     </div>
                     <div className="rounded-xl bg-white/10 border border-white/10 py-2">
-                      <p className="text-[10px] text-[#D8F3DC]/70">Waste</p>
+                      <p className="text-[10px] text-[#2E1F4D]/70">Waste</p>
                       <p className="text-sm font-bold tabular-nums">{leaderboard[0].waste_score}</p>
                     </div>
                   </div>
                 </>
               ) : (
-                <p className="text-sm text-[#D8F3DC]/75">No leaderboard data yet.</p>
+                <p className="text-sm text-[#2E1F4D]/75">No leaderboard data yet.</p>
               )}
             </div>
-            <p className="mt-4 pt-3 border-t border-white/10 text-[11.5px] text-[#D8F3DC]/75 truncate shrink-0">
+            <p className="mt-4 pt-3 border-t border-white/10 text-[11.5px] text-[#2E1F4D]/75 truncate shrink-0">
               {leaderboard[0]?.reward_title || 'Monthly Green Trophy'}
             </p>
           </Card>
@@ -611,29 +611,29 @@ export function OverviewPage() {
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="max-w-2xl">
             <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D8F3DC]/15 border border-[#B7E4C7]/30 text-[#D8F3DC] text-[11px] font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2E1F4D]/15 border border-[#A78BFA]/30 text-[#2E1F4D] text-[11px] font-semibold">
                 <Sparkles className="w-3.5 h-3.5" />
                 Eco-Nexa AI · Enterprise Admin Panel
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#52B788]/25 border border-[#95D5B2]/40 text-[#D8F3DC] text-[11px] font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#3B82F6]/25 border border-[#C4B5FD]/40 text-[#2E1F4D] text-[11px] font-semibold">
                 Live Backend Connected
               </span>
             </div>
-            <h2 className="text-2xl sm:text-[30px] font-extrabold tracking-tight text-white leading-tight">
+            <h2 className="premium-heading text-2xl sm:text-[30px] font-extrabold tracking-tight text-white leading-tight">
               Your entire campus sustainability command center.
             </h2>
-            <p className="text-sm text-[#D8F3DC]/80 mt-2 leading-relaxed">
-              Electricity, water, waste, green rankings, alerts, live activities &amp; quick actions — unified in one customizable Forest Green workspace.
+            <p className="text-sm text-[#2E1F4D]/80 mt-2 leading-relaxed">
+              Electricity, water, waste, rankings, alerts, live activities &amp; quick actions — unified in one customizable AI workspace.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <StarBorder
               onClick={() => navigate('/ai')}
-              color="#D8F3DC"
-              trailColor="#52B788"
-              backgroundColor="#133124"
+              color="#2E1F4D"
+              trailColor="#3B82F6"
+              backgroundColor="#5B21B6"
               textColor="#FFFFFF"
-              borderColor="rgba(183,228,199,0.28)"
+              borderColor="rgba(196,181,253,0.28)"
               duration={4}
               stars={2}
               trailLength={0.3}
@@ -645,12 +645,12 @@ export function OverviewPage() {
               clickPulse
               className="px-5 py-2.5 text-sm font-bold shadow-lg shadow-black/15"
             >
-              <Sparkles className="w-4 h-4 text-[#95D5B2]" />
+              <Sparkles className="w-4 h-4 text-[#C4B5FD]" />
               Open AI Assistant
             </StarBorder>
             <Link
               to="/impact"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#B7E4C7]/35 bg-white/10 hover:bg-white/18 px-4 py-2.5 text-sm font-semibold text-white transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#A78BFA]/35 bg-white/10 hover:bg-white/18 px-4 py-2.5 text-sm font-semibold text-white transition-colors"
             >
               Impact Calculator
               <ArrowRight className="w-4 h-4" />
@@ -672,7 +672,7 @@ export function OverviewPage() {
             >
               <Link
                 to={qa.to}
-                className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold shadow-[0_1px_2px_rgba(27,67,50,0.03)] transition-all ${qa.tone}`}
+                className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold shadow-[0_1px_2px_rgba(124,58,237,0.03)] transition-all ${qa.tone}`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span className="truncate">{qa.label}</span>
@@ -761,10 +761,10 @@ export function OverviewPage() {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-[#12211B]">Department Admin Workspaces</h3>
-            <p className="text-xs text-[#61736B]">Sub-admins directly under Main Admin</p>
+            <h3 className="text-sm font-bold text-[#F8FAFC]">Department Admin Workspaces</h3>
+            <p className="text-xs text-[#94A3B8]">Sub-admins directly under Main Admin</p>
           </div>
-          <Link to="/login" className="text-xs font-semibold text-[#1B4332] hover:underline inline-flex items-center gap-1">
+          <Link to="/login" className="text-xs font-semibold text-[#7C3AED] hover:underline inline-flex items-center gap-1">
             Switch Role <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -787,15 +787,15 @@ export function OverviewPage() {
               <Link
                 key={role.id}
                 to={role.defaultRoute}
-                className="group bg-white rounded-2xl border border-[#E3E8E5] p-4 shadow-[0_1px_2px_rgba(27,67,50,0.04)] hover:border-[#2D6A4F] hover:shadow-[0_6px_18px_rgba(27,67,50,0.08)] transition-all flex items-start justify-between gap-3"
+                className="group bg-white rounded-2xl border border-[#29293E] p-4 shadow-[0_1px_2px_rgba(124,58,237,0.04)] hover:border-[#7C3AED] hover:shadow-[0_6px_18px_rgba(124,58,237,0.08)] transition-all flex items-start justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${role.accentBg}`}>
                     <Icon className="w-4 h-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[13.5px] font-bold text-[#12211B] truncate">{role.label}</p>
-                    <p className="text-xs text-[#61736B] tabular-nums">{statText}</p>
+                    <p className="text-[13.5px] font-bold text-[#F8FAFC] truncate">{role.label}</p>
+                    <p className="text-xs text-[#94A3B8] tabular-nums">{statText}</p>
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-2 shrink-0">
@@ -806,7 +806,7 @@ export function OverviewPage() {
                   ) : (
                     <Badge tone="emerald">Healthy</Badge>
                   )}
-                  <ArrowRight className="w-3.5 h-3.5 text-[#73857D] group-hover:text-[#1B4332]" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#7C3AED]" />
                 </div>
               </Link>
             );
@@ -820,22 +820,22 @@ export function OverviewPage() {
           className={cn(
             'flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition-colors',
             editingWidgets
-              ? 'bg-[#EEF9F0] border-[#95D5B2]'
-              : 'bg-white border-[#E3E8E5] shadow-[0_1px_2px_rgba(27,67,50,0.03)]'
+              ? 'bg-[#211A35] border-[#C4B5FD]'
+              : 'bg-white border-[#29293E] shadow-[0_1px_2px_rgba(124,58,237,0.03)]'
           )}
         >
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <span className="w-8 h-8 rounded-xl bg-[#EEF9F0] text-[#1B4332] border border-[#D8F3DC] flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-xl bg-[#211A35] text-[#7C3AED] border border-[#2E1F4D] flex items-center justify-center shrink-0">
               <LayoutGrid className="w-4 h-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm font-bold text-[#12211B]">Dashboard Widgets</h3>
+                <h3 className="text-sm font-bold text-[#F8FAFC]">Dashboard Widgets</h3>
                 <Badge tone={editingWidgets ? 'emerald' : 'slate'} className="!py-0.5 !px-2 !text-[10.5px]">
                   {widgetPrefs.activeIds.length}/{WIDGET_CATALOG.length} active
                 </Badge>
               </div>
-              <p className="text-xs text-[#61736B] leading-snug">
+              <p className="text-xs text-[#94A3B8] leading-snug">
                 {editingWidgets
                   ? 'Drag widget bars to rearrange · Pull bottom-right corners to resize · Saved automatically'
                   : 'Personalize this grid — rearrange, resize, add or hide optional widgets'}
@@ -847,7 +847,7 @@ export function OverviewPage() {
             <button
               type="button"
               onClick={() => setCatalogOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D4DDD8] bg-white px-3 py-1.5 text-xs font-semibold text-[#2E4038] hover:bg-[#F5F7F6] hover:border-[#2D6A4F] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#34344A] bg-white px-3 py-1.5 text-xs font-semibold text-[#CBD5E1] hover:bg-[#0B0B14] hover:border-[#7C3AED] transition-colors"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               Add / Remove
@@ -856,7 +856,7 @@ export function OverviewPage() {
             <button
               type="button"
               onClick={handleResetLayout}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D4DDD8] bg-white px-3 py-1.5 text-xs font-semibold text-[#4B5D55] hover:bg-[#F5F7F6] hover:text-[#1B4332] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#34344A] bg-white px-3 py-1.5 text-xs font-semibold text-[#94A3B8] hover:bg-[#0B0B14] hover:text-[#7C3AED] transition-colors"
               title="Restore default widget layout"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -869,8 +869,8 @@ export function OverviewPage() {
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors border',
                 editingWidgets
-                  ? 'bg-[#1B4332] text-white border-[#1B4332] hover:bg-[#133124]'
-                  : 'bg-[#EEF9F0] text-[#1B4332] border-[#95D5B2] hover:bg-[#D8F3DC]'
+                  ? 'bg-[#7C3AED] text-white border-[#7C3AED] hover:bg-[#5B21B6]'
+                  : 'bg-[#211A35] text-[#7C3AED] border-[#C4B5FD] hover:bg-[#2E1F4D]'
               )}
             >
               {editingWidgets ? (
@@ -900,7 +900,7 @@ export function OverviewPage() {
                   <button
                     type="button"
                     onClick={() => setCatalogOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B4332] hover:bg-[#133124] px-4 py-2 text-xs font-bold text-white transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] hover:bg-[#5B21B6] px-4 py-2 text-xs font-bold text-white transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add Widgets

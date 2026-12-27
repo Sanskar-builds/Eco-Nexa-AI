@@ -19,10 +19,10 @@ export function ChampionSpotlight({ champion, isDemo = false, modeLabel = 'Month
           </div>
 
           <div>
-            <h2 className="text-2xl sm:text-[30px] font-extrabold tracking-tight text-white leading-tight">
+            <h2 className="premium-heading text-2xl sm:text-[30px] font-extrabold tracking-tight text-white leading-tight">
               {champion.department_name}
             </h2>
-            <p className="text-sm text-[#D8F3DC]/80 mt-1 flex flex-wrap items-center gap-2">
+            <p className="text-sm text-[#2E1F4D]/80 mt-1 flex flex-wrap items-center gap-2">
               <span>{champion.class_or_room}</span>
               <span>·</span>
               <span className="inline-flex items-center gap-1 text-amber-200 font-semibold">
@@ -40,28 +40,28 @@ export function ChampionSpotlight({ champion, isDemo = false, modeLabel = 'Month
         {/* Score + Component Progress Bars */}
         <div className="rounded-2xl bg-white/10 border border-white/15 p-5 min-w-[260px] space-y-3 backdrop-blur-xs">
           <div className="flex items-baseline justify-between gap-4">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#D8F3DC]/80">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#2E1F4D]/80">
               Official Green Score
             </span>
-            <span className="inline-flex items-center gap-1 text-[10px] text-[#95D5B2]">
+            <span className="inline-flex items-center gap-1 text-[10px] text-[#C4B5FD]">
               <Award className="w-3 h-3" /> Rank #1
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-4xl font-extrabold tabular-nums text-[#D8F3DC]">
+            <span className="text-4xl font-extrabold tabular-nums text-[#2E1F4D]">
               {formatNumber(champion.total_eco_score, 1)}
             </span>
-            <span className="text-xs text-[#D8F3DC]/70">/ 100</span>
+            <span className="text-xs text-[#2E1F4D]/70">/ 100</span>
           </div>
 
           <div className="space-y-2 pt-2 border-t border-white/10 text-[11px]">
             {[
               { label: 'Electricity', val: champion.electricity_score, bar: 'bg-amber-400' },
               { label: 'Water', val: champion.water_score, bar: 'bg-sky-400' },
-              { label: 'Waste', val: champion.waste_score, bar: 'bg-[#74C69D]' },
+              { label: 'Waste', val: champion.waste_score, bar: 'bg-[#8B5CF6]' },
             ].map((item) => (
               <div key={item.label} className="space-y-1">
-                <div className="flex items-center justify-between text-[#D8F3DC]/90">
+                <div className="flex items-center justify-between text-[#2E1F4D]/90">
                   <span>{item.label}</span>
                   <span className="font-bold tabular-nums">{item.val ?? '—'}</span>
                 </div>

@@ -183,7 +183,7 @@ export function CommandPalette({ open, onClose }) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#0E241B]/55 backdrop-blur-[3px]"
+            className="fixed inset-0 bg-[#0B0B14]/55 backdrop-blur-[3px]"
           />
 
           {/* Palette Panel */}
@@ -192,11 +192,11 @@ export function CommandPalette({ open, onClose }) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -8 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-xl bg-white rounded-2xl border border-[#DCE4DF] shadow-[0_24px_64px_rgba(14,36,27,0.28)] overflow-hidden"
+            className="relative z-10 w-full max-w-xl bg-white rounded-2xl border border-[#34344A] shadow-[0_24px_64px_rgba(14,36,27,0.28)] overflow-hidden"
           >
             {/* Search Input */}
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#EDF1EF]">
-              <Search className="w-[18px] h-[18px] text-[#61736B] shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#25253A]">
+              <Search className="w-[18px] h-[18px] text-[#94A3B8] shrink-0" aria-hidden="true" />
               <input
                 ref={inputRef}
                 type="text"
@@ -207,19 +207,19 @@ export function CommandPalette({ open, onClose }) {
                 }}
                 placeholder="Search pages, sections, or actions..."
                 aria-label="Search commands"
-                className="flex-1 bg-transparent text-sm text-[#12211B] placeholder:text-[#8A9B93] focus:outline-none"
+                className="flex-1 bg-transparent text-sm text-[#F8FAFC] placeholder:text-[#64748B] focus:outline-none"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label="Clear search"
-                  className="p-1 rounded-lg text-[#73857D] hover:text-[#12211B] hover:bg-[#F2F5F3]"
+                  className="p-1 rounded-lg text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#1B1B30]"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
-              <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md border border-[#D4DDD8] bg-[#F5F7F6] text-[10px] font-mono font-semibold text-[#54675F]">
+              <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md border border-[#34344A] bg-[#0B0B14] text-[10px] font-mono font-semibold text-[#94A3B8]">
                 ESC
               </kbd>
             </div>
@@ -232,15 +232,15 @@ export function CommandPalette({ open, onClose }) {
             >
               {grouped.length === 0 ? (
                 <div className="py-10 text-center">
-                  <p className="text-sm font-semibold text-[#12211B]">No matching pages found</p>
-                  <p className="text-xs text-[#61736B] mt-1">
+                  <p className="text-sm font-semibold text-[#F8FAFC]">No matching pages found</p>
+                  <p className="text-xs text-[#94A3B8] mt-1">
                     Try searching &ldquo;Electricity&rdquo;, &ldquo;Water&rdquo;, &ldquo;Waste&rdquo;, &ldquo;AI&rdquo;, or &ldquo;Leaderboard&rdquo;.
                   </p>
                 </div>
               ) : (
                 grouped.map((group) => (
                   <div key={group.name}>
-                    <p className="px-3 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#73857D]">
+                    <p className="px-3 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#94A3B8]">
                       {group.name}
                     </p>
                     <div className="space-y-0.5">
@@ -258,25 +258,25 @@ export function CommandPalette({ open, onClose }) {
                             onClick={() => executeItem(item)}
                             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors ${
                               active
-                                ? 'bg-[#EEF9F0] text-[#1B4332]'
-                                : 'text-[#2E4038] hover:bg-[#F5F7F6]'
+                                ? 'bg-[#211A35] text-[#7C3AED]'
+                                : 'text-[#CBD5E1] hover:bg-[#0B0B14]'
                             }`}
                           >
                             <span
                               className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
                                 active
-                                  ? 'bg-[#1B4332] text-[#D8F3DC] border-[#1B4332]'
-                                  : 'bg-[#F8FAF9] text-[#54675F] border-[#E3E8E5]'
+                                  ? 'bg-[#7C3AED] text-[#2E1F4D] border-[#7C3AED]'
+                                  : 'bg-[#151525] text-[#94A3B8] border-[#29293E]'
                               }`}
                             >
                               <Icon className="w-4 h-4" aria-hidden="true" />
                             </span>
                             <div className="min-w-0 flex-1">
                               <p className="text-[13px] font-semibold truncate">{item.label}</p>
-                              <p className="text-[11px] text-[#61736B] truncate">{item.hint}</p>
+                              <p className="text-[11px] text-[#94A3B8] truncate">{item.hint}</p>
                             </div>
                             {active && (
-                              <CornerDownLeft className="w-3.5 h-3.5 text-[#1B4332] shrink-0" aria-hidden="true" />
+                              <CornerDownLeft className="w-3.5 h-3.5 text-[#7C3AED] shrink-0" aria-hidden="true" />
                             )}
                           </button>
                         );
@@ -288,15 +288,15 @@ export function CommandPalette({ open, onClose }) {
             </div>
 
             {/* Footer Hints */}
-            <div className="px-4 py-2.5 border-t border-[#EDF1EF] bg-[#F8FAF9] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#61736B]">
+            <div className="px-4 py-2.5 border-t border-[#25253A] bg-[#151525] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#94A3B8]">
               <div className="flex items-center gap-3">
                 <span className="inline-flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#D4DDD8] font-mono text-[10px]">↑</kbd>
-                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#D4DDD8] font-mono text-[10px]">↓</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#34344A] font-mono text-[10px]">↑</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#34344A] font-mono text-[10px]">↓</kbd>
                   Navigate
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#D4DDD8] font-mono text-[10px]">↵</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#34344A] font-mono text-[10px]">↵</kbd>
                   Open
                 </span>
               </div>

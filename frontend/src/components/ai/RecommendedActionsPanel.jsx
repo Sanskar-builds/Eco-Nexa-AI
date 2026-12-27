@@ -15,7 +15,7 @@ export function RecommendedActionsPanel({ actions = [], loading = false }) {
         action={
           <Link
             to="/actions"
-            className="text-xs font-semibold text-[#1B4332] hover:underline inline-flex items-center gap-1"
+            className="text-xs font-semibold text-[#7C3AED] hover:underline inline-flex items-center gap-1"
           >
             Action Queue <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
@@ -35,20 +35,20 @@ export function RecommendedActionsPanel({ actions = [], loading = false }) {
           {actions.map((text, idx) => (
             <div
               key={idx}
-              className="rounded-xl border border-[#E3E8E5] bg-[#F8FAF9] p-3.5 flex items-start gap-3"
+              className="rounded-xl border border-[#29293E] bg-[#151525] p-3.5 flex items-start gap-3"
             >
-              <span className="w-6 h-6 rounded-lg bg-[#1B4332] text-[#D8F3DC] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+              <span className="w-6 h-6 rounded-lg bg-[#7C3AED] text-[#2E1F4D] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                 {idx + 1}
               </span>
               <div className="min-w-0 flex-1 space-y-1.5">
-                <p className="text-xs text-[#12211B] leading-relaxed">{text}</p>
+                <p className="text-xs text-[#F8FAFC] leading-relaxed">{text}</p>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone="emerald" className="!py-0 !px-1.5 !text-[10px]">
                     Backend AI
                   </Badge>
                   <Link
                     to="/actions"
-                    className="text-[10.5px] font-bold text-[#1B4332] hover:underline inline-flex items-center gap-0.5"
+                    className="text-[10.5px] font-bold text-[#7C3AED] hover:underline inline-flex items-center gap-0.5"
                   >
                     Assign ticket <ArrowRight className="w-3 h-3" aria-hidden="true" />
                   </Link>

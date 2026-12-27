@@ -60,7 +60,7 @@ const YEAR_OPTIONS = ['2024', '2025', '2026', '2027'];
 
 function ActualPill() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF9F0] border border-[#B7E4C7] px-2 py-0.5 text-[9.5px] font-bold text-[#1B4332] whitespace-nowrap">
+    <span className="inline-flex items-center gap-1 rounded-full bg-[#211A35] border border-[#A78BFA] px-2 py-0.5 text-[9.5px] font-bold text-[#7C3AED] whitespace-nowrap">
       <Radio className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
       ACTUAL
     </span>
@@ -184,7 +184,7 @@ export function AiMonthlyReportPanel({
       <Card padding="p-4" className="no-print">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-xs font-bold text-[#1B4332] inline-flex items-center gap-1.5">
+            <span className="text-xs font-bold text-[#7C3AED] inline-flex items-center gap-1.5">
               <FileText className="w-4 h-4" aria-hidden="true" />
               Report Period:
             </span>
@@ -192,7 +192,7 @@ export function AiMonthlyReportPanel({
               value={selectedMonth || '12'}
               onChange={(e) => onMonthChange?.(`${selectedYear || '2026'}-${e.target.value}`)}
               aria-label="Select report month"
-              className="rounded-xl border border-[#D4DDD8] bg-white px-3 py-2 text-xs font-semibold text-[#12211B]"
+              className="rounded-xl border border-[#34344A] bg-white px-3 py-2 text-xs font-semibold text-[#F8FAFC]"
             >
               {MONTH_OPTIONS.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -205,7 +205,7 @@ export function AiMonthlyReportPanel({
               value={selectedYear || '2026'}
               onChange={(e) => onMonthChange?.(`${e.target.value}-${selectedMonth || '12'}`)}
               aria-label="Select report year"
-              className="rounded-xl border border-[#D4DDD8] bg-white px-3 py-2 text-xs font-semibold text-[#12211B]"
+              className="rounded-xl border border-[#34344A] bg-white px-3 py-2 text-xs font-semibold text-[#F8FAFC]"
             >
               {YEAR_OPTIONS.map((y) => (
                 <option key={y} value={y}>
@@ -261,11 +261,11 @@ export function AiMonthlyReportPanel({
 
       {/* Live Auto-Scheduled Weekly Summary Card (GET /api/ai/report/weekly) */}
       {(weeklyReport || loadingWeekly) && (
-        <Card className="p-4 sm:p-5 border-[#B7E4C7] bg-[#EEF9F0]/45 space-y-2.5 no-print">
+        <Card className="p-4 sm:p-5 border-[#A78BFA] bg-[#211A35]/45 space-y-2.5 no-print">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="emerald" dot>Weekly Auto-Report</Badge>
-              <span className="text-xs font-bold text-[#12211B]">
+              <span className="text-xs font-bold text-[#F8FAFC]">
                 {weeklyReport?.title || 'Latest 7-Day Sustainability Digest'}
               </span>
             </div>
@@ -282,11 +282,11 @@ export function AiMonthlyReportPanel({
             )}
           </div>
           {weeklyReport?.summary || weeklyReport?.executive_summary ? (
-            <p className="text-xs text-[#2E4038] leading-relaxed">
+            <p className="text-xs text-[#CBD5E1] leading-relaxed">
               {weeklyReport.summary || weeklyReport.executive_summary}
             </p>
           ) : loadingWeekly ? (
-            <p className="text-xs text-[#61736B]">Loading weekly digest from /api/ai/report/weekly...</p>
+            <p className="text-xs text-[#94A3B8]">Loading weekly digest from /api/ai/report/weekly...</p>
           ) : null}
         </Card>
       )}
@@ -319,23 +319,23 @@ export function AiMonthlyReportPanel({
       ) : (
         <Card className="print-full max-w-5xl mx-auto p-6 sm:p-8 space-y-6">
           {/* Executive Report Header */}
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E3E8E5] pb-5">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#29293E] pb-5">
             <div>
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <EngineBadge source={report.source} />
                 <ActualPill />
                 <AiPill />
               </div>
-              <h2 className="text-2xl font-extrabold text-[#12211B] tracking-tight">
+              <h2 className="text-2xl font-extrabold text-[#F8FAFC] tracking-tight">
                 {report.title || `Monthly Sustainability Report — ${monthLabel} ${selectedYear}`}
               </h2>
-              <p className="text-xs text-[#61736B] mt-1">
+              <p className="text-xs text-[#94A3B8] mt-1">
                 Period: {monthLabel} {selectedYear} ({report.month || month}) · Actual metrics come from backend records; summaries &amp; recommendations come from the backend AI engine.
               </p>
             </div>
             <div className="text-right">
-              <p className="text-sm font-extrabold text-[#1B4332]">Eco-Nexa AI</p>
-              <p className="text-[11px] text-[#73857D]">Official Campus Audit</p>
+              <p className="text-sm font-extrabold text-[#7C3AED]">Eco-Nexa AI</p>
+              <p className="text-[11px] text-[#94A3B8]">Official Campus Audit</p>
             </div>
           </div>
 
@@ -343,16 +343,16 @@ export function AiMonthlyReportPanel({
           {(report.executive_summary || report.report_markdown) && (
             <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#12211B]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#F8FAFC]">
                   Executive Summary
                 </span>
                 <AiPill />
               </div>
               {report.executive_summary && (
-                <p className="text-sm text-[#2E4038] leading-relaxed">{report.executive_summary}</p>
+                <p className="text-sm text-[#CBD5E1] leading-relaxed">{report.executive_summary}</p>
               )}
               {report.report_markdown && (
-                <p className="text-xs text-[#374840] whitespace-pre-wrap leading-relaxed pt-1">
+                <p className="text-xs text-[#E2E8F0] whitespace-pre-wrap leading-relaxed pt-1">
                   {report.report_markdown}
                 </p>
               )}
@@ -362,7 +362,7 @@ export function AiMonthlyReportPanel({
           {/* 3-Domain Actual Analysis: Electricity, Water, Waste (+ Increase/Decrease) */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#54675F]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
                 Resource Analysis &amp; Usage Changes
               </h3>
               <ActualPill />
@@ -370,21 +370,21 @@ export function AiMonthlyReportPanel({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Electricity Analysis */}
-              <div className="rounded-2xl border border-[#E3E8E5] bg-[#F8FAF9] p-4 space-y-2">
+              <div className="rounded-2xl border border-[#29293E] bg-[#151525] p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#12211B]">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F8FAFC]">
                     <Zap className="w-4 h-4 text-amber-600" aria-hidden="true" />
                     Electricity Analysis
                   </span>
                   <ActualPill />
                 </div>
-                <p className="text-2xl font-extrabold tabular-nums text-[#12211B]">
+                <p className="text-2xl font-extrabold tabular-nums text-[#F8FAFC]">
                   {formatNumber(
                     report.comparison?.electricity_kwh ??
                       report.comparison?.electricity?.total_kwh ??
                       actualStats.totalElec
                   )}{' '}
-                  <span className="text-xs font-medium text-[#61736B]">kWh</span>
+                  <span className="text-xs font-medium text-[#94A3B8]">kWh</span>
                 </p>
                 <div className="flex flex-wrap items-center gap-2 text-[11px]">
                   {actualStats.elecDeltaPct !== null && (
@@ -403,29 +403,29 @@ export function AiMonthlyReportPanel({
                       {actualStats.elecDeltaPct.toFixed(1)}% vs baseline
                     </span>
                   )}
-                  <span className="text-[#61736B]">· {actualStats.elecAlerts} spike(s)</span>
+                  <span className="text-[#94A3B8]">· {actualStats.elecAlerts} spike(s)</span>
                 </div>
-                <p className="text-[11px] text-[#61736B] tabular-nums">
+                <p className="text-[11px] text-[#94A3B8] tabular-nums">
                   Baseline: {formatNumber(actualStats.baselineElec)} kWh
                 </p>
               </div>
 
               {/* Water Analysis */}
-              <div className="rounded-2xl border border-[#E3E8E5] bg-[#F8FAF9] p-4 space-y-2">
+              <div className="rounded-2xl border border-[#29293E] bg-[#151525] p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#12211B]">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F8FAFC]">
                     <Droplets className="w-4 h-4 text-sky-600" aria-hidden="true" />
                     Water Analysis
                   </span>
                   <ActualPill />
                 </div>
-                <p className="text-2xl font-extrabold tabular-nums text-[#12211B]">
+                <p className="text-2xl font-extrabold tabular-nums text-[#F8FAFC]">
                   {formatNumber(
                     report.comparison?.water_liters ??
                       report.comparison?.water?.total_liters_consumed ??
                       actualStats.totalWater
                   )}{' '}
-                  <span className="text-xs font-medium text-[#61736B]">L</span>
+                  <span className="text-xs font-medium text-[#94A3B8]">L</span>
                 </p>
                 <div className="flex flex-wrap items-center gap-2 text-[11px]">
                   <span className="inline-flex items-center gap-0.5 font-bold tabular-nums text-rose-700">
@@ -438,23 +438,23 @@ export function AiMonthlyReportPanel({
                     L wasted ({actualStats.waterWastagePct.toFixed(1)}%)
                   </span>
                 </div>
-                <p className="text-[11px] text-[#61736B]">
+                <p className="text-[11px] text-[#94A3B8]">
                   Active leakage events: {actualStats.leakAlerts}
                 </p>
               </div>
 
               {/* Waste Analysis */}
-              <div className="rounded-2xl border border-[#E3E8E5] bg-[#F8FAF9] p-4 space-y-2">
+              <div className="rounded-2xl border border-[#29293E] bg-[#151525] p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#12211B]">
-                    <Recycle className="w-4 h-4 text-[#2D6A4F]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F8FAFC]">
+                    <Recycle className="w-4 h-4 text-[#7C3AED]" aria-hidden="true" />
                     Waste Analysis
                   </span>
                   <ActualPill />
                 </div>
-                <p className="text-2xl font-extrabold tabular-nums text-[#12211B]">
+                <p className="text-2xl font-extrabold tabular-nums text-[#F8FAFC]">
                   {formatNumber(actualStats.totalWaste, 1)}{' '}
-                  <span className="text-xs font-medium text-[#61736B]">kg</span>
+                  <span className="text-xs font-medium text-[#94A3B8]">kg</span>
                 </p>
                 <div className="flex flex-wrap items-center gap-2 text-[11px]">
                   <span className="inline-flex items-center gap-0.5 font-bold tabular-nums text-emerald-700">
@@ -467,9 +467,9 @@ export function AiMonthlyReportPanel({
                     )}
                     % recycled
                   </span>
-                  <span className="text-[#61736B]">({formatNumber(actualStats.recWaste, 1)} kg)</span>
+                  <span className="text-[#94A3B8]">({formatNumber(actualStats.recWaste, 1)} kg)</span>
                 </div>
-                <p className="text-[11px] text-[#61736B] tabular-nums">
+                <p className="text-[11px] text-[#94A3B8] tabular-nums">
                   Wet: {formatNumber(actualStats.wetWaste, 1)} kg · Dry: {formatNumber(actualStats.dryWaste, 1)} kg
                 </p>
               </div>
@@ -478,13 +478,13 @@ export function AiMonthlyReportPanel({
 
           {/* Department Comparison Chart */}
           {deptComparison.length > 0 && (
-            <div className="rounded-2xl border border-[#E3E8E5] bg-white p-4 space-y-3">
+            <div className="rounded-2xl border border-[#29293E] bg-white p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-[#2D6A4F]" aria-hidden="true" />
+                  <Building2 className="w-4 h-4 text-[#7C3AED]" aria-hidden="true" />
                   <div>
-                    <h3 className="text-sm font-bold text-[#12211B]">Department Comparison</h3>
-                    <p className="text-[11px] text-[#61736B]">
+                    <h3 className="text-sm font-bold text-[#F8FAFC]">Department Comparison</h3>
+                    <p className="text-[11px] text-[#94A3B8]">
                       Actual recorded usage (Electricity kWh, Water ÷10 L scaled, Waste kg)
                     </p>
                   </div>
@@ -494,11 +494,11 @@ export function AiMonthlyReportPanel({
               <div className="w-full h-[250px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={deptComparison} barGap={4} accessibilityLayer>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-                    <XAxis dataKey="dept" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
-                    <YAxis tick={{ fill: '#61736B', fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+                    <XAxis dataKey="dept" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
+                    <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
                     <Tooltip
-                      contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }}
+                      contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }}
                       formatter={(v, name) =>
                         name === 'Water (÷10 L)'
                           ? [`${formatNumber(v * 10)} L`, 'Water']
@@ -509,8 +509,8 @@ export function AiMonthlyReportPanel({
                     />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Bar dataKey="electricity" name="Electricity (kWh)" fill="#D97706" radius={[4, 4, 0, 0]} maxBarSize={26} />
-                    <Bar dataKey="waterScaled" name="Water (÷10 L)" fill="#0284C7" radius={[4, 4, 0, 0]} maxBarSize={26} />
-                    <Bar dataKey="waste" name="Waste (kg)" fill={isDark ? '#52B788' : '#1B4332'} radius={[4, 4, 0, 0]} maxBarSize={26} />
+                    <Bar dataKey="waterScaled" name="Water (÷10 L)" fill="#3B82F6" radius={[4, 4, 0, 0]} maxBarSize={26} />
+                    <Bar dataKey="waste" name="Waste (kg)" fill={isDark ? '#3B82F6' : '#7C3AED'} radius={[4, 4, 0, 0]} maxBarSize={26} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -534,35 +534,35 @@ export function AiMonthlyReportPanel({
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs text-[#61736B]">No problem areas reported by backend.</p>
+                <p className="text-xs text-[#94A3B8]">No problem areas reported by backend.</p>
               )}
             </div>
 
-            <div className="rounded-2xl bg-[#EEF9F0] border border-[#B7E4C7] p-4 space-y-2.5">
+            <div className="rounded-2xl bg-[#211A35] border border-[#A78BFA] p-4 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1B4332] inline-flex items-center gap-1.5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#7C3AED] inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                   AI Recommendations
                 </h3>
                 <AiPill />
               </div>
               {(report.recommended_actions || []).length > 0 ? (
-                <ul className="space-y-1.5 text-sm text-[#12211B] list-disc list-inside">
+                <ul className="space-y-1.5 text-sm text-[#F8FAFC] list-disc list-inside">
                   {report.recommended_actions.map((a, i) => (
                     <li key={i}>{a}</li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs text-[#61736B]">No recommendations returned by backend.</p>
+                <p className="text-xs text-[#94A3B8]">No recommendations returned by backend.</p>
               )}
             </div>
           </div>
 
           {/* Top Green Performer Spotlight */}
           {report.top_performer && (
-            <div className="rounded-2xl bg-[#1B4332] text-white p-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-2xl bg-[#7C3AED] text-white p-5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase text-[#95D5B2] tracking-wide">
+                <p className="text-[11px] font-semibold uppercase text-[#C4B5FD] tracking-wide">
                   Top Green Performer (Actual Leaderboard)
                 </p>
                 <p className="text-base font-bold mt-0.5">
@@ -570,16 +570,16 @@ export function AiMonthlyReportPanel({
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-3xl font-extrabold text-[#D8F3DC] tabular-nums">
+                <p className="text-3xl font-extrabold text-[#2E1F4D] tabular-nums">
                   {report.top_performer.total_eco_score}
                 </p>
-                <p className="text-[11px] text-[#D8F3DC]/75">{report.top_performer.badge}</p>
+                <p className="text-[11px] text-[#2E1F4D]/75">{report.top_performer.badge}</p>
               </div>
             </div>
           )}
 
           {/* Print Disclaimer Footer */}
-          <div className="pt-3 border-t border-[#EDF1EF] flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-[#73857D]">
+          <div className="pt-3 border-t border-[#25253A] flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-[#94A3B8]">
             <span>Generated by Eco-Nexa AI · Source API: GET /api/ai/report/monthly?month={month}</span>
             <span>ACTUAL = measured backend readings · AI ESTIMATE = backend AI generated narrative &amp; advice</span>
           </div>

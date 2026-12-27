@@ -70,7 +70,7 @@ export function AnimatedWaterTankCard({
     ? 'from-rose-600 via-rose-500 to-rose-400'
     : isLow
     ? 'from-amber-600 via-amber-500 to-amber-400'
-    : 'from-[#1B4332] via-[#0284C7] to-[#38BDF8]';
+    : 'from-[#7C3AED] via-[#3B82F6] to-[#60A5FA]';
 
   const FlowIcon =
     flow.status === 'Filling'
@@ -96,7 +96,7 @@ export function AnimatedWaterTankCard({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <p className="text-sm font-bold text-[#12211B] truncate">{tank.tank_name}</p>
+            <p className="text-sm font-bold text-[#F8FAFC] truncate">{tank.tank_name}</p>
             {isSimPreview ? (
               <span
                 className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 px-1.5 py-0.5 text-[9.5px] font-bold"
@@ -107,7 +107,7 @@ export function AnimatedWaterTankCard({
               </span>
             ) : (
               <span
-                className="inline-flex items-center gap-0.5 rounded-full bg-[#EEF9F0] text-[#1B4332] px-1.5 py-0.5 text-[9.5px] font-bold border border-[#B7E4C7]"
+                className="inline-flex items-center gap-0.5 rounded-full bg-[#211A35] text-[#7C3AED] px-1.5 py-0.5 text-[9.5px] font-bold border border-[#A78BFA]"
                 title="Current level from GET /api/water/tanks"
               >
                 <Radio className="w-2.5 h-2.5" />
@@ -115,7 +115,7 @@ export function AnimatedWaterTankCard({
               </span>
             )}
           </div>
-          <p className="text-[11px] text-[#61736B] truncate">
+          <p className="text-[11px] text-[#94A3B8] truncate">
             {tank.department_code} · {meta.location}
           </p>
         </div>
@@ -135,7 +135,7 @@ export function AnimatedWaterTankCard({
       {/* Visual Animated Tank + Telemetry Stats */}
       <div className="flex items-stretch gap-4">
         {/* Graduated Visual Tank Container */}
-        <div className="relative w-[78px] h-36 rounded-2xl border-2 border-[#C7D6CE] bg-[#F2F5F3] overflow-hidden shrink-0 shadow-inner">
+        <div className="relative w-[78px] h-36 rounded-2xl border-2 border-[#47475D] bg-[#1B1B30] overflow-hidden shrink-0 shadow-inner">
           {/* Scale tick marks */}
           {[75, 50, 25].map((mark) => (
             <div
@@ -143,7 +143,7 @@ export function AnimatedWaterTankCard({
               style={{ bottom: `${mark}%` }}
               className="absolute inset-x-0 z-10 flex items-center justify-end pr-1 pointer-events-none"
             >
-              <span className="w-2 h-px bg-[#61736B]/45" />
+              <span className="w-2 h-px bg-[#94A3B8]/45" />
             </div>
           ))}
 
@@ -187,7 +187,7 @@ export function AnimatedWaterTankCard({
             <span
               className={cn(
                 'text-lg font-extrabold tabular-nums leading-none drop-shadow-sm',
-                pct > 42 ? 'text-white' : 'text-[#12211B]'
+                pct > 42 ? 'text-white' : 'text-[#F8FAFC]'
               )}
             >
               {pct}%
@@ -218,43 +218,43 @@ export function AnimatedWaterTankCard({
         <div className="flex-1 min-w-0 flex flex-col justify-between text-xs space-y-2">
           <div>
             <div className="flex items-center gap-1">
-              <p className="text-[10px] uppercase font-semibold text-[#73857D]">Stored Water</p>
+              <p className="text-[10px] uppercase font-semibold text-[#94A3B8]">Stored Water</p>
               <span className="text-[9px] font-bold text-amber-700 bg-amber-50 px-1 rounded">SIM</span>
             </div>
-            <p className="font-extrabold text-[#12211B] tabular-nums">
-              {formatNumber(storedLiters)} <span className="text-[10.5px] font-normal text-[#61736B]">/ {formatNumber(meta.capacityLiters)} L</span>
+            <p className="font-extrabold text-[#F8FAFC] tabular-nums">
+              {formatNumber(storedLiters)} <span className="text-[10.5px] font-normal text-[#94A3B8]">/ {formatNumber(meta.capacityLiters)} L</span>
             </p>
           </div>
 
           <div>
             <div className="flex items-center gap-1">
-              <p className="text-[10px] uppercase font-semibold text-[#73857D]">Daily Used</p>
-              <span className="text-[9px] font-bold text-[#1B4332] bg-[#EEF9F0] px-1 rounded">LIVE</span>
+              <p className="text-[10px] uppercase font-semibold text-[#94A3B8]">Daily Used</p>
+              <span className="text-[9px] font-bold text-[#7C3AED] bg-[#211A35] px-1 rounded">LIVE</span>
             </div>
-            <p className="font-bold text-[#12211B] tabular-nums">
+            <p className="font-bold text-[#F8FAFC] tabular-nums">
               {formatNumber(tank.liters_consumed)} L
             </p>
           </div>
 
           <div>
             <div className="flex items-center gap-1">
-              <p className="text-[10px] uppercase font-semibold text-[#73857D]">Flow Status</p>
+              <p className="text-[10px] uppercase font-semibold text-[#94A3B8]">Flow Status</p>
               <span className="text-[9px] font-bold text-amber-700 bg-amber-50 px-1 rounded">
                 {flow.source === 'live-delta' ? 'Δ%' : 'SIM'}
               </span>
             </div>
-            <p className="font-semibold text-[#2E4038] flex items-center gap-1">
+            <p className="font-semibold text-[#CBD5E1] flex items-center gap-1">
               <FlowIcon className="w-3.5 h-3.5 shrink-0" />
               {flow.status}
               {meta.flowRateLpm > 0 && flow.status !== 'Idle' && (
-                <span className="text-[10px] text-[#73857D] tabular-nums">
+                <span className="text-[10px] text-[#94A3B8] tabular-nums">
                   (~{meta.flowRateLpm} L/min)
                 </span>
               )}
             </p>
           </div>
 
-          <p className="text-[10px] text-[#73857D] tabular-nums">
+          <p className="text-[10px] text-[#94A3B8] tabular-nums">
             Updated: {formatDate(tank.record_date)}
           </p>
         </div>
@@ -284,14 +284,14 @@ export function AnimatedWaterTankCard({
       )}
 
       {/* Footer Actions: Simulate Step + History */}
-      <div className="pt-2.5 border-t border-[#EDF1EF] flex items-center justify-between gap-2">
+      <div className="pt-2.5 border-t border-[#25253A] flex items-center justify-between gap-2">
         <div className="flex items-center gap-1" title="Simulate tank level change without altering backend">
           <button
             type="button"
             onClick={() => onSimulateDelta?.(tank.tank_name, pct, -10)}
             disabled={pct <= 0}
             aria-label={`Simulate emptying ${tank.tank_name} by 10%`}
-            className="inline-flex items-center justify-center rounded-lg border border-[#D4DDD8] bg-[#F8FAF9] hover:bg-amber-50 hover:border-amber-300 disabled:opacity-40 px-1.5 py-1 text-[10.5px] font-bold text-[#2E4038] transition-colors"
+            className="inline-flex items-center justify-center rounded-lg border border-[#34344A] bg-[#151525] hover:bg-amber-50 hover:border-amber-300 disabled:opacity-40 px-1.5 py-1 text-[10.5px] font-bold text-[#CBD5E1] transition-colors"
           >
             −10%
           </button>
@@ -300,7 +300,7 @@ export function AnimatedWaterTankCard({
             onClick={() => onSimulateDelta?.(tank.tank_name, pct, 10)}
             disabled={pct >= 100}
             aria-label={`Simulate filling ${tank.tank_name} by 10%`}
-            className="inline-flex items-center justify-center rounded-lg border border-[#D4DDD8] bg-[#F8FAF9] hover:bg-sky-50 hover:border-sky-300 disabled:opacity-40 px-1.5 py-1 text-[10.5px] font-bold text-[#2E4038] transition-colors"
+            className="inline-flex items-center justify-center rounded-lg border border-[#34344A] bg-[#151525] hover:bg-sky-50 hover:border-sky-300 disabled:opacity-40 px-1.5 py-1 text-[10.5px] font-bold text-[#CBD5E1] transition-colors"
           >
             <Plus className="w-2.5 h-2.5 mr-0.5" />
             10%
@@ -321,7 +321,7 @@ export function AnimatedWaterTankCard({
         <button
           type="button"
           onClick={() => onOpenHistory?.(tank)}
-          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-[#1B4332] hover:bg-[#EEF9F0] transition-colors"
+          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-[#7C3AED] hover:bg-[#211A35] transition-colors"
         >
           <History className="w-3.5 h-3.5" aria-hidden="true" />
           History

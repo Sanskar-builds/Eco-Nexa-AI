@@ -77,7 +77,7 @@ function saveAttachments(map) {
 const SECTION_META = [
   { status: 'Pending', label: 'Pending', dotCls: 'bg-amber-500', headerCls: 'border-amber-200 bg-amber-50/70 text-amber-900' },
   { status: 'In Progress', label: 'In Progress', dotCls: 'bg-sky-500', headerCls: 'border-sky-200 bg-sky-50 text-sky-900' },
-  { status: 'Resolved', label: 'Resolved', dotCls: 'bg-[#2D6A4F]', headerCls: 'border-[#B7E4C7] bg-[#EEF9F0] text-[#1B4332]' },
+  { status: 'Resolved', label: 'Resolved', dotCls: 'bg-[#7C3AED]', headerCls: 'border-[#A78BFA] bg-[#211A35] text-[#7C3AED]' },
 ];
 
 function matchesCategoryFilter(rawCat, filterKey) {
@@ -379,7 +379,7 @@ export function ActionsPage() {
       <Card padding="p-4">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex p-1 rounded-xl bg-[#F2F5F3] border border-[#E3E8E5] gap-1" role="tablist">
+            <div className="inline-flex p-1 rounded-xl bg-[#1B1B30] border border-[#29293E] gap-1" role="tablist">
               <button
                 type="button"
                 role="tab"
@@ -387,8 +387,8 @@ export function ActionsPage() {
                 onClick={() => setActiveTab('complaints')}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activeTab === 'complaints'
-                    ? 'bg-[#1B4332] text-white shadow-xs'
-                    : 'text-[#4B5D55] hover:text-[#1B4332]'
+                    ? 'bg-[#7C3AED] text-white shadow-xs'
+                    : 'text-[#94A3B8] hover:text-[#7C3AED]'
                 }`}
               >
                 <ClipboardCheck className="w-3.5 h-3.5" />
@@ -401,8 +401,8 @@ export function ActionsPage() {
                 onClick={() => setActiveTab('history')}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activeTab === 'history'
-                    ? 'bg-[#1B4332] text-white shadow-xs'
-                    : 'text-[#4B5D55] hover:text-[#1B4332]'
+                    ? 'bg-[#7C3AED] text-white shadow-xs'
+                    : 'text-[#94A3B8] hover:text-[#7C3AED]'
                 }`}
               >
                 <History className="w-3.5 h-3.5" />
@@ -412,14 +412,14 @@ export function ActionsPage() {
 
             <div className="flex items-center gap-2">
               {activeTab === 'complaints' && (
-                <div className="inline-flex p-0.5 rounded-xl bg-[#F2F5F3] border border-[#E3E8E5]">
+                <div className="inline-flex p-0.5 rounded-xl bg-[#1B1B30] border border-[#29293E]">
                   <button
                     type="button"
                     aria-label="Board sections view"
                     aria-pressed={viewMode === 'sections'}
                     onClick={() => setViewMode('sections')}
                     title="Pending / In Progress / Resolved Sections"
-                    className={`p-1.5 rounded-lg transition-colors ${viewMode === 'sections' ? 'bg-white text-[#1B4332] shadow-xs' : 'text-[#61736B]'}`}
+                    className={`p-1.5 rounded-lg transition-colors ${viewMode === 'sections' ? 'bg-white text-[#7C3AED] shadow-xs' : 'text-[#94A3B8]'}`}
                   >
                     <Columns3 className="w-4 h-4" />
                   </button>
@@ -429,7 +429,7 @@ export function ActionsPage() {
                     aria-pressed={viewMode === 'cards'}
                     onClick={() => setViewMode('cards')}
                     title="Card Grid"
-                    className={`p-1.5 rounded-lg transition-colors ${viewMode === 'cards' ? 'bg-white text-[#1B4332] shadow-xs' : 'text-[#61736B]'}`}
+                    className={`p-1.5 rounded-lg transition-colors ${viewMode === 'cards' ? 'bg-white text-[#7C3AED] shadow-xs' : 'text-[#94A3B8]'}`}
                   >
                     <LayoutGrid className="w-4 h-4" />
                   </button>
@@ -439,7 +439,7 @@ export function ActionsPage() {
                     aria-pressed={viewMode === 'table'}
                     onClick={() => setViewMode('table')}
                     title="Table View"
-                    className={`p-1.5 rounded-lg transition-colors ${viewMode === 'table' ? 'bg-white text-[#1B4332] shadow-xs' : 'text-[#61736B]'}`}
+                    className={`p-1.5 rounded-lg transition-colors ${viewMode === 'table' ? 'bg-white text-[#7C3AED] shadow-xs' : 'text-[#94A3B8]'}`}
                   >
                     <List className="w-4 h-4" />
                   </button>
@@ -453,17 +453,17 @@ export function ActionsPage() {
           </div>
 
           {activeTab === 'complaints' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5 pt-2 border-t border-[#EDF1EF]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5 pt-2 border-t border-[#25253A]">
               {/* Search */}
               <div className="relative sm:col-span-2 lg:col-span-2">
-                <Search className="w-3.5 h-3.5 text-[#73857D] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                <Search className="w-3.5 h-3.5 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search title, room, reporter, staff..."
                   aria-label="Search complaints"
-                  className="w-full rounded-xl border border-[#D4DDD8] bg-white pl-8 pr-3 py-2 text-xs text-[#12211B] placeholder:text-[#8A9B93] focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]/25"
+                  className="w-full rounded-xl border border-[#34344A] bg-white pl-8 pr-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/25"
                 />
               </div>
 
@@ -471,7 +471,7 @@ export function ActionsPage() {
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 aria-label="Filter by status"
-                className="rounded-xl border border-[#D4DDD8] bg-white px-3 py-2 text-xs font-medium text-[#12211B]"
+                className="rounded-xl border border-[#34344A] bg-white px-3 py-2 text-xs font-medium text-[#F8FAFC]"
               >
                 <option value="">All Statuses</option>
                 <option value="Pending">Pending</option>
@@ -483,7 +483,7 @@ export function ActionsPage() {
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 aria-label="Filter by category"
-                className="rounded-xl border border-[#D4DDD8] bg-white px-3 py-2 text-xs font-medium text-[#12211B]"
+                className="rounded-xl border border-[#34344A] bg-white px-3 py-2 text-xs font-medium text-[#F8FAFC]"
               >
                 <option value="">All Categories</option>
                 {Object.entries(ACTION_CATEGORIES).map(([k, label]) => (
@@ -497,7 +497,7 @@ export function ActionsPage() {
                 value={deptFilter}
                 onChange={(e) => setDeptFilter(e.target.value)}
                 aria-label="Filter by department"
-                className="rounded-xl border border-[#D4DDD8] bg-white px-3 py-2 text-xs font-medium text-[#12211B]"
+                className="rounded-xl border border-[#34344A] bg-white px-3 py-2 text-xs font-medium text-[#F8FAFC]"
               >
                 <option value="">All Depts</option>
                 {deptList.map((d) => (
@@ -511,7 +511,7 @@ export function ActionsPage() {
                 value={roomFilter}
                 onChange={(e) => setRoomFilter(e.target.value)}
                 aria-label="Filter by room"
-                className="rounded-xl border border-[#D4DDD8] bg-white px-3 py-2 text-xs font-medium text-[#12211B]"
+                className="rounded-xl border border-[#34344A] bg-white px-3 py-2 text-xs font-medium text-[#F8FAFC]"
               >
                 <option value="">All Rooms</option>
                 {roomFilterOptions.map((loc) => (
@@ -526,7 +526,7 @@ export function ActionsPage() {
                   value={priorityFilter}
                   onChange={(e) => setPriorityFilter(e.target.value)}
                   aria-label="Filter by priority"
-                  className="flex-1 min-w-0 rounded-xl border border-[#D4DDD8] bg-white px-2.5 py-2 text-xs font-medium text-[#12211B]"
+                  className="flex-1 min-w-0 rounded-xl border border-[#34344A] bg-white px-2.5 py-2 text-xs font-medium text-[#F8FAFC]"
                 >
                   <option value="">Priority</option>
                   <option value="critical">Critical</option>
@@ -538,7 +538,7 @@ export function ActionsPage() {
                   type="button"
                   onClick={resetFilters}
                   title="Reset filters"
-                  className="rounded-xl border border-[#D4DDD8] bg-[#F8FAF9] hover:bg-[#EEF9F0] px-2.5 py-2 text-xs font-semibold text-[#2E4038] shrink-0"
+                  className="rounded-xl border border-[#34344A] bg-[#151525] hover:bg-[#211A35] px-2.5 py-2 text-xs font-semibold text-[#CBD5E1] shrink-0"
                 >
                   <Filter className="w-3.5 h-3.5" />
                 </button>
@@ -573,20 +573,20 @@ export function ActionsPage() {
             iconTone="emerald"
             rows={filteredComplaints}
             columns={[
-              { key: 'id', header: 'ID', cellClassName: 'font-mono text-xs text-[#61736B]', render: (c) => `#${c.id}` },
+              { key: 'id', header: 'ID', cellClassName: 'font-mono text-xs text-[#94A3B8]', render: (c) => `#${c.id}` },
               {
                 key: 'title',
                 header: 'Complaint',
                 render: (c) => (
                   <>
-                    <p className="font-semibold text-[#12211B] text-[13px]">{c.title}</p>
-                    <p className="text-[11px] text-[#61736B]">{c.location}</p>
+                    <p className="font-semibold text-[#F8FAFC] text-[13px]">{c.title}</p>
+                    <p className="text-[11px] text-[#94A3B8]">{c.location}</p>
                   </>
                 ),
               },
-              { key: 'category', header: 'Category', cellClassName: 'text-xs font-medium text-[#1B4332] whitespace-nowrap', render: (c) => labelizeCategory(c.category) },
+              { key: 'category', header: 'Category', cellClassName: 'text-xs font-medium text-[#7C3AED] whitespace-nowrap', render: (c) => labelizeCategory(c.category) },
               { key: 'priority', header: 'Priority', render: (c) => <Badge tone={priorityTone(c.priority)} className="capitalize">{c.priority}</Badge> },
-              { key: 'assigned_to', header: 'Assigned Staff', cellClassName: 'text-xs text-[#4B5D55]', render: (c) => c.assigned_to || <span className="italic text-[#8A9B93]">Unassigned</span> },
+              { key: 'assigned_to', header: 'Assigned Staff', cellClassName: 'text-xs text-[#94A3B8]', render: (c) => c.assigned_to || <span className="italic text-[#64748B]">Unassigned</span> },
               { key: 'status', header: 'Status', render: (c) => <Badge tone={statusTone(c.status)} dot>{c.status}</Badge> },
               {
                 key: 'actions',
@@ -600,7 +600,7 @@ export function ActionsPage() {
                         setAssignTarget(c);
                         setAssignForm({ assigned_to: c.assigned_to || '', remarks: '' });
                       }}
-                      className="px-2 py-1 rounded-lg border border-[#D4DDD8] text-[11px] font-semibold text-[#2E4038] hover:bg-[#F5F7F6]"
+                      className="px-2 py-1 rounded-lg border border-[#34344A] text-[11px] font-semibold text-[#CBD5E1] hover:bg-[#0B0B14]"
                     >
                       Assign
                     </button>
@@ -610,7 +610,7 @@ export function ActionsPage() {
                         setStatusTarget(c);
                         setStatusForm({ status: c.status === 'Pending' ? 'In Progress' : 'Resolved', remarks: '' });
                       }}
-                      className="px-2 py-1 rounded-lg border border-[#B7E4C7] bg-[#EEF9F0] text-[11px] font-semibold text-[#1B4332] hover:bg-[#D8F3DC]"
+                      className="px-2 py-1 rounded-lg border border-[#A78BFA] bg-[#211A35] text-[11px] font-semibold text-[#7C3AED] hover:bg-[#2E1F4D]"
                     >
                       Status
                     </button>
@@ -633,7 +633,7 @@ export function ActionsPage() {
                     <Badge tone={statusTone(sec.status)}>{items.length}</Badge>
                   </div>
                   {items.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-[#D4DDD8] bg-[#F8FAF9] p-6 text-center text-xs text-[#61736B]">
+                    <div className="rounded-2xl border border-dashed border-[#34344A] bg-[#151525] p-6 text-center text-xs text-[#94A3B8]">
                       No {sec.label.toLowerCase()} complaints
                     </div>
                   ) : (
@@ -702,23 +702,23 @@ export function ActionsPage() {
           emptyTitle="No history recorded yet"
           emptyDescription="Action history entries appear automatically as complaints are managed."
           columns={[
-            { key: 'complaint_id', header: 'Ticket', cellClassName: 'font-mono text-xs font-semibold text-[#1B4332]', render: (h) => `#${h.complaint_id}` },
+            { key: 'complaint_id', header: 'Ticket', cellClassName: 'font-mono text-xs font-semibold text-[#7C3AED]', render: (h) => `#${h.complaint_id}` },
             {
               key: 'transition',
               header: 'Status Change',
               render: (h) => (
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {h.previous_status && (
-                    <span className="text-[11px] text-[#73857D]">{h.previous_status} →</span>
+                    <span className="text-[11px] text-[#94A3B8]">{h.previous_status} →</span>
                   )}
                   <Badge tone={statusTone(h.new_status)}>{h.new_status}</Badge>
                 </div>
               ),
             },
-            { key: 'assigned_to', header: 'Assigned Staff', cellClassName: 'text-xs text-[#4B5D55]', render: (h) => h.assigned_to || '—' },
-            { key: 'remarks', header: 'Remarks', cellClassName: 'text-xs text-[#374840]' },
-            { key: 'updated_by', header: 'Updated By', cellClassName: 'text-xs font-semibold text-[#12211B]' },
-            { key: 'created_at', header: 'Timestamp', align: 'right', cellClassName: 'text-[11px] text-[#61736B] tabular-nums whitespace-nowrap', render: (h) => formatDateTime(h.created_at) },
+            { key: 'assigned_to', header: 'Assigned Staff', cellClassName: 'text-xs text-[#94A3B8]', render: (h) => h.assigned_to || '—' },
+            { key: 'remarks', header: 'Remarks', cellClassName: 'text-xs text-[#E2E8F0]' },
+            { key: 'updated_by', header: 'Updated By', cellClassName: 'text-xs font-semibold text-[#F8FAFC]' },
+            { key: 'created_at', header: 'Timestamp', align: 'right', cellClassName: 'text-[11px] text-[#94A3B8] tabular-nums whitespace-nowrap', render: (h) => formatDateTime(h.created_at) },
           ]}
         />
       )}
@@ -845,7 +845,7 @@ export function ActionsPage() {
 
           <FormField label="Image Attachment (Optional · Local Preview)">
             <div className="space-y-2">
-              <label className="inline-flex items-center gap-2 rounded-xl border border-dashed border-[#B7E4C7] bg-[#EEF9F0]/60 hover:bg-[#EEF9F0] px-3.5 py-2 text-xs font-semibold text-[#1B4332] cursor-pointer transition-colors">
+              <label className="inline-flex items-center gap-2 rounded-xl border border-dashed border-[#A78BFA] bg-[#211A35]/60 hover:bg-[#211A35] px-3.5 py-2 text-xs font-semibold text-[#7C3AED] cursor-pointer transition-colors">
                 <ImageIcon className="w-4 h-4" aria-hidden="true" />
                 Attach Photo (max 2 MB)
                 <input
@@ -856,7 +856,7 @@ export function ActionsPage() {
                 />
               </label>
               {pendingImageUrl && (
-                <div className="relative inline-block rounded-xl overflow-hidden border border-[#DCE4DF]">
+                <div className="relative inline-block rounded-xl overflow-hidden border border-[#34344A]">
                   <img
                     src={pendingImageUrl}
                     alt="Attachment preview"
@@ -898,7 +898,7 @@ export function ActionsPage() {
           <img
             src={previewImage.url}
             alt={previewImage.title}
-            className="w-full max-h-[65vh] object-contain rounded-xl border border-[#E3E8E5] bg-[#F8FAF9]"
+            className="w-full max-h-[65vh] object-contain rounded-xl border border-[#29293E] bg-[#151525]"
           />
         )}
       </Modal>
@@ -913,7 +913,7 @@ export function ActionsPage() {
       >
         <form onSubmit={handleAssign} className="space-y-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#54675F] mb-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8] mb-2">
               Quick Staff Teams
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -924,8 +924,8 @@ export function ActionsPage() {
                   onClick={() => setAssignForm((p) => ({ ...p, assigned_to: staff }))}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
                     assignForm.assigned_to === staff
-                      ? 'bg-[#1B4332] text-white border-[#1B4332]'
-                      : 'bg-[#F8FAF9] text-[#374840] border-[#DCE4DF] hover:bg-[#EEF9F0]'
+                      ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                      : 'bg-[#151525] text-[#E2E8F0] border-[#34344A] hover:bg-[#211A35]'
                   }`}
                 >
                   {staff}
@@ -1014,25 +1014,25 @@ export function ActionsPage() {
         {loadingHistory ? (
           <LoadingState label="Loading history..." />
         ) : historyRows.length === 0 ? (
-          <p className="text-sm text-[#61736B]">No history entries logged yet.</p>
+          <p className="text-sm text-[#94A3B8]">No history entries logged yet.</p>
         ) : (
-          <ol className="relative border-l-2 border-[#B7E4C7] ml-2 space-y-5 pl-5">
+          <ol className="relative border-l-2 border-[#A78BFA] ml-2 space-y-5 pl-5">
             {historyRows.map((h) => (
               <li key={h.id} className="relative">
-                <span className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-[#1B4332] ring-4 ring-white" />
+                <span className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-[#7C3AED] ring-4 ring-white" />
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Badge tone={statusTone(h.new_status)}>{h.new_status}</Badge>
                     {h.previous_status && (
-                      <span className="text-[11px] text-[#73857D]">from {h.previous_status}</span>
+                      <span className="text-[11px] text-[#94A3B8]">from {h.previous_status}</span>
                     )}
                   </div>
-                  <span className="text-[11px] text-[#73857D] tabular-nums">
+                  <span className="text-[11px] text-[#94A3B8] tabular-nums">
                     {formatDateTime(h.created_at)}
                   </span>
                 </div>
-                <p className="text-xs text-[#2E4038] mt-1.5">{h.remarks}</p>
-                <p className="text-[11px] text-[#73857D] mt-0.5">
+                <p className="text-xs text-[#CBD5E1] mt-1.5">{h.remarks}</p>
+                <p className="text-[11px] text-[#94A3B8] mt-0.5">
                   By {h.updated_by}
                   {h.assigned_to ? ` · Staff: ${h.assigned_to}` : ''}
                 </p>

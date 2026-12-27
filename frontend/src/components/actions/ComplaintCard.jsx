@@ -18,9 +18,9 @@ import { cn } from '../../lib/utils.js';
 const CATEGORY_ICON_MAP = {
   'Water Leakage': { icon: Droplets, cls: 'bg-sky-50 text-sky-700' },
   'Lights Left ON': { icon: Lightbulb, cls: 'bg-amber-50 text-amber-700' },
-  'Fans Left ON': { icon: Fan, cls: 'bg-[#EEF9F0] text-[#1B4332]' },
-  'Waste Collection': { icon: Trash2, cls: 'bg-[#EEF9F0] text-[#2D6A4F]' },
-  'Other Resource Issues': { icon: HelpCircle, cls: 'bg-[#F2F5F3] text-[#4B5D55]' },
+  'Fans Left ON': { icon: Fan, cls: 'bg-[#211A35] text-[#7C3AED]' },
+  'Waste Collection': { icon: Trash2, cls: 'bg-[#211A35] text-[#7C3AED]' },
+  'Other Resource Issues': { icon: HelpCircle, cls: 'bg-[#1B1B30] text-[#94A3B8]' },
 };
 
 const TIMELINE_STEPS = ['Pending', 'In Progress', 'Resolved'];
@@ -40,18 +40,18 @@ function StatusTimeline({ status }) {
                   'w-2.5 h-2.5 rounded-full border-2 transition-colors',
                   reached
                     ? step === 'Resolved'
-                      ? 'bg-[#2D6A4F] border-[#1B4332]'
+                      ? 'bg-[#7C3AED] border-[#7C3AED]'
                       : step === 'In Progress'
                       ? 'bg-sky-500 border-sky-600'
                       : 'bg-amber-500 border-amber-600'
-                    : 'bg-white border-[#CBD8D1]',
-                  isCurrent && 'ring-2 ring-offset-1 ring-[#52B788]/50'
+                    : 'bg-white border-[#47475D]',
+                  isCurrent && 'ring-2 ring-offset-1 ring-[#3B82F6]/50'
                 )}
               />
               <span
                 className={cn(
                   'text-[9.5px] leading-none truncate max-w-full',
-                  isCurrent ? 'font-bold text-[#12211B]' : reached ? 'text-[#4B5D55] font-medium' : 'text-[#8A9B93]'
+                  isCurrent ? 'font-bold text-[#F8FAFC]' : reached ? 'text-[#94A3B8] font-medium' : 'text-[#64748B]'
                 )}
               >
                 {step}
@@ -61,7 +61,7 @@ function StatusTimeline({ status }) {
               <div
                 className={cn(
                   'h-0.5 flex-1 mx-1 -mt-3 rounded-full',
-                  i < currentIdx ? 'bg-[#2D6A4F]' : 'bg-[#DCE4DF]'
+                  i < currentIdx ? 'bg-[#7C3AED]' : 'bg-[#34344A]'
                 )}
               />
             )}
@@ -85,7 +85,7 @@ export function ComplaintCard({
   const CatIcon = catMeta.icon;
 
   return (
-    <Card className="flex flex-col justify-between gap-3.5 hover:border-[#B7E4C7] transition-colors">
+    <Card className="flex flex-col justify-between gap-3.5 hover:border-[#A78BFA] transition-colors">
       <div className="space-y-3">
         {/* Top Badges */}
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -93,7 +93,7 @@ export function ComplaintCard({
             <Badge tone={statusTone(c.status)} dot>{c.status}</Badge>
             <Badge tone={priorityTone(c.priority)} className="capitalize">{c.priority}</Badge>
           </div>
-          <span className="text-[11px] font-mono text-[#73857D]">#{c.id}</span>
+          <span className="text-[11px] font-mono text-[#94A3B8]">#{c.id}</span>
         </div>
 
         {/* Title & Category */}
@@ -102,13 +102,13 @@ export function ComplaintCard({
             <CatIcon className="w-4 h-4" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h3 className="text-[14.5px] font-bold text-[#12211B] leading-snug">{c.title}</h3>
-            <p className="text-[11px] font-semibold text-[#1B4332] mt-0.5">{catLabel}</p>
+            <h3 className="text-[14.5px] font-bold text-[#F8FAFC] leading-snug">{c.title}</h3>
+            <p className="text-[11px] font-semibold text-[#7C3AED] mt-0.5">{catLabel}</p>
           </div>
         </div>
 
         {c.description && (
-          <p className="text-xs text-[#54675F] leading-relaxed">{c.description}</p>
+          <p className="text-xs text-[#94A3B8] leading-relaxed">{c.description}</p>
         )}
 
         {/* Image Attachment Thumbnail (if attached locally) */}
@@ -116,7 +116,7 @@ export function ComplaintCard({
           <button
             type="button"
             onClick={() => onPreviewImage?.({ title: c.title, url: attachmentUrl })}
-            className="group relative w-full h-28 rounded-xl overflow-hidden border border-[#DCE4DF] bg-[#F5F7F6] block"
+            className="group relative w-full h-28 rounded-xl overflow-hidden border border-[#34344A] bg-[#0B0B14] block"
             title="Click to preview attached image"
           >
             <img
@@ -132,35 +132,35 @@ export function ComplaintCard({
 
         {/* Location & Staff Meta */}
         <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4B5D55]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#94A3B8]">
             <span className="inline-flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-[#73857D] shrink-0" />
+              <MapPin className="w-3.5 h-3.5 text-[#94A3B8] shrink-0" />
               <span className="truncate">{c.location}</span>
             </span>
           </div>
 
-          <div className="rounded-xl bg-[#F6F8F7] border border-[#E3E8E5] px-3 py-2 text-[11px] flex flex-wrap justify-between gap-2">
-            <span className="text-[#54675F]">
-              By <strong className="text-[#12211B]">{c.reported_by}</strong>
+          <div className="rounded-xl bg-[#1B1B30] border border-[#29293E] px-3 py-2 text-[11px] flex flex-wrap justify-between gap-2">
+            <span className="text-[#94A3B8]">
+              By <strong className="text-[#F8FAFC]">{c.reported_by}</strong>
             </span>
-            <span className="text-[#54675F]">
-              Staff: <strong className="text-[#12211B]">{c.assigned_to || 'Unassigned'}</strong>
+            <span className="text-[#94A3B8]">
+              Staff: <strong className="text-[#F8FAFC]">{c.assigned_to || 'Unassigned'}</strong>
             </span>
           </div>
         </div>
 
         {/* Complaint Status Timeline */}
-        <div className="rounded-xl border border-[#EDF1EF] bg-[#FAFBFB] px-3 py-2.5">
+        <div className="rounded-xl border border-[#25253A] bg-[#151525] px-3 py-2.5">
           <StatusTimeline status={c.status} />
         </div>
       </div>
 
       {/* Action Buttons */}
-      <div className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-[#EDF1EF]">
+      <div className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-[#25253A]">
         <button
           type="button"
           onClick={() => onAssign?.(c)}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D4DDD8] bg-white text-[11.5px] font-semibold text-[#2E4038] hover:bg-[#F5F7F6] transition-colors"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#34344A] bg-white text-[11.5px] font-semibold text-[#CBD5E1] hover:bg-[#0B0B14] transition-colors"
         >
           <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
           Assign
@@ -168,7 +168,7 @@ export function ComplaintCard({
         <button
           type="button"
           onClick={() => onUpdateStatus?.(c)}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#B7E4C7] bg-[#EEF9F0] text-[11.5px] font-semibold text-[#1B4332] hover:bg-[#D8F3DC] transition-colors"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#A78BFA] bg-[#211A35] text-[11.5px] font-semibold text-[#7C3AED] hover:bg-[#2E1F4D] transition-colors"
         >
           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
           Status
@@ -176,7 +176,7 @@ export function ComplaintCard({
         <button
           type="button"
           onClick={() => onOpenHistory?.(c)}
-          className="ml-auto inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#54675F] hover:text-[#1B4332] hover:bg-[#F2F5F3] transition-colors"
+          className="ml-auto inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#94A3B8] hover:text-[#7C3AED] hover:bg-[#1B1B30] transition-colors"
         >
           <History className="w-3.5 h-3.5" aria-hidden="true" />
           History

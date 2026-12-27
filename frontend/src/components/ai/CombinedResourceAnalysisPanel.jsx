@@ -67,11 +67,11 @@ export function CombinedResourceAnalysisPanel({
       }
     >
       <BarChart data={combinedByDept} barGap={4} accessibilityLayer>
-        <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-        <XAxis dataKey="dept" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
-        <YAxis tick={{ fill: '#61736B', fontSize: 11.5 }} axisLine={false} tickLine={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+        <XAxis dataKey="dept" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
+        <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
         <Tooltip
-          contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }}
+          contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }}
           formatter={(v, name) =>
             name === 'Water (÷10 L)'
               ? [`${formatNumber(v * 10)} L`, 'Water']
@@ -82,8 +82,8 @@ export function CombinedResourceAnalysisPanel({
         />
         <Legend wrapperStyle={{ fontSize: 12 }} />
         <Bar dataKey="electricity" name="Electricity (kWh)" fill="#D97706" radius={[5, 5, 0, 0]} maxBarSize={28} />
-        <Bar dataKey="waterScaled" name="Water (÷10 L)" fill="#0284C7" radius={[5, 5, 0, 0]} maxBarSize={28} />
-        <Bar dataKey="waste" name="Waste (kg)" fill={isDark ? '#52B788' : '#1B4332'} radius={[5, 5, 0, 0]} maxBarSize={28} />
+        <Bar dataKey="waterScaled" name="Water (÷10 L)" fill="#3B82F6" radius={[5, 5, 0, 0]} maxBarSize={28} />
+        <Bar dataKey="waste" name="Waste (kg)" fill={isDark ? '#3B82F6' : '#7C3AED'} radius={[5, 5, 0, 0]} maxBarSize={28} />
       </BarChart>
     </ChartCard>
   );

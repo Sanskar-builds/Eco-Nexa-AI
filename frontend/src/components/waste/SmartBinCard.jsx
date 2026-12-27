@@ -19,7 +19,7 @@ const TYPE_META = {
   Wet: {
     icon: Leaf,
     tone: 'emerald',
-    normalBar: 'from-[#1B4332] to-[#52B788]',
+    normalBar: 'from-[#7C3AED] to-[#3B82F6]',
   },
   Dry: {
     icon: Package,
@@ -29,7 +29,7 @@ const TYPE_META = {
   Recyclable: {
     icon: Recycle,
     tone: 'sky',
-    normalBar: 'from-[#0369A1] to-[#38BDF8]',
+    normalBar: 'from-[#2563EB] to-[#60A5FA]',
   },
 };
 
@@ -63,7 +63,7 @@ export function SmartBinCard({ bin, onCollect }) {
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-sm font-extrabold text-[#12211B] tracking-tight">
+            <span className="text-sm font-extrabold text-[#F8FAFC] tracking-tight">
               {bin.bin_code}
             </span>
             <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 border border-amber-300 px-1.5 py-0.5 text-[9.5px] font-bold text-amber-800">
@@ -71,7 +71,7 @@ export function SmartBinCard({ bin, onCollect }) {
               SIM
             </span>
           </div>
-          <p className="text-[11px] text-[#61736B] truncate mt-0.5">
+          <p className="text-[11px] text-[#94A3B8] truncate mt-0.5">
             {bin.department_code} · {bin.room_or_zone}
           </p>
         </div>
@@ -93,16 +93,16 @@ export function SmartBinCard({ bin, onCollect }) {
                 ? 'bg-rose-500 border-rose-600'
                 : isWarning
                 ? 'bg-amber-500 border-amber-600'
-                : 'bg-[#2D6A4F] border-[#1B4332]'
+                : 'bg-[#7C3AED] border-[#7C3AED]'
             )}
           />
           {/* Bin body with animated fill */}
-          <div className="relative w-14 h-24 rounded-b-xl rounded-t-sm border-2 border-[#C7D6CE] bg-[#F2F5F3] overflow-hidden shadow-inner">
+          <div className="relative w-14 h-24 rounded-b-xl rounded-t-sm border-2 border-[#47475D] bg-[#1B1B30] overflow-hidden shadow-inner">
             {[75, 50, 25].map((mark) => (
               <span
                 key={mark}
                 style={{ bottom: `${mark}%` }}
-                className="absolute right-0 w-2 h-px bg-[#61736B]/45 z-10 pointer-events-none"
+                className="absolute right-0 w-2 h-px bg-[#94A3B8]/45 z-10 pointer-events-none"
               />
             ))}
             <motion.div
@@ -115,7 +115,7 @@ export function SmartBinCard({ bin, onCollect }) {
               <span
                 className={cn(
                   'text-sm font-extrabold tabular-nums',
-                  pct > 45 ? 'text-white drop-shadow-sm' : 'text-[#12211B]'
+                  pct > 45 ? 'text-white drop-shadow-sm' : 'text-[#F8FAFC]'
                 )}
               >
                 {pct}%
@@ -127,7 +127,7 @@ export function SmartBinCard({ bin, onCollect }) {
         {/* Bin Metrics */}
         <div className="flex-1 min-w-0 space-y-2 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[#73857D] text-[10.5px] font-semibold uppercase">Status</span>
+            <span className="text-[#94A3B8] text-[10.5px] font-semibold uppercase">Status</span>
             {isOverflow ? (
               <Badge tone="rose" dot>Overflow Risk</Badge>
             ) : isWarning ? (
@@ -138,16 +138,16 @@ export function SmartBinCard({ bin, onCollect }) {
           </div>
 
           <div>
-            <p className="text-[10px] uppercase font-semibold text-[#73857D]">Estimated Load</p>
-            <p className="font-extrabold text-[#12211B] tabular-nums">
+            <p className="text-[10px] uppercase font-semibold text-[#94A3B8]">Estimated Load</p>
+            <p className="font-extrabold text-[#F8FAFC] tabular-nums">
               {formatNumber(estWeightKg, 1)}{' '}
-              <span className="font-normal text-[#61736B] text-[11px]">
+              <span className="font-normal text-[#94A3B8] text-[11px]">
                 / {bin.capacity_kg} kg
               </span>
             </p>
           </div>
 
-          <div className="flex items-center gap-1 text-[10.5px] text-[#61736B]">
+          <div className="flex items-center gap-1 text-[10.5px] text-[#94A3B8]">
             <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
             <span className="truncate">Emptied: {bin.last_emptied}</span>
           </div>
@@ -163,8 +163,8 @@ export function SmartBinCard({ bin, onCollect }) {
       )}
 
       {/* Collection Action Footer */}
-      <div className="pt-2.5 border-t border-[#EDF1EF] flex items-center justify-between gap-2">
-        <span className="text-[10.5px] text-[#73857D]">
+      <div className="pt-2.5 border-t border-[#25253A] flex items-center justify-between gap-2">
+        <span className="text-[10.5px] text-[#94A3B8]">
           {pct <= 10 ? 'Recently collected' : isOverflow ? 'Action required' : 'Normal schedule'}
         </span>
         <button
@@ -175,7 +175,7 @@ export function SmartBinCard({ bin, onCollect }) {
             'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-bold border transition-colors disabled:opacity-50',
             isOverflow
               ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-600'
-              : 'bg-[#EEF9F0] hover:bg-[#D8F3DC] text-[#1B4332] border-[#95D5B2]'
+              : 'bg-[#211A35] hover:bg-[#2E1F4D] text-[#7C3AED] border-[#C4B5FD]'
           )}
         >
           {pct <= 10 ? (

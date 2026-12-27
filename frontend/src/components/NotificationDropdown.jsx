@@ -17,7 +17,7 @@ import { cn } from '../lib/utils.js';
 const CAT_ICON = {
   electricity: { icon: Zap, cls: 'bg-amber-50 text-amber-700' },
   water: { icon: Droplets, cls: 'bg-sky-50 text-sky-700' },
-  waste: { icon: Recycle, cls: 'bg-[#EEF9F0] text-[#1B4332]' },
+  waste: { icon: Recycle, cls: 'bg-[#211A35] text-[#7C3AED]' },
   actions: { icon: ClipboardCheck, cls: 'bg-violet-50 text-violet-700' },
 };
 
@@ -37,7 +37,7 @@ export function NotificationDropdown() {
         <button
           type="button"
           aria-label="Notifications"
-          className="relative inline-flex items-center justify-center w-9 h-9 rounded-xl border bg-white border-[#E3E8E5] text-[#4B5D55] hover:bg-[#F5F7F6] hover:text-[#1B4332] data-[state=open]:bg-[#EEF9F0] data-[state=open]:border-[#B7E4C7] data-[state=open]:text-[#1B4332] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52B788]/50"
+          className="relative inline-flex items-center justify-center w-9 h-9 rounded-xl border bg-white border-[#29293E] text-[#94A3B8] hover:bg-[#0B0B14] hover:text-[#7C3AED] data-[state=open]:bg-[#211A35] data-[state=open]:border-[#A78BFA] data-[state=open]:text-[#7C3AED] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]/50"
         >
           <Bell className="w-[18px] h-[18px]" aria-hidden="true" />
           {unreadCount > 0 && (
@@ -52,13 +52,13 @@ export function NotificationDropdown() {
         <DropdownMenu.Content
           align="end"
           sideOffset={8}
-          className="animate-dropdown-in z-50 w-[360px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl border border-[#DCE4DF] shadow-[0_12px_32px_rgba(27,67,50,0.14)] overflow-hidden focus:outline-none"
+          className="animate-dropdown-in z-50 w-[360px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl border border-[#34344A] shadow-[0_12px_32px_rgba(124,58,237,0.14)] overflow-hidden focus:outline-none"
         >
           {/* Header */}
-          <div className="px-4 py-3 border-b border-[#EDF1EF] bg-[#F8FAF9] flex items-center justify-between gap-2">
+          <div className="px-4 py-3 border-b border-[#25253A] bg-[#151525] flex items-center justify-between gap-2">
             <div>
-              <p className="text-sm font-bold text-[#12211B]">Notifications</p>
-              <p className="text-[11px] text-[#61736B]">
+              <p className="text-sm font-bold text-[#F8FAFC]">Notifications</p>
+              <p className="text-[11px] text-[#94A3B8]">
                 {unreadCount > 0
                   ? `${unreadCount} unread notification${unreadCount > 1 ? 's' : ''}`
                   : 'All caught up!'}
@@ -68,7 +68,7 @@ export function NotificationDropdown() {
               <button
                 type="button"
                 onClick={markAllAsRead}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-[#1B4332] hover:bg-[#EEF9F0] transition-colors"
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-[#7C3AED] hover:bg-[#211A35] transition-colors"
               >
                 <CheckCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 Mark all read
@@ -77,14 +77,14 @@ export function NotificationDropdown() {
           </div>
 
           {/* List */}
-          <div className="max-h-[360px] overflow-y-auto divide-y divide-[#F0F4F2]">
+          <div className="max-h-[360px] overflow-y-auto divide-y divide-[#25253A]">
             {preview.length === 0 ? (
               <div className="px-4 py-9 text-center">
-                <div className="w-10 h-10 rounded-full bg-[#EEF9F0] text-[#1B4332] flex items-center justify-center mx-auto mb-2.5">
+                <div className="w-10 h-10 rounded-full bg-[#211A35] text-[#7C3AED] flex items-center justify-center mx-auto mb-2.5">
                   <CheckCircle2 className="w-5 h-5" />
                 </div>
-                <p className="text-xs font-semibold text-[#12211B]">No notifications yet</p>
-                <p className="text-[11px] text-[#61736B] mt-0.5">
+                <p className="text-xs font-semibold text-[#F8FAFC]">No notifications yet</p>
+                <p className="text-[11px] text-[#94A3B8] mt-0.5">
                   Live Socket.IO alerts and campus updates appear here.
                 </p>
               </div>
@@ -100,8 +100,8 @@ export function NotificationDropdown() {
                         if (!n.read) markAsRead(n.id);
                       }}
                       className={cn(
-                        'flex items-start gap-3 px-4 py-3 outline-none cursor-pointer data-[highlighted]:bg-[#F8FAF9] transition-colors',
-                        !n.read && 'bg-[#EEF9F0]/45'
+                        'flex items-start gap-3 px-4 py-3 outline-none cursor-pointer data-[highlighted]:bg-[#151525] transition-colors',
+                        !n.read && 'bg-[#211A35]/45'
                       )}
                     >
                       <div className={cn('w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5', meta.cls)}>
@@ -116,22 +116,22 @@ export function NotificationDropdown() {
                                 aria-label="Unread"
                               />
                             )}
-                            <p className={cn('text-xs truncate', n.read ? 'font-medium text-[#4B5D55]' : 'font-bold text-[#12211B]')}>
+                            <p className={cn('text-xs truncate', n.read ? 'font-medium text-[#94A3B8]' : 'font-bold text-[#F8FAFC]')}>
                               {n.title}
                             </p>
                           </div>
-                          <span className="text-[9.5px] text-[#73857D] tabular-nums shrink-0">
+                          <span className="text-[9.5px] text-[#94A3B8] tabular-nums shrink-0">
                             {formatDateTime(n.timestamp).split(',')[1]?.trim()}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#61736B] line-clamp-2 leading-snug">
+                        <p className="text-[11px] text-[#94A3B8] line-clamp-2 leading-snug">
                           {n.detail}
                         </p>
                         <div className="flex items-center gap-1.5 pt-0.5">
-                          <span className="text-[9.5px] uppercase font-bold text-[#73857D]">
+                          <span className="text-[9.5px] uppercase font-bold text-[#94A3B8]">
                             {n.category}
                           </span>
-                          <span className="text-[9px] font-bold px-1.5 rounded bg-white border border-[#E3E8E5] text-[#54675F]">
+                          <span className="text-[9px] font-bold px-1.5 rounded bg-white border border-[#29293E] text-[#94A3B8]">
                             {n.source === 'live' ? 'LIVE' : 'DEMO'}
                           </span>
                         </div>
@@ -144,11 +144,11 @@ export function NotificationDropdown() {
           </div>
 
           {/* Footer Link */}
-          <div className="px-4 py-2.5 border-t border-[#EDF1EF] bg-[#FAFBFB]">
+          <div className="px-4 py-2.5 border-t border-[#25253A] bg-[#151525]">
             <DropdownMenu.Item asChild>
               <Link
                 to="/notifications"
-                className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#1B4332] hover:text-[#2D6A4F] outline-none py-1"
+                className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#7C3AED] hover:text-[#7C3AED] outline-none py-1"
               >
                 View all notifications <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>

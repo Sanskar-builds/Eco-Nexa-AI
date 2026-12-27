@@ -4,22 +4,22 @@ export function LoadingState({ label = 'Loading campus data...' }) {
   return (
     <div className="flex flex-col items-center justify-center py-14 text-center">
       <Loader2 className="w-7 h-7 text-emerald-600 animate-spin mb-3" />
-      <p className="text-sm font-medium text-[#5B7469]">{label}</p>
+      <p className="text-sm font-medium text-[#94A3B8]">{label}</p>
     </div>
   );
 }
 
 export function EmptyState({ icon: Icon, title, description, action }) {
   return (
-    <div className="flex flex-col items-center justify-center py-12 px-4 text-center rounded-xl border border-dashed border-[#D3E0D8] bg-[#F8FBFA]">
+    <div className="flex flex-col items-center justify-center py-12 px-4 text-center rounded-xl border border-dashed border-[#34344A] bg-[#F8FBFA]">
       {Icon && (
-        <div className="w-11 h-11 rounded-2xl bg-white border border-[#E2EBE6] flex items-center justify-center text-[#647D72] mb-3 shadow-xs">
+        <div className="w-11 h-11 rounded-2xl bg-white border border-[#29293E] flex items-center justify-center text-[#94A3B8] mb-3 shadow-xs">
           <Icon className="w-5 h-5" />
         </div>
       )}
-      <p className="text-sm font-semibold text-[#0F241C]">{title}</p>
+      <p className="text-sm font-semibold text-[#F8FAFC]">{title}</p>
       {description && (
-        <p className="text-xs text-[#647D72] mt-1 max-w-sm">{description}</p>
+        <p className="text-xs text-[#94A3B8] mt-1 max-w-sm">{description}</p>
       )}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -68,10 +68,10 @@ export function FormField({ label, required, hint, children }) {
 }
 
 export const inputClass =
-  'w-full rounded-xl border border-[#D4DDD8] bg-white px-3.5 py-2 text-sm text-[#12211B] placeholder:text-[#8A9B93] focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]/25 focus:border-[#2D6A4F] transition-shadow';
+  'w-full rounded-xl border border-[#34344A] bg-white px-3.5 py-2 text-sm text-[#F8FAFC] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/25 focus:border-[#7C3AED] transition-shadow';
 
 export const primaryBtnClass =
-  'inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2D6A4F] active:bg-[#133124] focus:outline-none focus:ring-2 focus:ring-[#52B788]/50 transition-colors disabled:opacity-60';
+  'inline-flex items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7C3AED] active:bg-[#5B21B6] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/50 transition-colors disabled:opacity-60';
 
 export const secondaryBtnClass =
-  'inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-[#D4DDD8] px-4 py-2 text-sm font-semibold text-[#2E4038] hover:bg-[#F5F7F6] hover:border-[#B7E4C7] focus:outline-none focus:ring-2 focus:ring-[#52B788]/25 transition-colors disabled:opacity-60';
+  'inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-[#34344A] px-4 py-2 text-sm font-semibold text-[#CBD5E1] hover:bg-[#0B0B14] hover:border-[#A78BFA] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/25 transition-colors disabled:opacity-60';

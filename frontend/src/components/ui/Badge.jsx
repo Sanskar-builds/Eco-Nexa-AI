@@ -1,10 +1,10 @@
 const TONE_CLASSES = {
-  emerald: 'bg-[#EEF9F0] text-[#1B4332] border-[#B7E4C7]',
+  emerald: 'bg-[#211A35] text-[#7C3AED] border-[#A78BFA]',
   amber: 'bg-amber-50 text-amber-800 border-amber-200/80',
   sky: 'bg-sky-50 text-sky-700 border-sky-200/80',
   rose: 'bg-rose-50 text-rose-700 border-rose-200/80',
   violet: 'bg-violet-50 text-violet-700 border-violet-200/80',
-  slate: 'bg-[#F2F5F3] text-[#4B5D55] border-[#DCE4DF]',
+  slate: 'bg-[#1B1B30] text-[#94A3B8] border-[#34344A]',
 };
 
 export function Badge({ children, tone = 'slate', dot = false, className = '' }) {

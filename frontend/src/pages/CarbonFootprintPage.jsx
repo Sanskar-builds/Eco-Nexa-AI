@@ -231,50 +231,50 @@ export function CarbonFootprintPage() {
 
       {/* Environmental Impact Equivalent Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] !border-[#1B4332] text-white space-y-1.5">
+        <Card className="bg-gradient-to-br from-[#7C3AED] to-[#7C3AED] !border-[#7C3AED] text-white space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D8F3DC]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2E1F4D]">
               <Trees className="w-4 h-4" aria-hidden="true" /> Trees Needed to Offset
             </span>
             <span className="text-[9.5px] font-bold bg-amber-300/20 border border-amber-200/40 text-amber-100 rounded-full px-2 py-0.5">
               EST
             </span>
           </div>
-          <p className="text-3xl font-extrabold tabular-nums text-[#D8F3DC]">
+          <p className="text-3xl font-extrabold tabular-nums text-[#2E1F4D]">
             {formatNumber(metrics.treesYearly, 1)}
           </p>
-          <p className="text-[11px] text-[#D8F3DC]/75">
+          <p className="text-[11px] text-[#2E1F4D]/75">
             Mature trees/year equiv. (@ 21 kg CO₂/tree/yr)
           </p>
         </Card>
 
         <Card className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4B5D55]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#94A3B8]">
               <Car className="w-4 h-4 text-sky-600" aria-hidden="true" /> Driving Distance Equiv.
             </span>
             <EstimatePill label="EST" />
           </div>
-          <p className="text-3xl font-extrabold tabular-nums text-[#12211B]">
-            {formatNumber(metrics.carKm)} <span className="text-sm font-medium text-[#61736B]">km</span>
+          <p className="text-3xl font-extrabold tabular-nums text-[#F8FAFC]">
+            {formatNumber(metrics.carKm)} <span className="text-sm font-medium text-[#94A3B8]">km</span>
           </p>
-          <p className="text-[11px] text-[#61736B]">
+          <p className="text-[11px] text-[#94A3B8]">
             Approx. petrol car emissions (@ 0.192 kg CO₂e/km)
           </p>
         </Card>
 
         <Card className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4B5D55]">
-              <TrendingDown className="w-4 h-4 text-[#2D6A4F]" aria-hidden="true" /> Est. Potential Reduction
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#94A3B8]">
+              <TrendingDown className="w-4 h-4 text-[#7C3AED]" aria-hidden="true" /> Est. Potential Reduction
             </span>
             <EstimatePill label="UNVERIFIED" />
           </div>
-          <p className="text-3xl font-extrabold tabular-nums text-[#1B4332]">
+          <p className="text-3xl font-extrabold tabular-nums text-[#7C3AED]">
             −{formatNumber(totalPotentialReductionKg, 1)}{' '}
-            <span className="text-sm font-medium text-[#61736B]">kg</span>
+            <span className="text-sm font-medium text-[#94A3B8]">kg</span>
           </p>
-          <p className="text-[11px] text-[#61736B]">
+          <p className="text-[11px] text-[#94A3B8]">
             Combined potential — not measured or verified savings
           </p>
         </Card>
@@ -294,20 +294,20 @@ export function CarbonFootprintPage() {
           <AreaChart data={monthlyTrend} accessibilityLayer>
             <defs>
               <linearGradient id="co2TotalGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#2D6A4F" stopOpacity={0.35} />
-                <stop offset="95%" stopColor="#2D6A4F" stopOpacity={0.02} />
+                <stop offset="5%" stopColor="#7C3AED" stopOpacity={0.35} />
+                <stop offset="95%" stopColor="#7C3AED" stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-            <XAxis dataKey="month" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
-            <YAxis tick={{ fill: '#61736B', fontSize: 11 }} axisLine={false} tickLine={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+            <XAxis dataKey="month" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
+            <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
             <Tooltip
-              contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }}
+              contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }}
               formatter={(v, name) => [`${formatNumber(v, 1)} kg CO₂e (est.)`, name]}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Area type="monotone" dataKey="total" name="Est. Total CO₂e" stroke="#1B4332" strokeWidth={2.5} fill="url(#co2TotalGrad)" />
-            <Area type="monotone" dataKey="target" name="Target (−15% Est.)" stroke="#52B788" strokeWidth={2} strokeDasharray="5 4" fill="none" />
+            <Area type="monotone" dataKey="total" name="Est. Total CO₂e" stroke="#7C3AED" strokeWidth={2.5} fill="url(#co2TotalGrad)" />
+            <Area type="monotone" dataKey="target" name="Target (−15% Est.)" stroke="#3B82F6" strokeWidth={2} strokeDasharray="5 4" fill="none" />
           </AreaChart>
         </ChartCard>
 
@@ -321,16 +321,16 @@ export function CarbonFootprintPage() {
           action={<EstimatePill label="ESTIMATE" />}
         >
           <BarChart data={monthlyTrend} barGap={4} accessibilityLayer>
-            <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-            <XAxis dataKey="month" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
-            <YAxis tick={{ fill: '#61736B', fontSize: 11 }} axisLine={false} tickLine={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+            <XAxis dataKey="month" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
+            <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
             <Tooltip
-              contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }}
+              contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }}
               formatter={(v, name) => [`${formatNumber(v, 1)} kg CO₂e (est.)`, name]}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} />
             <Bar dataKey="electricity" name="Electricity CO₂e (est.)" fill="#D97706" radius={[5, 5, 0, 0]} maxBarSize={26} />
-            <Bar dataKey="waste" name="Waste CO₂e (est.)" fill={isDark ? '#52B788' : '#1B4332'} radius={[5, 5, 0, 0]} maxBarSize={26} />
+            <Bar dataKey="waste" name="Waste CO₂e (est.)" fill={isDark ? '#3B82F6' : '#7C3AED'} radius={[5, 5, 0, 0]} maxBarSize={26} />
           </BarChart>
         </ChartCard>
       </div>
@@ -349,17 +349,17 @@ export function CarbonFootprintPage() {
         action={<EstimatePill label="ESTIMATE" />}
       >
         <BarChart data={deptComparison} barGap={6} accessibilityLayer>
-          <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-          <XAxis dataKey="dept" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
-          <YAxis tick={{ fill: '#61736B', fontSize: 11 }} axisLine={false} tickLine={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+          <XAxis dataKey="dept" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
+          <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
           <Tooltip
-            contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }}
+            contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }}
             formatter={(v, name) => [`${formatNumber(v, 1)} kg CO₂e (est.)`, name]}
           />
           <Legend wrapperStyle={{ fontSize: 12 }} />
           <Bar dataKey="electricityCo2" name="Electricity CO₂e (est.)" fill="#D97706" radius={[5, 5, 0, 0]} maxBarSize={28} />
-          <Bar dataKey="wasteCo2" name="Waste CO₂e (est.)" fill={isDark ? '#849B91' : '#64748B'} radius={[5, 5, 0, 0]} maxBarSize={28} />
-          <Bar dataKey="netCo2" name="Net Footprint (est.)" fill={isDark ? '#52B788' : '#1B4332'} radius={[5, 5, 0, 0]} maxBarSize={28} />
+          <Bar dataKey="wasteCo2" name="Waste CO₂e (est.)" fill={isDark ? '#94A3B8' : '#64748B'} radius={[5, 5, 0, 0]} maxBarSize={28} />
+          <Bar dataKey="netCo2" name="Net Footprint (est.)" fill={isDark ? '#3B82F6' : '#7C3AED'} radius={[5, 5, 0, 0]} maxBarSize={28} />
         </BarChart>
       </ChartCard>
 
@@ -373,7 +373,7 @@ export function CarbonFootprintPage() {
           action={
             <Link
               to="/impact"
-              className="text-xs font-bold text-[#1B4332] hover:underline inline-flex items-center gap-1"
+              className="text-xs font-bold text-[#7C3AED] hover:underline inline-flex items-center gap-1"
             >
               Simulate &amp; Verify <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
@@ -383,7 +383,7 @@ export function CarbonFootprintPage() {
           {opportunities.map((opp) => (
             <div
               key={opp.id}
-              className="rounded-2xl border border-[#E3E8E5] bg-[#F8FAF9] p-4 flex flex-col justify-between gap-2.5"
+              className="rounded-2xl border border-[#29293E] bg-[#151525] p-4 flex flex-col justify-between gap-2.5"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
@@ -393,14 +393,14 @@ export function CarbonFootprintPage() {
                     </Badge>
                     <EstimatePill label="EST. POTENTIAL" />
                   </div>
-                  <h4 className="text-sm font-bold text-[#12211B]">{opp.title}</h4>
+                  <h4 className="text-sm font-bold text-[#F8FAFC]">{opp.title}</h4>
                 </div>
-                <span className="text-lg font-extrabold tabular-nums text-[#1B4332] shrink-0">
+                <span className="text-lg font-extrabold tabular-nums text-[#7C3AED] shrink-0">
                   −{formatNumber(opp.estCo2ReductionKg, 1)} kg
                 </span>
               </div>
-              <p className="text-xs text-[#54675F] leading-relaxed">{opp.action}</p>
-              <p className="text-[10.5px] text-[#73857D]">
+              <p className="text-xs text-[#94A3B8] leading-relaxed">{opp.action}</p>
+              <p className="text-[10.5px] text-[#94A3B8]">
                 Basis: {opp.potentialPct} (not verified reduction)
               </p>
             </div>
@@ -420,24 +420,24 @@ export function CarbonFootprintPage() {
         <div className="overflow-x-auto -mx-5 px-5">
           <table className="w-full text-xs border-collapse">
             <thead>
-              <tr className="bg-[#F6F8F7] border-y border-[#E3E8E5] text-left text-[10.5px] font-bold uppercase tracking-wider text-[#54675F]">
+              <tr className="bg-[#1B1B30] border-y border-[#29293E] text-left text-[10.5px] font-bold uppercase tracking-wider text-[#94A3B8]">
                 <th className="py-2.5 px-3">Source</th>
                 <th className="py-2.5 px-3">Category</th>
                 <th className="py-2.5 px-3">Emission Factor</th>
                 <th className="py-2.5 px-3">Basis / Note</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EFF3F1]">
+            <tbody className="divide-y divide-[#25253A]">
               {ASSUMPTION_ROWS.map((row) => (
                 <tr key={row.source}>
-                  <td className="py-2.5 px-3 font-bold text-[#12211B]">{row.source}</td>
+                  <td className="py-2.5 px-3 font-bold text-[#F8FAFC]">{row.source}</td>
                   <td className="py-2.5 px-3">
                     <Badge tone="slate">{row.category}</Badge>
                   </td>
-                  <td className="py-2.5 px-3 font-mono font-semibold text-[#1B4332] whitespace-nowrap">
+                  <td className="py-2.5 px-3 font-mono font-semibold text-[#7C3AED] whitespace-nowrap">
                     {row.factor}
                   </td>
-                  <td className="py-2.5 px-3 text-[#54675F]">{row.basis}</td>
+                  <td className="py-2.5 px-3 text-[#94A3B8]">{row.basis}</td>
                 </tr>
               ))}
             </tbody>

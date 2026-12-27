@@ -46,14 +46,14 @@ export function ToastContainer() {
               <Icon className="w-4 h-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-semibold text-[#0F241C]">{t.title}</p>
-              <p className="text-xs text-[#5B7469] mt-0.5 break-words">{t.message}</p>
+              <p className="text-[13px] font-semibold text-[#F8FAFC]">{t.title}</p>
+              <p className="text-xs text-[#94A3B8] mt-0.5 break-words">{t.message}</p>
             </div>
             <button
               type="button"
               onClick={() => dismissToast(t.id)}
               aria-label="Dismiss notification"
-              className="text-[#91A59C] hover:text-[#0F241C] p-0.5"
+              className="text-[#91A59C] hover:text-[#F8FAFC] p-0.5"
             >
               <X className="w-3.5 h-3.5" />
             </button>

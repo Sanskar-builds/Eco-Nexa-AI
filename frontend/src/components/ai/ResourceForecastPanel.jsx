@@ -30,8 +30,8 @@ export function ResourceForecastPanel({ forecast, source, loading = false }) {
         />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-2xl border border-[#E3E8E5] bg-[#F8FAF9] p-4 space-y-1.5">
-            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#54675F]">
+          <div className="rounded-2xl border border-[#29293E] bg-[#151525] p-4 space-y-1.5">
+            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#94A3B8]">
               <span className="inline-flex items-center gap-1.5">
                 <Zap className="w-4 h-4 text-amber-600" aria-hidden="true" />
                 Electricity Forecast
@@ -40,15 +40,15 @@ export function ResourceForecastPanel({ forecast, source, loading = false }) {
                 EST
               </span>
             </div>
-            <p className="text-2xl font-extrabold tabular-nums text-[#12211B]">
+            <p className="text-2xl font-extrabold tabular-nums text-[#F8FAFC]">
               {formatNumber(forecast.electricity_kwh_projected, 1)}{' '}
-              <span className="text-xs font-medium text-[#61736B]">kWh</span>
+              <span className="text-xs font-medium text-[#94A3B8]">kWh</span>
             </p>
-            <p className="text-[11px] text-[#61736B]">Estimated next-month demand</p>
+            <p className="text-[11px] text-[#94A3B8]">Estimated next-month demand</p>
           </div>
 
-          <div className="rounded-2xl border border-[#E3E8E5] bg-[#F8FAF9] p-4 space-y-1.5">
-            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#54675F]">
+          <div className="rounded-2xl border border-[#29293E] bg-[#151525] p-4 space-y-1.5">
+            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#94A3B8]">
               <span className="inline-flex items-center gap-1.5">
                 <Droplets className="w-4 h-4 text-sky-600" aria-hidden="true" />
                 Water Forecast
@@ -57,28 +57,28 @@ export function ResourceForecastPanel({ forecast, source, loading = false }) {
                 EST
               </span>
             </div>
-            <p className="text-2xl font-extrabold tabular-nums text-[#12211B]">
+            <p className="text-2xl font-extrabold tabular-nums text-[#F8FAFC]">
               {formatNumber(forecast.water_liters_projected, 1)}{' '}
-              <span className="text-xs font-medium text-[#61736B]">L</span>
+              <span className="text-xs font-medium text-[#94A3B8]">L</span>
             </p>
-            <p className="text-[11px] text-[#61736B]">Estimated next-month usage</p>
+            <p className="text-[11px] text-[#94A3B8]">Estimated next-month usage</p>
           </div>
 
-          <div className="rounded-2xl border border-[#E3E8E5] bg-[#EEF9F0]/60 p-4 space-y-1.5">
-            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#1B4332]">
+          <div className="rounded-2xl border border-[#29293E] bg-[#211A35]/60 p-4 space-y-1.5">
+            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#7C3AED]">
               <span className="inline-flex items-center gap-1.5">
-                <Recycle className="w-4 h-4 text-[#2D6A4F]" aria-hidden="true" />
+                <Recycle className="w-4 h-4 text-[#7C3AED]" aria-hidden="true" />
                 Recycling Target
               </span>
               <span className="text-[9.5px] font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded px-1.5 py-0.5">
                 EST
               </span>
             </div>
-            <p className="text-2xl font-extrabold tabular-nums text-[#1B4332]">
+            <p className="text-2xl font-extrabold tabular-nums text-[#7C3AED]">
               {formatNumber(forecast.waste_recycling_rate_target_pct, 1)}
-              <span className="text-xs font-medium text-[#61736B]">%</span>
+              <span className="text-xs font-medium text-[#94A3B8]">%</span>
             </p>
-            <p className="text-[11px] text-[#4B5D55]">Projected diversion target</p>
+            <p className="text-[11px] text-[#94A3B8]">Projected diversion target</p>
           </div>
         </div>
       )}

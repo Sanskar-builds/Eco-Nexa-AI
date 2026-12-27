@@ -51,10 +51,10 @@ function DevicePill({ icon: Icon, label, active, countText, isDark }) {
         active
           ? isDark
             ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
-            : 'bg-white/80 border-black/10 text-[#12211B]'
+            : 'bg-white/80 border-black/10 text-[#F8FAFC]'
           : isDark
           ? 'bg-black/25 border-white/10 text-[#8FA89C]'
-          : 'bg-black/5 border-black/5 text-[#61736B]'
+          : 'bg-black/5 border-black/5 text-[#94A3B8]'
       )}
       title={`${label}: ${countText} (${active ? 'ON' : 'OFF'})`}
     >
@@ -190,7 +190,7 @@ export function ElectricityRoomHeatmap() {
           </span>
           {/* Daily / Monthly toggle */}
           <div
-            className="inline-flex rounded-xl border border-[#D4DDD8] bg-[#F5F7F6] p-0.5"
+            className="inline-flex rounded-xl border border-[#34344A] bg-[#0B0B14] p-0.5"
             role="group"
             aria-label="Consumption comparison mode"
           >
@@ -200,8 +200,8 @@ export function ElectricityRoomHeatmap() {
               className={cn(
                 'rounded-lg px-3 py-1 text-xs font-bold transition-colors',
                 viewMode === 'daily'
-                  ? 'bg-[#1B4332] text-white shadow-sm'
-                  : 'text-[#4B5D55] hover:text-[#12211B]'
+                  ? 'bg-[#7C3AED] text-white shadow-sm'
+                  : 'text-[#94A3B8] hover:text-[#F8FAFC]'
               )}
             >
               Daily
@@ -212,8 +212,8 @@ export function ElectricityRoomHeatmap() {
               className={cn(
                 'rounded-lg px-3 py-1 text-xs font-bold transition-colors',
                 viewMode === 'monthly'
-                  ? 'bg-[#1B4332] text-white shadow-sm'
-                  : 'text-[#4B5D55] hover:text-[#12211B]'
+                  ? 'bg-[#7C3AED] text-white shadow-sm'
+                  : 'text-[#94A3B8] hover:text-[#F8FAFC]'
               )}
             >
               Monthly
@@ -223,15 +223,15 @@ export function ElectricityRoomHeatmap() {
       </div>
 
       {/* Filters Row: Department, Floor, Date */}
-      <div className="rounded-2xl border border-[#E3E8E5] bg-[#F8FAF9] p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl border border-[#29293E] bg-[#151525] p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
           <div className="inline-flex items-center gap-1.5">
-            <Building2 className="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" aria-hidden="true" />
+            <Building2 className="w-3.5 h-3.5 text-[#7C3AED] shrink-0" aria-hidden="true" />
             <select
               value={deptFilter}
               onChange={(e) => setDeptFilter(e.target.value)}
               aria-label="Heatmap department filter"
-              className="rounded-xl border border-[#D4DDD8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#12211B]"
+              className="rounded-xl border border-[#34344A] bg-white px-2.5 py-1.5 text-xs font-medium text-[#F8FAFC]"
             >
               <option value="">All Departments</option>
               {HEATMAP_DEPARTMENTS.map((d) => (
@@ -243,12 +243,12 @@ export function ElectricityRoomHeatmap() {
           </div>
 
           <div className="inline-flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" aria-hidden="true" />
+            <Layers className="w-3.5 h-3.5 text-[#7C3AED] shrink-0" aria-hidden="true" />
             <select
               value={floorFilter}
               onChange={(e) => setFloorFilter(e.target.value)}
               aria-label="Heatmap floor filter"
-              className="rounded-xl border border-[#D4DDD8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#12211B]"
+              className="rounded-xl border border-[#34344A] bg-white px-2.5 py-1.5 text-xs font-medium text-[#F8FAFC]"
             >
               <option value="">All Floors</option>
               {HEATMAP_FLOORS.map((fl) => (
@@ -260,14 +260,14 @@ export function ElectricityRoomHeatmap() {
           </div>
 
           <div className="inline-flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" aria-hidden="true" />
+            <Calendar className="w-3.5 h-3.5 text-[#7C3AED] shrink-0" aria-hidden="true" />
             <select
               value={HEATMAP_DATE_PRESETS.some((p) => p.value === dateFilter) ? dateFilter : 'custom'}
               onChange={(e) => {
                 if (e.target.value !== 'custom') setDateFilter(e.target.value);
               }}
               aria-label="Heatmap date preset"
-              className="rounded-xl border border-[#D4DDD8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#12211B]"
+              className="rounded-xl border border-[#34344A] bg-white px-2.5 py-1.5 text-xs font-medium text-[#F8FAFC]"
             >
               {HEATMAP_DATE_PRESETS.map((d) => (
                 <option key={d.value} value={d.value}>
@@ -285,7 +285,7 @@ export function ElectricityRoomHeatmap() {
                 if (e.target.value) setDateFilter(e.target.value);
               }}
               aria-label="Heatmap custom date"
-              className="rounded-xl border border-[#D4DDD8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#12211B]"
+              className="rounded-xl border border-[#34344A] bg-white px-2.5 py-1.5 text-xs font-medium text-[#F8FAFC]"
             />
           </div>
         </div>
@@ -293,7 +293,7 @@ export function ElectricityRoomHeatmap() {
         <button
           type="button"
           onClick={handleResetFilters}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#D4DDD8] bg-white hover:bg-[#EEF9F0] px-3 py-1.5 text-xs font-semibold text-[#2E4038] transition-colors shrink-0"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#34344A] bg-white hover:bg-[#211A35] px-3 py-1.5 text-xs font-semibold text-[#CBD5E1] transition-colors shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
           Reset
@@ -303,9 +303,9 @@ export function ElectricityRoomHeatmap() {
       {/* Color Intensity Legend */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-bold text-[#4B5D55]">Intensity (% of Baseline):</span>
+          <span className="font-bold text-[#94A3B8]">Intensity (% of Baseline):</span>
           {INTENSITY_LEVELS.map((lvl) => (
-            <span key={lvl.id} className="inline-flex items-center gap-1.5 text-[#54675F]">
+            <span key={lvl.id} className="inline-flex items-center gap-1.5 text-[#94A3B8]">
               <span
                 className="w-3 h-3 rounded border border-black/10 shrink-0"
                 style={{ backgroundColor: isDark ? lvl.swatchDark : lvl.swatch }}
@@ -314,7 +314,7 @@ export function ElectricityRoomHeatmap() {
             </span>
           ))}
         </div>
-        <span className="text-[#73857D]">
+        <span className="text-[#94A3B8]">
           {selectedDateMeta ? selectedDateMeta.note : `Simulated snapshot for ${dateFilter}`}
         </span>
       </div>
@@ -339,7 +339,7 @@ export function ElectricityRoomHeatmap() {
                   key={r.id}
                   type="button"
                   onClick={() => setSelectedRoomId(r.id)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#12211B] hover:border-rose-400 hover:shadow-sm transition-all"
+                  className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#F8FAFC] hover:border-rose-400 hover:shadow-sm transition-all"
                 >
                   <span className="w-2 h-2 rounded-full bg-rose-500 animate-eco-pulse shrink-0" />
                   <span>
@@ -370,14 +370,14 @@ export function ElectricityRoomHeatmap() {
             return (
               <div
                 key={dept.code}
-                className="rounded-2xl border border-[#E3E8E5] bg-[#FAFBFB] p-4 space-y-3"
+                className="rounded-2xl border border-[#29293E] bg-[#151525] p-4 space-y-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center justify-center rounded-lg bg-[#1B4332] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                    <span className="inline-flex items-center justify-center rounded-lg bg-[#7C3AED] px-2.5 py-0.5 text-[11px] font-bold text-white">
                       {dept.code}
                     </span>
-                    <h4 className="text-sm font-bold text-[#12211B]">{dept.name}</h4>
+                    <h4 className="text-sm font-bold text-[#F8FAFC]">{dept.name}</h4>
                     <Badge tone="slate">{dept.rooms.length} rooms</Badge>
                     {dept.highCount > 0 && (
                       <Badge tone="rose" dot>
@@ -386,13 +386,13 @@ export function ElectricityRoomHeatmap() {
                     )}
                   </div>
                   <div className="flex items-center gap-2 text-xs">
-                    <span className="text-[#61736B]">
+                    <span className="text-[#94A3B8]">
                       {viewMode === 'daily' ? 'Daily' : 'Monthly'} total:
                     </span>
-                    <span className="font-bold tabular-nums text-[#12211B]">
+                    <span className="font-bold tabular-nums text-[#F8FAFC]">
                       {formatNumber(dept.totalKwh, viewMode === 'daily' ? 1 : 0)} kWh
                     </span>
-                    <span className="text-[11px] font-semibold tabular-nums text-[#4B5D55]">
+                    <span className="text-[11px] font-semibold tabular-nums text-[#94A3B8]">
                       ({deptPct}% of baseline)
                     </span>
                   </div>
@@ -415,7 +415,7 @@ export function ElectricityRoomHeatmap() {
                         type="button"
                         onClick={() => setSelectedRoomId(room.id)}
                         style={tileStyle}
-                        className="group text-left rounded-2xl border p-3.5 transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                        className="group text-left rounded-2xl border p-3.5 transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
@@ -486,13 +486,13 @@ export function ElectricityRoomHeatmap() {
 
       {/* Daily / Monthly Comparison BarChart */}
       {comparisonData.length > 0 && (
-        <div className="rounded-2xl border border-[#E3E8E5] bg-white p-4 space-y-3">
+        <div className="rounded-2xl border border-[#29293E] bg-white p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h4 className="text-sm font-bold text-[#12211B]">
+              <h4 className="text-sm font-bold text-[#F8FAFC]">
                 {viewMode === 'daily' ? 'Daily' : 'Monthly'} Room Comparison (Actual vs Previous vs Baseline)
               </h4>
-              <p className="text-xs text-[#61736B]">
+              <p className="text-xs text-[#94A3B8]">
                 Simulated comparison showing up to 10 rooms matching current filters
               </p>
             </div>
@@ -501,21 +501,21 @@ export function ElectricityRoomHeatmap() {
           <div className="w-full h-[265px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={comparisonData} barGap={3} accessibilityLayer>
-                <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: '#4B5D55', fontSize: 10 }}
-                  axisLine={{ stroke: '#E3E8E5' }}
+                  tick={{ fill: '#94A3B8', fontSize: 10 }}
+                  axisLine={{ stroke: '#29293E' }}
                   tickLine={false}
                 />
-                <YAxis tick={{ fill: '#61736B', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }} />
+                <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="baseline" name="Baseline (kWh)" fill="#CBD8D1" radius={[4, 4, 0, 0]} maxBarSize={20} />
+                <Bar dataKey="baseline" name="Baseline (kWh)" fill="#47475D" radius={[4, 4, 0, 0]} maxBarSize={20} />
                 <Bar
                   dataKey="previous"
                   name={viewMode === 'daily' ? 'Prev Day (kWh)' : 'Prev Month (kWh)'}
-                  fill="#74C69D"
+                  fill="#8B5CF6"
                   radius={[4, 4, 0, 0]}
                   maxBarSize={20}
                 />
@@ -534,7 +534,7 @@ export function ElectricityRoomHeatmap() {
                           ? '#DC2626'
                           : entry.ratio >= 1.12
                           ? '#EA580C'
-                          : '#2D6A4F'
+                          : '#7C3AED'
                       }
                     />
                   ))}
@@ -565,10 +565,10 @@ export function ElectricityRoomHeatmap() {
                 {getIntensityLevel(viewMode === 'daily' ? selectedRoom.daily_ratio : selectedRoom.monthly_ratio).label}
               </Badge>
               <Badge tone="amber">Simulated Telemetry</Badge>
-              <span className="inline-flex items-center gap-1 text-[#54675F] ml-auto">
+              <span className="inline-flex items-center gap-1 text-[#94A3B8] ml-auto">
                 <Users className="w-3.5 h-3.5" /> {selectedRoom.occupancy}
               </span>
-              <span className="inline-flex items-center gap-1 text-[#54675F]">
+              <span className="inline-flex items-center gap-1 text-[#94A3B8]">
                 <Clock className="w-3.5 h-3.5" /> Peak: {selectedRoom.peak_hour}
               </span>
             </div>
@@ -582,7 +582,7 @@ export function ElectricityRoomHeatmap() {
 
             {/* Fan, Light & Device ON/OFF State Cards */}
             <div>
-              <h5 className="text-xs font-bold uppercase tracking-wider text-[#54675F] mb-2.5">
+              <h5 className="text-xs font-bold uppercase tracking-wider text-[#94A3B8] mb-2.5">
                 Live Relay States (Fan, Light &amp; Devices)
               </h5>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -599,19 +599,19 @@ export function ElectricityRoomHeatmap() {
                       className={cn(
                         'rounded-xl border p-3.5 flex flex-col gap-2',
                         isOn
-                          ? 'bg-[#EEF9F0]/70 border-[#B7E4C7]'
-                          : 'bg-[#F8FAF9] border-[#E3E8E5]'
+                          ? 'bg-[#211A35]/70 border-[#A78BFA]'
+                          : 'bg-[#151525] border-[#29293E]'
                       )}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#12211B] min-w-0">
-                          <Icon className={cn('w-4 h-4 shrink-0', isOn ? 'text-[#2D6A4F]' : 'text-[#73857D]')} />
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F8FAFC] min-w-0">
+                          <Icon className={cn('w-4 h-4 shrink-0', isOn ? 'text-[#7C3AED]' : 'text-[#94A3B8]')} />
                           <span className="truncate">{item.label}</span>
                         </span>
                         <Badge tone={isOn ? 'emerald' : 'slate'}>{item.data.state}</Badge>
                       </div>
-                      <p className="text-lg font-extrabold tabular-nums text-[#12211B]">
-                        {item.data.on} <span className="text-xs font-semibold text-[#61736B]">/ {item.data.total} active</span>
+                      <p className="text-lg font-extrabold tabular-nums text-[#F8FAFC]">
+                        {item.data.on} <span className="text-xs font-semibold text-[#94A3B8]">/ {item.data.total} active</span>
                       </p>
                     </div>
                   );
@@ -640,9 +640,9 @@ export function ElectricityRoomHeatmap() {
                 const deltaPct = stat.prev > 0 ? ((stat.actual - stat.prev) / stat.prev) * 100 : 0;
                 const up = deltaPct > 0;
                 return (
-                  <div key={stat.title} className="rounded-xl border border-[#E3E8E5] bg-[#F8FAF9] p-3.5 space-y-1.5">
+                  <div key={stat.title} className="rounded-xl border border-[#29293E] bg-[#151525] p-3.5 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#4B5D55]">{stat.title}</span>
+                      <span className="text-xs font-bold text-[#94A3B8]">{stat.title}</span>
                       <span
                         className={cn(
                           'inline-flex items-center gap-0.5 text-[11px] font-bold tabular-nums',
@@ -654,11 +654,11 @@ export function ElectricityRoomHeatmap() {
                         {deltaPct.toFixed(1)}% vs prev
                       </span>
                     </div>
-                    <p className="text-2xl font-extrabold tabular-nums text-[#12211B] flex items-baseline gap-1">
+                    <p className="text-2xl font-extrabold tabular-nums text-[#F8FAFC] flex items-baseline gap-1">
                       <Zap className="w-4 h-4 text-amber-600 self-center" />
-                      {formatNumber(stat.actual, 1)} <span className="text-xs font-semibold text-[#61736B]">{stat.unit}</span>
+                      {formatNumber(stat.actual, 1)} <span className="text-xs font-semibold text-[#94A3B8]">{stat.unit}</span>
                     </p>
-                    <p className="text-[11px] text-[#61736B] tabular-nums">
+                    <p className="text-[11px] text-[#94A3B8] tabular-nums">
                       Baseline: {formatNumber(stat.baseline, 1)} {stat.unit} · Previous: {formatNumber(stat.prev, 1)} {stat.unit}
                     </p>
                   </div>
@@ -668,32 +668,32 @@ export function ElectricityRoomHeatmap() {
 
             {/* Dual Mini Charts: Daily & Monthly Comparison */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-[#E3E8E5] bg-white p-3">
-                <p className="text-xs font-bold text-[#12211B] mb-2">Daily Comparison (kWh)</p>
+              <div className="rounded-xl border border-[#29293E] bg-white p-3">
+                <p className="text-xs font-bold text-[#F8FAFC] mb-2">Daily Comparison (kWh)</p>
                 <div className="w-full h-[160px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={modalComparisonChart} accessibilityLayer>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-                      <XAxis dataKey="period" tick={{ fill: '#4B5D55', fontSize: 10.5 }} axisLine={false} tickLine={false} />
-                      <YAxis tick={{ fill: '#61736B', fontSize: 10 }} axisLine={false} tickLine={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+                      <XAxis dataKey="period" tick={{ fill: '#94A3B8', fontSize: 10.5 }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fill: '#94A3B8', fontSize: 10 }} axisLine={false} tickLine={false} />
                       <Tooltip contentStyle={{ borderRadius: 10, fontSize: 11 }} />
-                      <Bar dataKey="baseline" name="Baseline" fill="#CBD8D1" radius={[4, 4, 0, 0]} maxBarSize={32} />
-                      <Bar dataKey="actual" name="Actual" fill="#2D6A4F" radius={[4, 4, 0, 0]} maxBarSize={32} />
+                      <Bar dataKey="baseline" name="Baseline" fill="#47475D" radius={[4, 4, 0, 0]} maxBarSize={32} />
+                      <Bar dataKey="actual" name="Actual" fill="#7C3AED" radius={[4, 4, 0, 0]} maxBarSize={32} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#E3E8E5] bg-white p-3">
-                <p className="text-xs font-bold text-[#12211B] mb-2">Monthly Comparison (kWh)</p>
+              <div className="rounded-xl border border-[#29293E] bg-white p-3">
+                <p className="text-xs font-bold text-[#F8FAFC] mb-2">Monthly Comparison (kWh)</p>
                 <div className="w-full h-[160px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={modalMonthlyChart} accessibilityLayer>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-                      <XAxis dataKey="period" tick={{ fill: '#4B5D55', fontSize: 10.5 }} axisLine={false} tickLine={false} />
-                      <YAxis tick={{ fill: '#61736B', fontSize: 10 }} axisLine={false} tickLine={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+                      <XAxis dataKey="period" tick={{ fill: '#94A3B8', fontSize: 10.5 }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fill: '#94A3B8', fontSize: 10 }} axisLine={false} tickLine={false} />
                       <Tooltip contentStyle={{ borderRadius: 10, fontSize: 11 }} />
-                      <Bar dataKey="baseline" name="Baseline" fill="#CBD8D1" radius={[4, 4, 0, 0]} maxBarSize={32} />
+                      <Bar dataKey="baseline" name="Baseline" fill="#47475D" radius={[4, 4, 0, 0]} maxBarSize={32} />
                       <Bar dataKey="actual" name="Actual" fill="#D97706" radius={[4, 4, 0, 0]} maxBarSize={32} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -701,7 +701,7 @@ export function ElectricityRoomHeatmap() {
               </div>
             </div>
 
-            <div className="text-[11px] text-[#73857D] flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EDF1EF]">
+            <div className="text-[11px] text-[#94A3B8] flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#25253A]">
               <span>Last updated: {selectedRoom.last_updated}</span>
               <span>Simulated sensor data — ready for live relay API integration</span>
             </div>

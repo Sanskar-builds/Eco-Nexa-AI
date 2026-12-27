@@ -46,20 +46,20 @@ export function AiSuggestionsPanel({ data, loading, error, onRetry }) {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] p-6 text-white flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#7C3AED] p-6 text-white flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <EngineBadge source={data.source} />
             <EstimateBadge label="Advisory · Verify Before Acting" />
           </div>
           <h2 className="text-xl font-bold tracking-tight">Resource-Saving AI Suggestions</h2>
-          <p className="text-sm text-[#D8F3DC]/80 mt-1 max-w-2xl">
+          <p className="text-sm text-[#2E1F4D]/80 mt-1 max-w-2xl">
             {data.summary ||
               `Generated from live campus telemetry. Leading department: ${data.top_department || 'N/A'}. Open complaints: ${data.pending_complaints_count ?? 0}.`}
           </p>
         </div>
         <div className="rounded-xl bg-white/10 border border-white/15 px-4 py-3 text-center shrink-0">
-          <p className="text-[10.5px] text-[#D8F3DC]/80 uppercase font-semibold">Suggestions</p>
+          <p className="text-[10.5px] text-[#2E1F4D]/80 uppercase font-semibold">Suggestions</p>
           <p className="text-2xl font-extrabold tabular-nums">
             {data.recommendations?.length || 0}
           </p>
@@ -86,10 +86,10 @@ export function AiSuggestionsPanel({ data, loading, error, onRetry }) {
             {data.recommendations.map((rec, i) => (
               <div
                 key={i}
-                className="flex flex-col justify-between gap-3 rounded-2xl bg-[#F6FAF8] border border-[#E3E8E5] p-4 hover:border-[#2D6A4F]/50 transition-colors"
+                className="flex flex-col justify-between gap-3 rounded-2xl bg-[#151525] border border-[#29293E] p-4 hover:border-[#7C3AED]/50 transition-colors"
               >
                 <div className="flex items-start gap-3">
-                  <span className="w-7 h-7 rounded-lg bg-[#1B4332] text-[#D8F3DC] text-xs font-bold flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-lg bg-[#7C3AED] text-[#2E1F4D] text-xs font-bold flex items-center justify-center shrink-0">
                     {i + 1}
                   </span>
                   <div className="space-y-1.5 min-w-0">
@@ -99,14 +99,14 @@ export function AiSuggestionsPanel({ data, loading, error, onRetry }) {
                         Backend Suggestion
                       </Badge>
                     </div>
-                    <p className="text-[13px] text-[#12211B] leading-relaxed">{rec}</p>
+                    <p className="text-[13px] text-[#F8FAFC] leading-relaxed">{rec}</p>
                   </div>
                 </div>
-                <div className="pt-2 border-t border-[#E3E8E5] flex items-center justify-between text-[11px]">
-                  <span className="text-[#73857D]">Estimate · Unverified</span>
+                <div className="pt-2 border-t border-[#29293E] flex items-center justify-between text-[11px]">
+                  <span className="text-[#94A3B8]">Estimate · Unverified</span>
                   <Link
                     to="/actions"
-                    className="inline-flex items-center gap-1 font-bold text-[#1B4332] hover:underline"
+                    className="inline-flex items-center gap-1 font-bold text-[#7C3AED] hover:underline"
                   >
                     Create Action <ArrowRight className="w-3 h-3" aria-hidden="true" />
                   </Link>

@@ -35,8 +35,8 @@ function ShellRoute({ children }) {
             <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center mx-auto mb-4">
               <ShieldAlert className="w-6 h-6" />
             </div>
-            <h2 className="text-lg font-bold text-[#12211B]">Restricted Workspace</h2>
-            <p className="text-sm text-[#54675F] mt-2 leading-relaxed">
+            <h2 className="text-lg font-bold text-[#F8FAFC]">Restricted Workspace</h2>
+            <p className="text-sm text-[#94A3B8] mt-2 leading-relaxed">
               You are signed in as <strong>{roleCfg.label}</strong>. This section is outside your assigned department permissions.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

@@ -42,7 +42,7 @@ export function DataTable({
         <div className={`overflow-auto -mx-5 px-5 ${fillHeight ? 'flex-1 min-h-0' : ''}`}>
           <table className="w-full text-sm border-collapse">
             <thead>
-              <tr className="bg-[#F6F8F7] border-y border-[#E3E8E5] text-left text-[11px] font-bold uppercase tracking-wider text-[#54675F]">
+              <tr className="bg-[#1B1B30] border-y border-[#29293E] text-left text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
                 {columns.map((col, idx) => (
                   <th
                     key={col.key || idx}
@@ -59,12 +59,12 @@ export function DataTable({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EFF3F1]">
+            <tbody className="divide-y divide-[#25253A]">
               {rows.map((row, rowIndex) => {
                 const key = row[keyField] ?? rowIndex;
                 const extraRowClass = rowClassName
                   ? rowClassName(row)
-                  : 'hover:bg-[#F8FAF9]';
+                  : 'hover:bg-[#151525]';
                 return (
                   <tr
                     key={key}

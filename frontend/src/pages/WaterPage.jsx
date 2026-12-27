@@ -232,8 +232,8 @@ export function WaterPage() {
   return (
     <div className="space-y-6">
       {/* Live API Status Bar */}
-      <div className="rounded-2xl border border-[#B7E4C7] bg-[#EEF9F0] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 text-xs text-[#1B4332]">
+      <div className="rounded-2xl border border-[#A78BFA] bg-[#211A35] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 text-xs text-[#7C3AED]">
           <Badge tone="emerald" dot>Live Backend API</Badge>
           <span className="font-medium">
             Powered by <code className="font-mono">/api/water</code>, <code className="font-mono">/api/water/tanks</code>, <code className="font-mono">/api/water/leakages</code> &amp; Socket.IO <code className="font-mono">iot:water</code>.
@@ -281,14 +281,14 @@ export function WaterPage() {
       <Card padding="p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B4332]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7C3AED]">
               <Filter className="w-3.5 h-3.5" /> Filters
             </span>
             <select
               value={deptFilter}
               onChange={(e) => setDeptFilter(e.target.value)}
               aria-label="Filter by department"
-              className="rounded-xl border border-[#D4DDD8] bg-white px-3 py-1.5 text-xs font-medium text-[#12211B]"
+              className="rounded-xl border border-[#34344A] bg-white px-3 py-1.5 text-xs font-medium text-[#F8FAFC]"
             >
               <option value="">All Departments</option>
               {departments.map((d) => (
@@ -297,7 +297,7 @@ export function WaterPage() {
                 </option>
               ))}
             </select>
-            <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#D4DDD8] bg-white text-xs font-semibold text-[#2E4038] cursor-pointer hover:bg-[#F8FAF9]">
+            <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#34344A] bg-white text-xs font-semibold text-[#CBD5E1] cursor-pointer hover:bg-[#151525]">
               <input
                 type="checkbox"
                 checked={leakageOnly}
@@ -313,7 +313,7 @@ export function WaterPage() {
               setDeptFilter('');
               setLeakageOnly(false);
             }}
-            className="rounded-xl border border-[#D4DDD8] bg-[#F8FAF9] hover:bg-[#EEF9F0] px-3 py-1.5 text-xs font-semibold text-[#2E4038]"
+            className="rounded-xl border border-[#34344A] bg-[#151525] hover:bg-[#211A35] px-3 py-1.5 text-xs font-semibold text-[#CBD5E1]"
           >
             Reset Filters
           </button>
@@ -341,7 +341,7 @@ export function WaterPage() {
             icon={Droplets}
             rows={records}
             metrics={[
-              { key: 'liters_consumed', label: 'Consumed (L)', color: '#0284C7', previousColor: '#7DD3FC' },
+              { key: 'liters_consumed', label: 'Consumed (L)', color: '#3B82F6', previousColor: '#93C5FD' },
               { key: 'liters_wasted', label: 'Wasted (L)', color: '#E11D48', previousColor: '#FDA4AF' },
             ]}
             loading={loading}
@@ -352,10 +352,10 @@ export function WaterPage() {
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-bold text-[#12211B]">
+                <h2 className="text-sm font-bold text-[#F8FAFC]">
                   Animated Water Tank Monitoring
                 </h2>
-                <p className="text-xs text-[#61736B]">
+                <p className="text-xs text-[#94A3B8]">
                   Animates only when level data changes — click <span className="font-semibold">−10% / +10%</span> to preview transitions or <span className="font-semibold">History</span> for trends
                 </p>
               </div>
@@ -366,15 +366,15 @@ export function WaterPage() {
                   disabled={!socketConnected && liveWaterTanks.length === 0}
                   className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-bold border transition-colors ${
                     streamMode
-                      ? 'bg-[#1B4332] text-white border-[#1B4332]'
-                      : 'bg-white text-[#1B4332] border-[#B7E4C7] hover:bg-[#EEF9F0]'
+                      ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                      : 'bg-white text-[#7C3AED] border-[#A78BFA] hover:bg-[#211A35]'
                   }`}
                   title="Switch between REST API snapshot and live 10s Socket.IO water-live-data stream"
                 >
-                  <Radio className={`w-3 h-3 ${streamMode ? 'animate-pulse text-[#95D5B2]' : ''}`} />
+                  <Radio className={`w-3 h-3 ${streamMode ? 'animate-pulse text-[#C4B5FD]' : ''}`} />
                   {streamMode ? '10s Live Stream ON' : 'Use 10s Live Stream'}
                 </button>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF9F0] border border-[#B7E4C7] px-2.5 py-1 text-[10.5px] font-bold text-[#1B4332]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#211A35] border border-[#A78BFA] px-2.5 py-1 text-[10.5px] font-bold text-[#7C3AED]">
                   <Radio className="w-3 h-3" />
                   LIVE: Level, Used &amp; Leaks
                 </span>
@@ -442,10 +442,10 @@ export function WaterPage() {
               emptyDescription="Clear filters or log a tank reading."
             >
               <BarChart data={deptChartData} barGap={6} accessibilityLayer>
-                <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-                <XAxis dataKey="code" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
-                <YAxis tick={{ fill: '#61736B', fontSize: 11.5 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+                <XAxis dataKey="code" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
+                <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="consumed" name="Consumed (L)" fill={RESOURCE_CHART_COLORS.water} radius={[6, 6, 0, 0]} maxBarSize={36} />
                 <Bar dataKey="wasted" name="Wasted (L)" fill={RESOURCE_CHART_COLORS.danger} radius={[6, 6, 0, 0]} maxBarSize={36} />
@@ -471,7 +471,7 @@ export function WaterPage() {
                   {leakages.map((a) => (
                     <div key={a.id} className="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5">
                       <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="text-xs font-bold text-[#12211B]">
+                        <span className="text-xs font-bold text-[#F8FAFC]">
                           {a.department_code} · {a.tank_name}
                         </span>
                         <Badge tone="rose" dot>Leakage</Badge>
@@ -494,16 +494,16 @@ export function WaterPage() {
             iconTone="sky"
             rows={records}
             loading={loading}
-            rowClassName={(r) => (r.leakage_detected ? 'bg-rose-50/45 hover:bg-rose-50/70' : 'hover:bg-[#F8FAF9]')}
+            rowClassName={(r) => (r.leakage_detected ? 'bg-rose-50/45 hover:bg-rose-50/70' : 'hover:bg-[#151525]')}
             emptyTitle="No water readings found"
             emptyDescription="Clear filters or log a new tank reading."
             columns={[
-              { key: 'tank_name', header: 'Tank', cellClassName: 'font-semibold text-[#12211B]' },
-              { key: 'department_code', header: 'Department', cellClassName: 'text-xs text-[#4B5D55]', render: (r) => `${r.department_code} — ${r.department_name}` },
-              { key: 'record_date', header: 'Date', cellClassName: 'text-xs text-[#54675F]', render: (r) => formatDate(r.record_date) },
+              { key: 'tank_name', header: 'Tank', cellClassName: 'font-semibold text-[#F8FAFC]' },
+              { key: 'department_code', header: 'Department', cellClassName: 'text-xs text-[#94A3B8]', render: (r) => `${r.department_code} — ${r.department_name}` },
+              { key: 'record_date', header: 'Date', cellClassName: 'text-xs text-[#94A3B8]', render: (r) => formatDate(r.record_date) },
               { key: 'tank_level_percent', header: 'Level', align: 'right', cellClassName: 'font-semibold tabular-nums', render: (r) => `${r.tank_level_percent}%` },
-              { key: 'liters_consumed', header: 'Consumed', align: 'right', cellClassName: 'font-bold tabular-nums text-[#12211B]', render: (r) => `${formatNumber(r.liters_consumed)} L` },
-              { key: 'liters_wasted', header: 'Wasted', align: 'right', render: (r) => <span className={`tabular-nums font-semibold ${r.leakage_detected ? 'text-rose-600' : 'text-[#54675F]'}`}>{formatNumber(r.liters_wasted)} L</span> },
+              { key: 'liters_consumed', header: 'Consumed', align: 'right', cellClassName: 'font-bold tabular-nums text-[#F8FAFC]', render: (r) => `${formatNumber(r.liters_consumed)} L` },
+              { key: 'liters_wasted', header: 'Wasted', align: 'right', render: (r) => <span className={`tabular-nums font-semibold ${r.leakage_detected ? 'text-rose-600' : 'text-[#94A3B8]'}`}>{formatNumber(r.liters_wasted)} L</span> },
               { key: 'status', header: 'Status', render: (r) => r.leakage_detected ? <Badge tone="rose" dot>Leakage</Badge> : <Badge tone="emerald" dot>Normal</Badge> },
             ]}
           />
@@ -558,7 +558,7 @@ export function WaterPage() {
               max="100"
               value={form.tank_level_percent}
               onChange={(e) => setForm({ ...form, tank_level_percent: e.target.value })}
-              className="w-full accent-[#1B4332]"
+              className="w-full accent-[#7C3AED]"
             />
           </FormField>
 

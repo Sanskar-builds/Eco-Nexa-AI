@@ -270,8 +270,8 @@ export function ImpactPage() {
                 <FlaskConical className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-sm font-bold text-[#12211B]">Estimated Potential Savings</h2>
-                <p className="text-[11px] text-[#61736B]">Projected across all saved scenarios (NOT actual)</p>
+                <h2 className="text-sm font-bold text-[#F8FAFC]">Estimated Potential Savings</h2>
+                <p className="text-[11px] text-[#94A3B8]">Projected across all saved scenarios (NOT actual)</p>
               </div>
             </div>
             <Badge tone="amber">Estimated</Badge>
@@ -279,73 +279,73 @@ export function ImpactPage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="rounded-xl bg-white border border-amber-200/70 p-3">
-              <p className="text-[10.5px] font-semibold text-[#61736B]">Electricity</p>
+              <p className="text-[10.5px] font-semibold text-[#94A3B8]">Electricity</p>
               <p className="text-lg font-extrabold tabular-nums text-amber-800 mt-0.5">
                 {formatNumber(totals.estimated_kwh_saved)}
               </p>
-              <p className="text-[10.5px] text-[#73857D]">kWh est.</p>
+              <p className="text-[10.5px] text-[#94A3B8]">kWh est.</p>
             </div>
             <div className="rounded-xl bg-white border border-amber-200/70 p-3">
-              <p className="text-[10.5px] font-semibold text-[#61736B]">Water</p>
+              <p className="text-[10.5px] font-semibold text-[#94A3B8]">Water</p>
               <p className="text-lg font-extrabold tabular-nums text-sky-800 mt-0.5">
                 {formatNumber(totals.estimated_water_saved_liters)}
               </p>
-              <p className="text-[10.5px] text-[#73857D]">L est.</p>
+              <p className="text-[10.5px] text-[#94A3B8]">L est.</p>
             </div>
             <div className="rounded-xl bg-white border border-amber-200/70 p-3">
-              <p className="text-[10.5px] font-semibold text-[#61736B]">Cost Saved</p>
-              <p className="text-lg font-extrabold tabular-nums text-[#12211B] mt-0.5">
+              <p className="text-[10.5px] font-semibold text-[#94A3B8]">Cost Saved</p>
+              <p className="text-lg font-extrabold tabular-nums text-[#F8FAFC] mt-0.5">
                 {formatINR(totals.estimated_cost_savings_inr)}
               </p>
-              <p className="text-[10.5px] text-[#73857D]">INR est.</p>
+              <p className="text-[10.5px] text-[#94A3B8]">INR est.</p>
             </div>
             <div className="rounded-xl bg-white border border-amber-200/70 p-3">
-              <p className="text-[10.5px] font-semibold text-[#61736B]">CO₂ Avoided</p>
+              <p className="text-[10.5px] font-semibold text-[#94A3B8]">CO₂ Avoided</p>
               <p className="text-lg font-extrabold tabular-nums text-violet-800 mt-0.5">
                 {formatNumber(totals.co2_reduced_kg, 1)}
               </p>
-              <p className="text-[10.5px] text-[#73857D]">kg est.</p>
+              <p className="text-[10.5px] text-[#94A3B8]">kg est.</p>
             </div>
           </div>
         </Card>
 
         {/* Track 2: Measured & Verified */}
-        <Card className="!border-[#B7E4C7] bg-[#EEF9F0]/45">
+        <Card className="!border-[#A78BFA] bg-[#211A35]/45">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-xl bg-[#1B4332] text-[#D8F3DC] flex items-center justify-center">
+              <span className="w-8 h-8 rounded-xl bg-[#7C3AED] text-[#2E1F4D] flex items-center justify-center">
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-sm font-bold text-[#12211B]">Measured &amp; Verified Savings</h2>
-                <p className="text-[11px] text-[#54675F]">Actual savings confirmed by meter audit</p>
+                <h2 className="text-sm font-bold text-[#F8FAFC]">Measured &amp; Verified Savings</h2>
+                <p className="text-[11px] text-[#94A3B8]">Actual savings confirmed by meter audit</p>
               </div>
             </div>
             <Badge tone="emerald" dot>Verified</Badge>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div className="rounded-xl bg-white border border-[#D8F3DC] p-3">
-              <p className="text-[10.5px] font-semibold text-[#54675F]">Verified kWh</p>
-              <p className="text-lg font-extrabold tabular-nums text-[#1B4332] mt-0.5">
+            <div className="rounded-xl bg-white border border-[#2E1F4D] p-3">
+              <p className="text-[10.5px] font-semibold text-[#94A3B8]">Verified kWh</p>
+              <p className="text-lg font-extrabold tabular-nums text-[#7C3AED] mt-0.5">
                 {formatNumber(totals.verified_kwh_saved)}
               </p>
-              <p className="text-[10.5px] text-[#61736B]">measured</p>
+              <p className="text-[10.5px] text-[#94A3B8]">measured</p>
             </div>
-            <div className="rounded-xl bg-white border border-[#D8F3DC] p-3">
-              <p className="text-[10.5px] font-semibold text-[#54675F]">Verified Water</p>
+            <div className="rounded-xl bg-white border border-[#2E1F4D] p-3">
+              <p className="text-[10.5px] font-semibold text-[#94A3B8]">Verified Water</p>
               <p className="text-lg font-extrabold tabular-nums text-sky-700 mt-0.5">
                 {formatNumber(totals.verified_water_saved_liters)}
               </p>
-              <p className="text-[10.5px] text-[#61736B]">L measured</p>
+              <p className="text-[10.5px] text-[#94A3B8]">L measured</p>
             </div>
-            <div className="rounded-xl bg-white border border-[#D8F3DC] p-3 col-span-2 sm:col-span-1">
-              <p className="text-[10.5px] font-semibold text-[#54675F]">Verified Count</p>
-              <p className="text-lg font-extrabold tabular-nums text-[#1B4332] mt-0.5">
+            <div className="rounded-xl bg-white border border-[#2E1F4D] p-3 col-span-2 sm:col-span-1">
+              <p className="text-[10.5px] font-semibold text-[#94A3B8]">Verified Count</p>
+              <p className="text-lg font-extrabold tabular-nums text-[#7C3AED] mt-0.5">
                 {records.filter((r) => r.status === 'verified').length}
-                <span className="text-xs font-medium text-[#61736B]"> / {records.length}</span>
+                <span className="text-xs font-medium text-[#94A3B8]"> / {records.length}</span>
               </p>
-              <p className="text-[10.5px] text-[#61736B]">scenarios</p>
+              <p className="text-[10.5px] text-[#94A3B8]">scenarios</p>
             </div>
           </div>
         </Card>
@@ -363,7 +363,7 @@ export function ImpactPage() {
               <button
                 type="button"
                 onClick={loadLiveBaseline}
-                className="rounded-lg border border-[#B7E4C7] bg-[#EEF9F0] hover:bg-[#D8F3DC] px-2.5 py-1 text-[11px] font-bold text-[#1B4332] transition-colors"
+                className="rounded-lg border border-[#A78BFA] bg-[#211A35] hover:bg-[#2E1F4D] px-2.5 py-1 text-[11px] font-bold text-[#7C3AED] transition-colors"
               >
                 Use Live Campus Data
               </button>
@@ -371,7 +371,7 @@ export function ImpactPage() {
           />
           {/* Preset Improvement Chips */}
           <div className="mb-5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#54675F] mb-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8] mb-2">
               Quick Improvement Presets
             </p>
             <div className="flex flex-wrap gap-2">
@@ -385,12 +385,12 @@ export function ImpactPage() {
                     onClick={() => togglePreset(p)}
                     className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
                       active
-                        ? 'bg-[#1B4332] text-white border-[#1B4332] shadow-xs'
-                        : 'bg-[#F8FAF9] text-[#374840] border-[#DCE4DF] hover:border-[#2D6A4F] hover:bg-[#EEF9F0]'
+                        ? 'bg-[#7C3AED] text-white border-[#7C3AED] shadow-xs'
+                        : 'bg-[#151525] text-[#E2E8F0] border-[#34344A] hover:border-[#7C3AED] hover:bg-[#211A35]'
                     }`}
                   >
                     {p.label}
-                    <span className={`ml-1.5 text-[10px] ${active ? 'text-[#95D5B2]' : 'text-[#61736B]'}`}>
+                    <span className={`ml-1.5 text-[10px] ${active ? 'text-[#C4B5FD]' : 'text-[#94A3B8]'}`}>
                       {p.elecPct > 0 ? `-${p.elecPct}% kWh` : `-${p.waterPct}% L`}
                     </span>
                   </button>
@@ -518,7 +518,7 @@ export function ImpactPage() {
         </Card>
 
         {/* Estimated Potential Preview + Before/After Summary */}
-        <Card className="xl:col-span-2 bg-gradient-to-br from-[#1B4332] via-[#235340] to-[#2D6A4F] !border-[#1B4332] text-white flex flex-col justify-between">
+        <Card className="xl:col-span-2 bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#7C3AED] !border-[#7C3AED] text-white flex flex-col justify-between">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-300/20 border border-amber-200/35 text-amber-100 text-[10.5px] font-bold uppercase tracking-wide">
@@ -530,7 +530,7 @@ export function ImpactPage() {
                   type="button"
                   onClick={() => setProjectionMode('monthly')}
                   className={`px-2 py-0.5 rounded-md transition-colors ${
-                    projectionMode === 'monthly' ? 'bg-white text-[#1B4332]' : 'text-emerald-100'
+                    projectionMode === 'monthly' ? 'bg-white text-[#7C3AED]' : 'text-emerald-100'
                   }`}
                 >
                   Monthly
@@ -539,7 +539,7 @@ export function ImpactPage() {
                   type="button"
                   onClick={() => setProjectionMode('annual')}
                   className={`px-2 py-0.5 rounded-md transition-colors ${
-                    projectionMode === 'annual' ? 'bg-white text-[#1B4332]' : 'text-emerald-100'
+                    projectionMode === 'annual' ? 'bg-white text-[#7C3AED]' : 'text-emerald-100'
                   }`}
                 >
                   Annual (12x)
@@ -552,10 +552,10 @@ export function ImpactPage() {
 
             <div className="space-y-3">
               <div className="rounded-xl bg-white/[0.1] border border-white/[0.14] p-4 flex items-center justify-between">
-                <span className="text-xs text-[#D8F3DC]/85 inline-flex items-center gap-1.5">
+                <span className="text-xs text-[#2E1F4D]/85 inline-flex items-center gap-1.5">
                   <IndianRupee className="w-4 h-4" /> Est. Cost Savings
                 </span>
-                <span className="text-2xl font-extrabold text-[#D8F3DC] tabular-nums">
+                <span className="text-2xl font-extrabold text-[#2E1F4D] tabular-nums">
                   {formatINR(
                     projectionMode === 'annual'
                       ? preview?.annual_cost_savings_inr ?? (preview?.estimated_cost_savings_inr || 0) * 12
@@ -566,7 +566,7 @@ export function ImpactPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-white/[0.08] border border-white/[0.12] p-3">
-                  <p className="text-[10.5px] text-[#D8F3DC]/75">Est. Energy Saved</p>
+                  <p className="text-[10.5px] text-[#2E1F4D]/75">Est. Energy Saved</p>
                   <p className="text-lg font-bold tabular-nums mt-0.5">
                     {formatNumber(
                       projectionMode === 'annual'
@@ -576,7 +576,7 @@ export function ImpactPage() {
                   </p>
                 </div>
                 <div className="rounded-xl bg-white/[0.08] border border-white/[0.12] p-3">
-                  <p className="text-[10.5px] text-[#D8F3DC]/75">Est. Water Saved</p>
+                  <p className="text-[10.5px] text-[#2E1F4D]/75">Est. Water Saved</p>
                   <p className="text-lg font-bold tabular-nums mt-0.5">
                     {formatNumber(
                       projectionMode === 'annual'
@@ -589,10 +589,10 @@ export function ImpactPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-white/[0.08] border border-white/[0.12] p-3">
-                  <p className="text-[10.5px] text-[#D8F3DC]/75 inline-flex items-center gap-1">
+                  <p className="text-[10.5px] text-[#2E1F4D]/75 inline-flex items-center gap-1">
                     <CloudOff className="w-3.5 h-3.5" /> Est. CO₂ Avoided
                   </p>
-                  <p className="text-lg font-bold tabular-nums mt-0.5 text-[#95D5B2]">
+                  <p className="text-lg font-bold tabular-nums mt-0.5 text-[#C4B5FD]">
                     {formatNumber(
                       projectionMode === 'annual'
                         ? preview?.annual_co2_reduced_kg ?? (preview?.co2_reduced_kg || 0) * 12
@@ -601,8 +601,8 @@ export function ImpactPage() {
                     )} kg
                   </p>
                 </div>
-                <div className="rounded-xl bg-[#D8F3DC]/18 border border-[#B7E4C7]/35 p-3">
-                  <p className="text-[10.5px] text-[#D8F3DC] inline-flex items-center gap-1">
+                <div className="rounded-xl bg-[#2E1F4D]/18 border border-[#A78BFA]/35 p-3">
+                  <p className="text-[10.5px] text-[#2E1F4D] inline-flex items-center gap-1">
                     <Trees className="w-3.5 h-3.5" /> Trees Equivalent
                   </p>
                   <p className="text-lg font-bold tabular-nums mt-0.5 text-white">
@@ -619,26 +619,26 @@ export function ImpactPage() {
               {/* Quick Before -> After Pill */}
               <div className="rounded-xl bg-black/20 border border-white/10 p-3 space-y-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#D8F3DC]/75">Electricity:</span>
+                  <span className="text-[#2E1F4D]/75">Electricity:</span>
                   <span className="font-semibold tabular-nums inline-flex items-center gap-1.5">
                     <span>{formatNumber(beforeAfterElec.before)}</span>
-                    <ArrowRight className="w-3 h-3 text-[#95D5B2]" />
-                    <strong className="text-[#D8F3DC]">{formatNumber(beforeAfterElec.after)} kWh</strong>
+                    <ArrowRight className="w-3 h-3 text-[#C4B5FD]" />
+                    <strong className="text-[#2E1F4D]">{formatNumber(beforeAfterElec.after)} kWh</strong>
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#D8F3DC]/75">Water:</span>
+                  <span className="text-[#2E1F4D]/75">Water:</span>
                   <span className="font-semibold tabular-nums inline-flex items-center gap-1.5">
                     <span>{formatNumber(beforeAfterWater.before)}</span>
-                    <ArrowRight className="w-3 h-3 text-[#95D5B2]" />
-                    <strong className="text-[#D8F3DC]">{formatNumber(beforeAfterWater.after)} L</strong>
+                    <ArrowRight className="w-3 h-3 text-[#C4B5FD]" />
+                    <strong className="text-[#2E1F4D]">{formatNumber(beforeAfterWater.after)} L</strong>
                   </span>
                 </div>
               </div>
             </div>
           </div>
 
-          <p className="text-[10.5px] text-[#D8F3DC]/65 mt-4 pt-3 border-t border-white/10">
+          <p className="text-[10.5px] text-[#2E1F4D]/65 mt-4 pt-3 border-t border-white/10">
             Calculated via backend (`POST /api/impact/calculate`): ₹8/kWh, ₹0.06/L, 0.82 kg CO₂/kWh, 21 kg CO₂/tree/yr. Projections only.
           </p>
         </Card>
@@ -654,13 +654,13 @@ export function ImpactPage() {
           height={265}
         >
           <BarChart data={beforeAfterChart} barGap={10} accessibilityLayer>
-            <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-            <XAxis dataKey="metric" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
-            <YAxis tick={{ fill: '#61736B', fontSize: 11.5 }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+            <XAxis dataKey="metric" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
+            <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
             <Bar dataKey="Before" name="Before (Baseline)" fill="#94A3B8" radius={[6, 6, 0, 0]} maxBarSize={44} />
-            <Bar dataKey="After" name="After (Projected)" fill="#52B788" radius={[6, 6, 0, 0]} maxBarSize={44} />
+            <Bar dataKey="After" name="After (Projected)" fill="#3B82F6" radius={[6, 6, 0, 0]} maxBarSize={44} />
           </BarChart>
         </ChartCard>
 
@@ -672,13 +672,13 @@ export function ImpactPage() {
           height={265}
         >
           <BarChart data={estVsVerifiedChart} barGap={10} accessibilityLayer>
-            <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-            <XAxis dataKey="metric" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
-            <YAxis tick={{ fill: '#61736B', fontSize: 11.5 }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+            <XAxis dataKey="metric" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
+            <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
             <Bar dataKey="Estimated Potential" fill="#F59E0B" radius={[6, 6, 0, 0]} maxBarSize={44} />
-            <Bar dataKey="Measured & Verified" fill="#1B4332" radius={[6, 6, 0, 0]} maxBarSize={44} />
+            <Bar dataKey="Measured & Verified" fill="#7C3AED" radius={[6, 6, 0, 0]} maxBarSize={44} />
           </BarChart>
         </ChartCard>
       </div>
@@ -698,8 +698,8 @@ export function ImpactPage() {
             header: 'Scenario',
             render: (r) => (
               <>
-                <p className="font-semibold text-[#12211B]">{r.scenario_name}</p>
-                <p className="text-[11px] text-[#61736B]">
+                <p className="font-semibold text-[#F8FAFC]">{r.scenario_name}</p>
+                <p className="text-[11px] text-[#94A3B8]">
                   Est. CO₂ avoided: {formatNumber(r.co2_reduced_kg, 1)} kg
                 </p>
               </>
@@ -713,8 +713,8 @@ export function ImpactPage() {
             render: (r) => (
               <>
                 <span className="text-amber-700 font-medium">{formatNumber(r.estimated_kwh_saved)}</span>
-                <span className="mx-1 text-[#A6B5AE]">/</span>
-                <span className="font-bold text-[#1B4332]">{formatNumber(r.verified_kwh_saved)}</span>
+                <span className="mx-1 text-[#94A3B8]">/</span>
+                <span className="font-bold text-[#7C3AED]">{formatNumber(r.verified_kwh_saved)}</span>
               </>
             ),
           },
@@ -726,7 +726,7 @@ export function ImpactPage() {
             render: (r) => (
               <>
                 <span className="text-amber-700 font-medium">{formatNumber(r.estimated_water_saved_liters)}</span>
-                <span className="mx-1 text-[#A6B5AE]">/</span>
+                <span className="mx-1 text-[#94A3B8]">/</span>
                 <span className="font-bold text-sky-700">{formatNumber(r.verified_water_saved_liters)}</span>
               </>
             ),
@@ -735,7 +735,7 @@ export function ImpactPage() {
             key: 'estimated_cost_savings_inr',
             header: 'Est. Savings',
             align: 'right',
-            cellClassName: 'font-bold tabular-nums text-[#12211B]',
+            cellClassName: 'font-bold tabular-nums text-[#F8FAFC]',
             render: (r) => formatINR(r.estimated_cost_savings_inr),
           },
           {
@@ -764,7 +764,7 @@ export function ImpactPage() {
                     ),
                   });
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#B7E4C7] bg-[#EEF9F0] text-xs font-semibold text-[#1B4332] hover:bg-[#D8F3DC] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#A78BFA] bg-[#211A35] text-xs font-semibold text-[#7C3AED] hover:bg-[#2E1F4D] transition-colors"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 {r.status === 'verified' ? 'Update Audit' : 'Verify Actual'}
@@ -783,7 +783,7 @@ export function ImpactPage() {
         size="sm"
       >
         <form onSubmit={handleVerify} className="space-y-4">
-          <div className="rounded-xl bg-[#EEF9F0] border border-[#B7E4C7] px-3.5 py-2.5 text-xs text-[#1B4332]">
+          <div className="rounded-xl bg-[#211A35] border border-[#A78BFA] px-3.5 py-2.5 text-xs text-[#7C3AED]">
             Enter actual savings confirmed from meter readings (separate from estimated projections).
           </div>
           <FormField label="Verified Electricity Saved (kWh)" required>

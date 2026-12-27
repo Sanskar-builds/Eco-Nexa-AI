@@ -84,10 +84,10 @@ export function StarBorder({
   const lastFrameRef = useRef(0);
 
   const isDarkTheme = theme !== 'light';
-  const resolvedColor = color || (isDarkTheme ? '#ffffff' : '#12211b');
+  const resolvedColor = color || (isDarkTheme ? '#ffffff' : '#F8FAFC');
   const resolvedTrailColor = trailColor || resolvedColor;
-  const resolvedBg = backgroundColor || (isDarkTheme ? '#11211b' : '#ffffff');
-  const resolvedText = textColor || (isDarkTheme ? '#f1f8f4' : '#12211b');
+  const resolvedBg = backgroundColor || (isDarkTheme ? '#151525' : '#ffffff');
+  const resolvedText = textColor || (isDarkTheme ? '#E2E8F0' : '#F8FAFC');
   const resolvedBorder =
     borderColor || (isDarkTheme ? 'rgba(255,255,255,0.16)' : 'rgba(18,33,27,0.14)');
 

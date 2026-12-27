@@ -145,8 +145,8 @@ export function ElectricityPage() {
   return (
     <div className="space-y-6">
       {/* Live API Status Bar */}
-      <div className="rounded-2xl border border-[#B7E4C7] bg-[#EEF9F0] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 text-xs text-[#1B4332]">
+      <div className="rounded-2xl border border-[#A78BFA] bg-[#211A35] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 text-xs text-[#7C3AED]">
           <Badge tone="emerald" dot>Live Backend API</Badge>
           <span className="font-medium">
             Powered by <code className="font-mono">/api/electricity</code>,{' '}
@@ -214,24 +214,24 @@ export function ElectricityPage() {
                   className={`rounded-xl border p-3.5 text-xs space-y-1.5 ${
                     isAlert
                       ? 'bg-rose-50/70 border-rose-200'
-                      : 'bg-[#F8FAF9] border-[#E3E8E5]'
+                      : 'bg-[#151525] border-[#29293E]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[#12211B] truncate">
+                    <span className="font-bold text-[#F8FAFC] truncate">
                       {rm.department_code} · {rm.room_number}
                     </span>
                     <Badge tone={isAlert ? 'rose' : isOn ? 'amber' : 'emerald'}>
                       {isAlert ? 'After-Hours' : isOn ? 'ON' : 'OFF'}
                     </Badge>
                   </div>
-                  <p className="font-extrabold text-sm tabular-nums text-[#12211B]">
+                  <p className="font-extrabold text-sm tabular-nums text-[#F8FAFC]">
                     {formatNumber(rm.watts || 0)} W{' '}
-                    <span className="text-[10.5px] font-normal text-[#61736B]">
+                    <span className="text-[10.5px] font-normal text-[#94A3B8]">
                       ({formatNumber(rm.kwh_used || 0, 1)} kWh est.)
                     </span>
                   </p>
-                  <p className="text-[10.5px] text-[#61736B] truncate">
+                  <p className="text-[10.5px] text-[#94A3B8] truncate">
                     Occupancy: {rm.occupancy ?? 0} · {rm.status || rm.appliance_status || (isOn ? 'Active' : 'Idle')}
                   </p>
                 </div>
@@ -248,14 +248,14 @@ export function ElectricityPage() {
       <Card padding="p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B4332]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7C3AED]">
               <Filter className="w-3.5 h-3.5" /> Filters
             </span>
             <select
               value={deptFilter}
               onChange={(e) => setDeptFilter(e.target.value)}
               aria-label="Filter by department"
-              className="rounded-xl border border-[#D4DDD8] bg-white px-3 py-1.5 text-xs font-medium text-[#12211B]"
+              className="rounded-xl border border-[#34344A] bg-white px-3 py-1.5 text-xs font-medium text-[#F8FAFC]"
             >
               <option value="">All Departments</option>
               {departments.map((d) => (
@@ -268,7 +268,7 @@ export function ElectricityPage() {
               value={monthFilter}
               onChange={(e) => setMonthFilter(e.target.value)}
               aria-label="Filter by month"
-              className="rounded-xl border border-[#D4DDD8] bg-white px-3 py-1.5 text-xs font-medium text-[#12211B]"
+              className="rounded-xl border border-[#34344A] bg-white px-3 py-1.5 text-xs font-medium text-[#F8FAFC]"
             >
               {MONTHS_OPTIONS.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -283,7 +283,7 @@ export function ElectricityPage() {
               setDeptFilter('');
               setMonthFilter('');
             }}
-            className="rounded-xl border border-[#D4DDD8] bg-[#F8FAF9] hover:bg-[#EEF9F0] px-3 py-1.5 text-xs font-semibold text-[#2E4038]"
+            className="rounded-xl border border-[#34344A] bg-[#151525] hover:bg-[#211A35] px-3 py-1.5 text-xs font-semibold text-[#CBD5E1]"
           >
             Reset Filters
           </button>
@@ -319,12 +319,12 @@ export function ElectricityPage() {
               emptyDescription="Try clearing filters or log a meter reading."
             >
               <BarChart data={deptChartData} barGap={6} accessibilityLayer>
-                <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-                <XAxis dataKey="code" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
-                <YAxis tick={{ fill: '#61736B', fontSize: 11.5 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+                <XAxis dataKey="code" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
+                <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="baseline" name="Baseline (kWh)" fill="#CBD8D1" radius={[6, 6, 0, 0]} maxBarSize={32} />
+                <Bar dataKey="baseline" name="Baseline (kWh)" fill="#47475D" radius={[6, 6, 0, 0]} maxBarSize={32} />
                 <Bar dataKey="kwh" name="Actual (kWh)" fill={RESOURCE_CHART_COLORS.electricity} radius={[6, 6, 0, 0]} maxBarSize={32} />
               </BarChart>
             </ChartCard>
@@ -341,12 +341,12 @@ export function ElectricityPage() {
               emptyDescription="Adjust filters or log a new room meter reading."
             >
               <BarChart data={roomChartData} barGap={4} accessibilityLayer>
-                <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-                <XAxis dataKey="label" tick={{ fill: '#4B5D55', fontSize: 10.5 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
-                <YAxis tick={{ fill: '#61736B', fontSize: 11.5 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+                <XAxis dataKey="label" tick={{ fill: '#94A3B8', fontSize: 10.5 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
+                <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="baseline" name="Baseline" fill="#CBD8D1" radius={[5, 5, 0, 0]} maxBarSize={28} />
+                <Bar dataKey="baseline" name="Baseline" fill="#47475D" radius={[5, 5, 0, 0]} maxBarSize={28} />
                 <Bar dataKey="kwh" name="Actual (kWh)" fill="#D97706" radius={[5, 5, 0, 0]} maxBarSize={28}>
                   {roomChartData.map((entry, idx) => (
                     <Cell key={idx} fill={entry.isUnusual ? '#DC2626' : RESOURCE_CHART_COLORS.electricity} />
@@ -376,7 +376,7 @@ export function ElectricityPage() {
                 {unusualRecords.map((a) => (
                   <div key={a.id} className="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5">
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-xs font-bold text-[#12211B]">
+                      <span className="text-xs font-bold text-[#F8FAFC]">
                         {a.department_code} · {a.room_number} ({formatMonth(a.month)})
                       </span>
                       <Badge tone="rose" dot>Spike</Badge>
@@ -398,7 +398,7 @@ export function ElectricityPage() {
             iconTone="emerald"
             rows={records}
             loading={loading}
-            rowClassName={(r) => (r.is_unusual ? 'bg-rose-50/45 hover:bg-rose-50/70' : 'hover:bg-[#F8FAF9]')}
+            rowClassName={(r) => (r.is_unusual ? 'bg-rose-50/45 hover:bg-rose-50/70' : 'hover:bg-[#151525]')}
             emptyTitle="No electricity records found"
             emptyDescription="Adjust filters or log a new room meter reading."
             columns={[
@@ -407,16 +407,16 @@ export function ElectricityPage() {
                 header: 'Department',
                 render: (r) => (
                   <>
-                    <span className="font-bold text-[#12211B]">{r.department_code}</span>
-                    <span className="hidden md:inline text-xs text-[#61736B] ml-2">{r.department_name}</span>
+                    <span className="font-bold text-[#F8FAFC]">{r.department_code}</span>
+                    <span className="hidden md:inline text-xs text-[#94A3B8] ml-2">{r.department_name}</span>
                   </>
                 ),
               },
-              { key: 'room_number', header: 'Room / Lab', cellClassName: 'font-semibold text-[#2E4038]' },
-              { key: 'month', header: 'Month', cellClassName: 'text-xs text-[#54675F]', render: (r) => formatMonth(r.month) },
-              { key: 'kwh_used', header: 'Usage', align: 'right', cellClassName: 'font-bold tabular-nums text-[#12211B]', render: (r) => `${formatNumber(r.kwh_used)} kWh` },
-              { key: 'baseline_kwh', header: 'Baseline', align: 'right', cellClassName: 'tabular-nums text-[#61736B]', render: (r) => `${formatNumber(r.baseline_kwh)} kWh` },
-              { key: 'cost_inr', header: 'Cost', align: 'right', cellClassName: 'tabular-nums text-[#4B5D55]', render: (r) => formatINR(r.cost_inr) },
+              { key: 'room_number', header: 'Room / Lab', cellClassName: 'font-semibold text-[#CBD5E1]' },
+              { key: 'month', header: 'Month', cellClassName: 'text-xs text-[#94A3B8]', render: (r) => formatMonth(r.month) },
+              { key: 'kwh_used', header: 'Usage', align: 'right', cellClassName: 'font-bold tabular-nums text-[#F8FAFC]', render: (r) => `${formatNumber(r.kwh_used)} kWh` },
+              { key: 'baseline_kwh', header: 'Baseline', align: 'right', cellClassName: 'tabular-nums text-[#94A3B8]', render: (r) => `${formatNumber(r.baseline_kwh)} kWh` },
+              { key: 'cost_inr', header: 'Cost', align: 'right', cellClassName: 'tabular-nums text-[#94A3B8]', render: (r) => formatINR(r.cost_inr) },
               {
                 key: 'status',
                 header: 'Status',

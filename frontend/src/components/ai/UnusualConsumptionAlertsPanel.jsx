@@ -92,15 +92,15 @@ export function UnusualConsumptionAlertsPanel({
 
         {/* Tabs: Active vs Alert History */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex rounded-xl border border-[#D4DDD8] bg-[#F5F7F6] p-0.5">
+          <div className="inline-flex rounded-xl border border-[#34344A] bg-[#0B0B14] p-0.5">
             <button
               type="button"
               onClick={() => setViewTab('active')}
               className={cn(
                 'inline-flex items-center gap-1 rounded-lg px-3 py-1 text-xs font-bold transition-colors',
                 viewTab === 'active'
-                  ? 'bg-[#1B4332] text-white'
-                  : 'text-[#4B5D55] hover:text-[#12211B]'
+                  ? 'bg-[#7C3AED] text-white'
+                  : 'text-[#94A3B8] hover:text-[#F8FAFC]'
               )}
             >
               <AlertTriangle className="w-3 h-3" aria-hidden="true" />
@@ -112,8 +112,8 @@ export function UnusualConsumptionAlertsPanel({
               className={cn(
                 'inline-flex items-center gap-1 rounded-lg px-3 py-1 text-xs font-bold transition-colors',
                 viewTab === 'history'
-                  ? 'bg-[#1B4332] text-white'
-                  : 'text-[#4B5D55] hover:text-[#12211B]'
+                  ? 'bg-[#7C3AED] text-white'
+                  : 'text-[#94A3B8] hover:text-[#F8FAFC]'
               )}
             >
               <History className="w-3 h-3" aria-hidden="true" />
@@ -122,7 +122,7 @@ export function UnusualConsumptionAlertsPanel({
           </div>
 
           {!compact && (
-            <span className="text-[11px] text-[#61736B]">
+            <span className="text-[11px] text-[#94A3B8]">
               Waste anomalies from backend: <strong>{wasteAlertCount}</strong>
             </span>
           )}
@@ -130,15 +130,15 @@ export function UnusualConsumptionAlertsPanel({
 
         {/* Date, Department & Stream Filters */}
         {!compact && (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E3E8E5] bg-[#F8FAF9] p-2.5">
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1B4332]">
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#29293E] bg-[#151525] p-2.5">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7C3AED]">
               <Filter className="w-3 h-3" /> Filters
             </span>
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               aria-label="Filter alerts by type"
-              className="rounded-lg border border-[#D4DDD8] bg-white px-2.5 py-1 text-xs text-[#12211B]"
+              className="rounded-lg border border-[#34344A] bg-white px-2.5 py-1 text-xs text-[#F8FAFC]"
             >
               <option value="">All Streams</option>
               <option value="electricity">Electricity</option>
@@ -149,7 +149,7 @@ export function UnusualConsumptionAlertsPanel({
               value={deptFilter}
               onChange={(e) => setDeptFilter(e.target.value)}
               aria-label="Filter alerts by department"
-              className="rounded-lg border border-[#D4DDD8] bg-white px-2.5 py-1 text-xs text-[#12211B]"
+              className="rounded-lg border border-[#34344A] bg-white px-2.5 py-1 text-xs text-[#F8FAFC]"
             >
               <option value="">All Departments</option>
               {deptOptions.map((d) => (
@@ -163,7 +163,7 @@ export function UnusualConsumptionAlertsPanel({
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
               aria-label="Filter alerts by date"
-              className="rounded-lg border border-[#D4DDD8] bg-white px-2.5 py-1 text-xs text-[#12211B]"
+              className="rounded-lg border border-[#34344A] bg-white px-2.5 py-1 text-xs text-[#F8FAFC]"
             />
             {(deptFilter || typeFilter || dateFilter) && (
               <button
@@ -173,7 +173,7 @@ export function UnusualConsumptionAlertsPanel({
                   setTypeFilter('');
                   setDateFilter('');
                 }}
-                className="text-[11px] font-bold text-[#1B4332] hover:underline ml-auto"
+                className="text-[11px] font-bold text-[#7C3AED] hover:underline ml-auto"
               >
                 Reset
               </button>
@@ -214,26 +214,26 @@ export function UnusualConsumptionAlertsPanel({
                 className={cn(
                   'rounded-2xl border p-3.5 space-y-2 transition-colors',
                   isReviewed
-                    ? 'bg-[#F8FAF9] border-[#E3E8E5]'
+                    ? 'bg-[#151525] border-[#29293E]'
                     : u.severity === 'Critical'
                     ? 'bg-rose-50/70 border-rose-200'
                     : u.type === 'water'
                     ? 'bg-rose-50/70 border-rose-200'
                     : u.type === 'waste'
-                    ? 'bg-[#EEF9F0]/60 border-[#B7E4C7]'
+                    ? 'bg-[#211A35]/60 border-[#A78BFA]'
                     : 'bg-amber-50/70 border-amber-200'
                 )}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <TypeIcon className="w-3.5 h-3.5 shrink-0 text-[#1B4332]" aria-hidden="true" />
-                      <span className="text-xs font-bold text-[#12211B]">{u.title}</span>
+                      <TypeIcon className="w-3.5 h-3.5 shrink-0 text-[#7C3AED]" aria-hidden="true" />
+                      <span className="text-xs font-bold text-[#F8FAFC]">{u.title}</span>
                       <Badge tone={SEVERITY_TONE[u.severity] || 'slate'} className="!py-0 !px-1.5 !text-[10px]">
                         {u.severity}
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-[#54675F] mt-0.5">
+                    <p className="text-[11px] text-[#94A3B8] mt-0.5">
                       {u.location} {u.date ? `· ${u.date}` : ''}
                     </p>
                   </div>
@@ -242,22 +242,22 @@ export function UnusualConsumptionAlertsPanel({
                   </Badge>
                 </div>
 
-                <p className="text-xs text-[#2E4038] leading-snug">{u.detail}</p>
+                <p className="text-xs text-[#CBD5E1] leading-snug">{u.detail}</p>
 
                 {u.suggestedAction && (
-                  <p className="text-[11px] text-[#4B5D55]">
-                    <strong className="text-[#12211B]">Suggested action:</strong> {u.suggestedAction}
+                  <p className="text-[11px] text-[#94A3B8]">
+                    <strong className="text-[#F8FAFC]">Suggested action:</strong> {u.suggestedAction}
                   </p>
                 )}
 
                 <div className="pt-2 border-t border-black/5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[10px] font-mono text-[#73857D]">
+                    <span className="text-[10px] font-mono text-[#94A3B8]">
                       {u.sourceEndpoint || 'Backend API'}
                     </span>
                     <Link
                       to={u.actionRoute || '/actions'}
-                      className="inline-flex items-center gap-1 font-bold text-[#1B4332] hover:underline"
+                      className="inline-flex items-center gap-1 font-bold text-[#7C3AED] hover:underline"
                     >
                       Inspect <ArrowRight className="w-3 h-3" aria-hidden="true" />
                     </Link>
@@ -265,14 +265,14 @@ export function UnusualConsumptionAlertsPanel({
 
                   {isReviewed ? (
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-[#61736B]">
+                      <span className="text-[10px] text-[#94A3B8]">
                         Reviewed {new Date(reviewedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                       {onReopen && (
                         <button
                           type="button"
                           onClick={() => onReopen(u.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#D4DDD8] bg-white px-2 py-0.5 text-[10.5px] font-bold text-[#2E4038] hover:bg-[#EEF9F0]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#34344A] bg-white px-2 py-0.5 text-[10.5px] font-bold text-[#CBD5E1] hover:bg-[#211A35]"
                         >
                           <RotateCcw className="w-3 h-3" />
                           Reopen
@@ -284,7 +284,7 @@ export function UnusualConsumptionAlertsPanel({
                       <button
                         type="button"
                         onClick={() => onMarkReviewed(u.id)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#1B4332] hover:bg-[#133124] px-2.5 py-1 text-[10.5px] font-bold text-white transition-colors"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#7C3AED] hover:bg-[#5B21B6] px-2.5 py-1 text-[10.5px] font-bold text-white transition-colors"
                       >
                         <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                         Mark as Reviewed

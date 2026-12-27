@@ -4,83 +4,84 @@
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Forest Green & Light Green Brand Palette */
-  --color-forest-950: #0e241b;
-  --color-forest-900: #1b4332;
-  --color-forest-800: #235340;
-  --color-forest-700: #2d6a4f;
-  --color-forest-600: #40916c;
-  --color-forest-500: #52b788;
-  --color-leaf-300: #95d5b2;
-  --color-leaf-200: #b7e4c7;
-  --color-leaf-100: #d8f3dc;
-  --color-leaf-50: #eef9f0;
+  /* Premium AI brand palette */
+  --color-violet-950: #0B0B14;
+  --color-violet-900: #7C3AED;
+  --color-violet-800: #6D28D9;
+  --color-violet-700: #7C3AED;
+  --color-violet-600: #8B5CF6;
+  --color-blue-500: #3B82F6;
+  --color-lavender-300: #C4B5FD;
+  --color-lavender-200: #A78BFA;
+  --color-lavender-100: #2E1F4D;
+  --color-lavender-50: #211A35;
 
   /* Neutral Surfaces */
-  --color-canvas: #f5f7f6;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f8faf9;
-  --color-border-subtle: #e3e8e5;
-  --color-border-strong: #cdd6d1;
-  --color-ink: #12211b;
-  --color-ink-muted: #4b5d55;
-  --color-ink-faint: #73857d;
+  --color-canvas: #0B0B14;
+  --color-surface: #151525;
+  --color-surface-muted: #151525;
+  --color-border-subtle: #29293E;
+  --color-border-strong: #47475D;
+  --color-ink: #F8FAFC;
+  --color-ink-muted: #94A3B8;
+  --color-ink-faint: #94A3B8;
 
   /* eco-* semantic mapping */
-  --color-eco-50: #eef9f0;
-  --color-eco-100: #d8f3dc;
-  --color-eco-200: #b7e4c7;
-  --color-eco-300: #95d5b2;
-  --color-eco-400: #52b788;
-  --color-eco-500: #40916c;
-  --color-eco-600: #2d6a4f;
-  --color-eco-700: #235340;
-  --color-eco-800: #1b4332;
-  --color-eco-900: #133124;
-  --color-eco-950: #0e241b;
+  --color-eco-50: #211A35;
+  --color-eco-100: #2E1F4D;
+  --color-eco-200: #A78BFA;
+  --color-eco-300: #C4B5FD;
+  --color-eco-400: #3B82F6;
+  --color-eco-500: #8B5CF6;
+  --color-eco-600: #7C3AED;
+  --color-eco-700: #6D28D9;
+  --color-eco-800: #7C3AED;
+  --color-eco-900: #5B21B6;
+  --color-eco-950: #0B0B14;
 }
 
-/* Semantic CSS variables for Light & Forest Night Dark Mode */
+/* Shared midnight violet surfaces and text */
 :root {
-  --bg-canvas: #f5f7f6;
-  --bg-surface: #ffffff;
-  --bg-surface-elevated: #f8faf9;
-  --bg-surface-subtle: #f2f5f3;
-  --bg-accent-soft: #eef9f0;
-  --bg-accent-soft-2: #d8f3dc;
-  --border-subtle: #e3e8e5;
-  --border-strong: #d4ddd8;
-  --border-accent: #2d6a4f;
-  --text-primary: #12211b;
-  --text-secondary: #4b5d55;
-  --text-muted: #61736b;
-  --text-faint: #73857d;
-  --chart-grid: #ebf1ee;
-  --chart-axis: #4b5d55;
-  --chart-tooltip-bg: #ffffff;
-  --chart-tooltip-border: #dce4df;
-  --sidebar-bg: #1b4332;
+  color-scheme: dark;
+  --bg-canvas: #0B0B14;
+  --bg-surface: #151525;
+  --bg-surface-elevated: #151525;
+  --bg-surface-subtle: #1B1B30;
+  --bg-accent-soft: #211A35;
+  --bg-accent-soft-2: #2E1F4D;
+  --border-subtle: #29293E;
+  --border-strong: #34344A;
+  --border-accent: #7C3AED;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #94A3B8;
+  --text-faint: #94A3B8;
+  --chart-grid: #29293E;
+  --chart-axis: #94A3B8;
+  --chart-tooltip-bg: #151525;
+  --chart-tooltip-border: #34344A;
+  --sidebar-bg: #7C3AED;
 }
 
 html.dark {
-  --bg-canvas: #0a1511;
-  --bg-surface: #11211b;
-  --bg-surface-elevated: #162a22;
-  --bg-surface-subtle: #1a3027;
-  --bg-accent-soft: #173428;
-  --bg-accent-soft-2: #1f4435;
-  --border-subtle: #1f392f;
-  --border-strong: #2a4a3d;
-  --border-accent: #52b788;
-  --text-primary: #edf6f1;
-  --text-secondary: #b9cec4;
-  --text-muted: #93afa2;
-  --text-faint: #799689;
-  --chart-grid: #1e372d;
-  --chart-axis: #9eb9ac;
-  --chart-tooltip-bg: #13251e;
-  --chart-tooltip-border: #2a4a3d;
-  --sidebar-bg: #0c1b15;
+  --bg-canvas: #0B0B14;
+  --bg-surface: #151525;
+  --bg-surface-elevated: #1B1B30;
+  --bg-surface-subtle: #1B1B30;
+  --bg-accent-soft: #211A35;
+  --bg-accent-soft-2: #2E1F4D;
+  --border-subtle: #29293E;
+  --border-strong: #34344A;
+  --border-accent: #3B82F6;
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-faint: #94A3B8;
+  --chart-grid: #29293E;
+  --chart-axis: #94A3B8;
+  --chart-tooltip-bg: #151525;
+  --chart-tooltip-border: #34344A;
+  --sidebar-bg: #0B0B14;
 }
 
 @layer base {
@@ -126,7 +127,7 @@ textarea {
 }
 
 /* =========================================================================
-   Dark Mode Overrides (Forest Night SaaS Palette)
+   Existing dark-mode compatibility mapped to Violet Night.
    Keeps all existing Light Mode classes 100% untouched & readable in Dark!
    ========================================================================= */
 html.dark .bg-white,
@@ -135,93 +136,93 @@ html.dark .bg-white\/85 {
   background-color: var(--bg-surface) !important;
 }
 
-html.dark .bg-\[\#F5F7F6\],
-html.dark .bg-\[\#F4F7F5\],
-html.dark .bg-\[\#F8FAF9\],
-html.dark .bg-\[\#F6F8F7\],
-html.dark .bg-\[\#F6FAF8\],
-html.dark .bg-\[\#F9FCFA\],
-html.dark .bg-\[\#FAFBFB\],
-html.dark .bg-\[\#F2F5F3\],
-html.dark .bg-\[\#F2F6F4\],
-html.dark .bg-\[\#EDF1EF\],
-html.dark .bg-\[\#EDF3F0\],
-html.dark .bg-\[\#FCFEFC\] {
+html.dark .bg-\[\#0B0B14\],
+html.dark .bg-\[\#0B0B14\],
+html.dark .bg-\[\#151525\],
+html.dark .bg-\[\#1B1B30\],
+html.dark .bg-\[\#151525\],
+html.dark .bg-\[\#151525\],
+html.dark .bg-\[\#151525\],
+html.dark .bg-\[\#1B1B30\],
+html.dark .bg-\[\#1B1B30\],
+html.dark .bg-\[\#25253A\],
+html.dark .bg-\[\#25253A\],
+html.dark .bg-\[\#151525\] {
   background-color: var(--bg-surface-elevated) !important;
 }
 
-html.dark .bg-\[\#EEF9F0\],
-html.dark .bg-\[\#EEF9F0\]\/45,
-html.dark .bg-\[\#EEF9F0\]\/60,
-html.dark .bg-\[\#EEF9F0\]\/70 {
+html.dark .bg-\[\#211A35\],
+html.dark .bg-\[\#211A35\]\/45,
+html.dark .bg-\[\#211A35\]\/60,
+html.dark .bg-\[\#211A35\]\/70 {
   background-color: var(--bg-accent-soft) !important;
 }
 
-html.dark .hover\:bg-\[\#F5F7F6\]:hover,
-html.dark .hover\:bg-\[\#F8FAF9\]:hover,
-html.dark .hover\:bg-\[\#F2F5F3\]:hover,
-html.dark .hover\:bg-\[\#F2F6F4\]:hover,
-html.dark .hover\:bg-\[\#EEF9F0\]:hover {
+html.dark .hover\:bg-\[\#0B0B14\]:hover,
+html.dark .hover\:bg-\[\#151525\]:hover,
+html.dark .hover\:bg-\[\#1B1B30\]:hover,
+html.dark .hover\:bg-\[\#1B1B30\]:hover,
+html.dark .hover\:bg-\[\#211A35\]:hover {
   background-color: var(--bg-surface-subtle) !important;
 }
 
-/* Dark sidebar stays deep pine */
+/* Dark sidebar stays on the midnight surface */
 html.dark aside > div {
   background-color: var(--sidebar-bg) !important;
 }
 
 /* Borders */
-html.dark .border-\[\#E3E8E5\],
-html.dark .border-\[\#E2EBE6\],
-html.dark .border-\[\#DCE4DF\],
-html.dark .border-\[\#D4DDD8\],
-html.dark .border-\[\#EDF1EF\],
-html.dark .border-\[\#EFF3F1\],
-html.dark .border-\[\#F0F4F2\],
-html.dark .border-\[\#D3E0D8\],
-html.dark .border-\[\#E7EFEA\],
-html.dark .border-\[\#D8E1DC\],
-html.dark .border-\[\#C7D6CE\],
-html.dark .border-\[\#D8F3DC\],
-html.dark .border-\[\#B7E4C7\] {
+html.dark .border-\[\#29293E\],
+html.dark .border-\[\#29293E\],
+html.dark .border-\[\#34344A\],
+html.dark .border-\[\#34344A\],
+html.dark .border-\[\#25253A\],
+html.dark .border-\[\#25253A\],
+html.dark .border-\[\#25253A\],
+html.dark .border-\[\#34344A\],
+html.dark .border-\[\#29293E\],
+html.dark .border-\[\#34344A\],
+html.dark .border-\[\#47475D\],
+html.dark .border-\[\#2E1F4D\],
+html.dark .border-\[\#A78BFA\] {
   border-color: var(--border-subtle) !important;
 }
 
-html.dark .divide-\[\#F0F4F2\] > :not(:first-child),
-html.dark .divide-\[\#EFF3F1\] > :not(:first-child),
-html.dark .divide-\[\#EDF1EF\] > :not(:first-child) {
+html.dark .divide-\[\#25253A\] > :not(:first-child),
+html.dark .divide-\[\#25253A\] > :not(:first-child),
+html.dark .divide-\[\#25253A\] > :not(:first-child) {
   border-color: var(--border-subtle) !important;
 }
 
 /* Text colors (high contrast >= 4.5:1) */
-html.dark .text-\[\#12211B\],
-html.dark .text-\[\#0F241C\],
-html.dark .text-\[\#2E4038\],
-html.dark .text-\[\#374840\] {
+html.dark .text-\[\#F8FAFC\],
+html.dark .text-\[\#F8FAFC\],
+html.dark .text-\[\#CBD5E1\],
+html.dark .text-\[\#E2E8F0\] {
   color: var(--text-primary) !important;
 }
 
-html.dark .text-\[\#4B5D55\],
-html.dark .text-\[\#54675F\],
-html.dark .text-\[\#61736B\] {
+html.dark .text-\[\#94A3B8\],
+html.dark .text-\[\#94A3B8\],
+html.dark .text-\[\#94A3B8\] {
   color: var(--text-secondary) !important;
 }
 
-html.dark .text-\[\#73857D\],
-html.dark .text-\[\#8A9B93\],
-html.dark .text-\[\#A6B5AE\] {
+html.dark .text-\[\#94A3B8\],
+html.dark .text-\[\#64748B\],
+html.dark .text-\[\#94A3B8\] {
   color: var(--text-muted) !important;
 }
 
-html.dark .text-\[\#1B4332\],
-html.dark .text-\[\#2D6A4F\] {
-  color: #95d5b2 !important;
+html.dark .text-\[\#7C3AED\],
+html.dark .text-\[\#7C3AED\] {
+  color: #C4B5FD !important;
 }
 
-/* Keep light-green active sidebar pill text crisp & dark! */
-html.dark aside a.bg-\[\#D8F3DC\],
-html.dark aside a.bg-\[\#D8F3DC\] * {
-  color: #12211b !important;
+/* Keep active sidebar text readable on its lavender surface. */
+html.dark aside a.bg-\[\#2E1F4D\],
+html.dark aside a.bg-\[\#2E1F4D\] * {
+  color: #F8FAFC !important;
 }
 
 /* Keep bright white buttons/text inside dark gradient cards readable */
@@ -233,9 +234,9 @@ html.dark .bg-gradient-to-r .bg-white\/10 {
   background-color: rgba(255, 255, 255, 0.1) !important;
 }
 
-html.dark .bg-\[\#D8F3DC\].text-\[\#1B4332\],
-html.dark .bg-\[\#D8F3DC\].text-\[\#1B4332\] * {
-  color: #12211b !important;
+html.dark .bg-\[\#2E1F4D\].text-\[\#7C3AED\],
+html.dark .bg-\[\#2E1F4D\].text-\[\#7C3AED\] * {
+  color: #F8FAFC !important;
 }
 
 /* Semantic soft alert/status cards in dark mode */
@@ -295,7 +296,7 @@ html.dark .border-sky-300 {
 html.dark .text-sky-700,
 html.dark .text-sky-800,
 html.dark .text-sky-900 {
-  color: #7dd3fc !important;
+  color: #93C5FD !important;
 }
 
 html.dark .bg-violet-50 {
@@ -321,7 +322,7 @@ html.dark textarea {
 
 html.dark input::placeholder,
 html.dark textarea::placeholder {
-  color: #7b988b;
+  color: #94A3B8;
 }
 
 /* Recharts dark-mode readability */
@@ -339,7 +340,7 @@ html.dark .recharts-text {
 }
 
 html.dark .recharts-legend-item-text {
-  color: #c5dad0 !important;
+  color: #CBD5E1 !important;
 }
 
 html.dark .recharts-default-tooltip {
@@ -361,7 +362,7 @@ html.dark .recharts-tooltip-item {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 1rem;
-  box-shadow: 0 1px 2px rgba(27, 67, 50, 0.04), 0 4px 14px rgba(27, 67, 50, 0.03);
+  box-shadow: 0 1px 2px rgba(124, 58, 237, 0.04), 0 4px 14px rgba(124, 58, 237, 0.03);
 }
 
 /* Custom subtle scrollbars */
@@ -375,7 +376,7 @@ html.dark .recharts-tooltip-item {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cdd6d1;
+  background: #47475D;
   border-radius: 9999px;
 }
 
@@ -384,11 +385,11 @@ html.dark ::-webkit-scrollbar-thumb {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9eb0a7;
+  background: #64748B;
 }
 
 .sidebar-scroll::-webkit-scrollbar-thumb {
-  background: rgba(216, 243, 220, 0.2);
+  background: rgba(124, 58, 237, 0.2);
 }
 
 @keyframes eco-pulse {
@@ -469,7 +470,7 @@ html.dark ::-webkit-scrollbar-thumb {
 
 /* =========================================================================
    Customizable Dashboard Widgets (react-grid-layout)
-   Forest Green Light & Dark mode placeholder & resize handles
+   Violet theme dashboard widget placeholder & resize handles
    ========================================================================= */
 .eco-widget-grid .react-grid-item {
   transition: transform 180ms ease, width 180ms ease, height 180ms ease;
@@ -487,16 +488,16 @@ html.dark ::-webkit-scrollbar-thumb {
 }
 
 .eco-widget-grid .react-grid-item.react-grid-placeholder {
-  background: rgba(82, 183, 136, 0.16) !important;
-  border: 2px dashed #2d6a4f !important;
+  background: rgba(124, 58, 237, 0.16) !important;
+  border: 2px dashed #7C3AED !important;
   border-radius: 1rem !important;
   opacity: 1 !important;
   z-index: 2;
 }
 
 html.dark .eco-widget-grid .react-grid-item.react-grid-placeholder {
-  background: rgba(82, 183, 136, 0.18) !important;
-  border-color: #74c69d !important;
+  background: rgba(124, 58, 237, 0.18) !important;
+  border-color: #8B5CF6 !important;
 }
 
 .eco-widget-grid .react-grid-item > .react-resizable-handle {
@@ -522,25 +523,25 @@ html.dark .eco-widget-grid .react-grid-item.react-grid-placeholder {
   bottom: 7px !important;
   width: 8px !important;
   height: 8px !important;
-  border-right: 2.5px solid #2d6a4f !important;
-  border-bottom: 2.5px solid #2d6a4f !important;
+  border-right: 2.5px solid #7C3AED !important;
+  border-bottom: 2.5px solid #7C3AED !important;
   border-radius: 0 0 2px 0;
 }
 
 html.dark .eco-widget-grid .react-grid-item > .react-resizable-handle::after {
-  border-right-color: #95d5b2 !important;
-  border-bottom-color: #95d5b2 !important;
+  border-right-color: #C4B5FD !important;
+  border-bottom-color: #C4B5FD !important;
 }
 
 /* Keep editing drag handle crisp in Dark Mode */
 html.dark .widget-drag-handle {
-  background-color: #173428 !important;
-  border-color: rgba(149, 213, 178, 0.45) !important;
-  color: #d8f3dc !important;
+  background-color: #211A35 !important;
+  border-color: rgba(124, 58, 237, 0.45) !important;
+  color: #2E1F4D !important;
 }
 
 html.dark .widget-drag-handle * {
-  color: #d8f3dc !important;
+  color: #2E1F4D !important;
 }
 
 html.dark .widget-drag-handle button:hover {
@@ -555,6 +556,182 @@ html.dark .widget-drag-handle button:hover {
 
 .eco-widget-grid .react-grid-item > div {
   transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+/* Premium futuristic AI palette compatibility for standard Tailwind tokens. */
+:root,
+html.dark {
+  --bg-canvas: #0B0B14;
+  --bg-surface: #151525;
+  --bg-surface-elevated: #1B1B30;
+  --bg-surface-subtle: #1B1B30;
+  --bg-accent-soft: #211A35;
+  --bg-accent-soft-2: #2E1F4D;
+  --border-subtle: #29293E;
+  --border-strong: #34344A;
+  --border-accent: #7C3AED;
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-faint: #94A3B8;
+  --chart-grid: #29293E;
+  --chart-axis: #94A3B8;
+  --chart-tooltip-bg: #151525;
+  --chart-tooltip-border: #34344A;
+  --sidebar-bg: #151525;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+body {
+  color-scheme: dark;
+}
+
+header {
+  background-color: rgba(21, 21, 37, 0.9) !important;
+  border-color: #29293E !important;
+  backdrop-filter: blur(18px);
+}
+
+html.dark aside > div,
+aside > div {
+  background: linear-gradient(180deg, #151525 0%, #0B0B14 100%) !important;
+  border-color: #29293E !important;
+}
+
+[class~="bg-white"],
+[class~="bg-white/95"],
+[class~="bg-white/85"],
+[class~="bg-white/80"] {
+  background-color: #151525 !important;
+}
+
+[class*="bg-white/"] {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+[class~="bg-white"],
+[class~="bg-white/95"],
+[class~="bg-white/85"],
+[class~="bg-white/80"] {
+  background-color: #151525 !important;
+}
+
+[class*="border-white"] {
+  border-color: rgba(196, 181, 253, 0.18) !important;
+}
+
+[class*="bg-emerald-"],
+[class*="bg-green-"] {
+  background-color: rgba(124, 58, 237, 0.16) !important;
+}
+
+[class*="text-emerald-"],
+[class*="text-green-"] {
+  color: #C4B5FD !important;
+}
+
+[class*="border-emerald-"],
+[class*="border-green-"] {
+  border-color: rgba(167, 139, 250, 0.42) !important;
+}
+
+[class*="bg-sky-"],
+[class*="bg-cyan-"],
+[class*="bg-blue-"] {
+  background-color: rgba(59, 130, 246, 0.16) !important;
+}
+
+[class*="text-sky-"],
+[class*="text-cyan-"],
+[class*="text-blue-"] {
+  color: #93C5FD !important;
+}
+
+[class*="border-sky-"],
+[class*="border-cyan-"],
+[class*="border-blue-"] {
+  border-color: rgba(96, 165, 250, 0.4) !important;
+}
+
+[class*="text-[#7C3AED]"],
+[class*="text-[#6D28D9]"],
+[class*="text-[#2E1F4D]"] {
+  color: #C4B5FD !important;
+}
+
+input:not([type="checkbox"]):not([type="range"]),
+select,
+textarea {
+  color-scheme: dark;
+  background-color: #151525 !important;
+  border-color: #34344A !important;
+  color: #F8FAFC !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #94A3B8 !important;
+}
+
+.recharts-cartesian-grid line {
+  stroke: #29293E !important;
+}
+
+.recharts-cartesian-axis-line {
+  stroke: #34344A !important;
+}
+
+.recharts-cartesian-axis-tick-value,
+.recharts-text {
+  fill: #94A3B8 !important;
+}
+
+.recharts-default-tooltip {
+  background-color: #151525 !important;
+  border-color: #34344A !important;
+  color: #F8FAFC !important;
+  box-shadow: 0 16px 45px rgba(4, 4, 14, 0.45) !important;
+}
+
+.recharts-tooltip-label,
+.recharts-tooltip-item {
+  color: #F8FAFC !important;
+}
+
+.premium-heading {
+  background: linear-gradient(100deg, #F8FAFC 0%, #C4B5FD 48%, #60A5FA 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent !important;
+}
+
+main [class~="bg-white"][class~="rounded-2xl"][class~="border"] {
+  box-shadow: 0 14px 38px rgba(4, 4, 14, 0.24), 0 0 0 1px rgba(196, 181, 253, 0.025);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+main [class~="bg-white"][class~="rounded-2xl"][class~="border"]:hover {
+  border-color: rgba(167, 139, 250, 0.36) !important;
+  box-shadow: 0 18px 44px rgba(4, 4, 14, 0.32), 0 0 24px rgba(124, 58, 237, 0.08);
+}
+
+[class*="bg-[#7C3AED]"],
+[class*="bg-[#6D28D9]"] {
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.24);
+  transition: filter 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+[class*="bg-[#7C3AED]"]:hover,
+[class*="bg-[#6D28D9]"]:hover {
+  filter: brightness(1.12);
+  box-shadow: 0 10px 30px rgba(124, 58, 237, 0.34);
 }
 
 @media print {

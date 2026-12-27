@@ -86,23 +86,23 @@ export function AiWasteAnalysisPanel({ analysis, wasteRecords = [], loading, err
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Card>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-              <span className="text-xs font-semibold text-[#54675F]">Segregation Status</span>
+              <span className="text-xs font-semibold text-[#94A3B8]">Segregation Status</span>
               <EngineBadge source={analysis.source} />
             </div>
-            <p className="text-2xl font-extrabold text-[#1B4332] mt-1">
+            <p className="text-2xl font-extrabold text-[#7C3AED] mt-1">
               {analysis.segregation_status || 'N/A'}
             </p>
-            <p className="text-[11px] text-[#61736B] mt-1">
+            <p className="text-[11px] text-[#94A3B8] mt-1">
               Recycling rate: {formatNumber(analysis.waste_summary?.recycling_rate_pct ?? 0, 1)}%
             </p>
           </Card>
 
           <Card>
-            <p className="text-xs font-semibold text-[#54675F] mb-1">Highest Waste Generator</p>
+            <p className="text-xs font-semibold text-[#94A3B8] mb-1">Highest Waste Generator</p>
             <p className="text-2xl font-extrabold text-rose-700 mt-1">
               {highestWasteDept ? highestWasteDept.dept : 'N/A'}
             </p>
-            <p className="text-[11px] text-[#61736B] mt-1">
+            <p className="text-[11px] text-[#94A3B8] mt-1">
               {highestWasteDept
                 ? `${formatNumber(highestWasteDept.total, 1)} kg (Wet + Dry from /api/waste)`
                 : 'No department waste data returned'}
@@ -110,16 +110,16 @@ export function AiWasteAnalysisPanel({ analysis, wasteRecords = [], loading, err
           </Card>
 
           <Card>
-            <p className="text-xs font-semibold text-[#54675F] mb-1">Total Tracked Waste</p>
-            <p className="text-2xl font-extrabold text-[#12211B] tabular-nums mt-1">
+            <p className="text-xs font-semibold text-[#94A3B8] mb-1">Total Tracked Waste</p>
+            <p className="text-2xl font-extrabold text-[#F8FAFC] tabular-nums mt-1">
               {formatNumber(
                 (analysis.waste_summary?.total_wet_kg || 0) +
                   (analysis.waste_summary?.total_dry_kg || 0),
                 1
               )}{' '}
-              <span className="text-sm font-medium text-[#61736B]">kg</span>
+              <span className="text-sm font-medium text-[#94A3B8]">kg</span>
             </p>
-            <p className="text-[11px] text-[#61736B] mt-1">
+            <p className="text-[11px] text-[#94A3B8] mt-1">
               Recovered: {formatNumber(analysis.waste_summary?.total_recyclable_kg || 0, 1)} kg
             </p>
           </Card>
@@ -147,17 +147,17 @@ export function AiWasteAnalysisPanel({ analysis, wasteRecords = [], loading, err
           }
         >
           <BarChart data={wasteByDept} barGap={4} accessibilityLayer>
-            <CartesianGrid strokeDasharray="3 3" stroke="#EBF1EE" vertical={false} />
-            <XAxis dataKey="dept" tick={{ fill: '#4B5D55', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#E3E8E5' }} tickLine={false} />
-            <YAxis tick={{ fill: '#61736B', fontSize: 11.5 }} axisLine={false} tickLine={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+            <XAxis dataKey="dept" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
+            <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
             <Tooltip
-              contentStyle={{ borderRadius: 12, border: '1px solid #DCE4DF', fontSize: 12 }}
+              contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }}
               formatter={(v, n) => [`${formatNumber(v, 1)} kg`, n]}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="wet" name="Wet (kg)" stackId="a" fill={isDark ? '#2D9C6F' : '#1B4332'} maxBarSize={40} />
-            <Bar dataKey="dry" name="Dry (kg)" stackId="a" fill={isDark ? '#849B91' : '#73857D'} maxBarSize={40} />
-            <Bar dataKey="recyclable" name="Recyclable (kg)" fill={isDark ? '#95D5B2' : '#52B788'} radius={[6, 6, 0, 0]} maxBarSize={32} />
+            <Bar dataKey="wet" name="Wet (kg)" stackId="a" fill={isDark ? '#8B5CF6' : '#7C3AED'} maxBarSize={40} />
+            <Bar dataKey="dry" name="Dry (kg)" stackId="a" fill={isDark ? '#94A3B8' : '#94A3B8'} maxBarSize={40} />
+            <Bar dataKey="recyclable" name="Recyclable (kg)" fill={isDark ? '#C4B5FD' : '#3B82F6'} radius={[6, 6, 0, 0]} maxBarSize={32} />
           </BarChart>
         </ChartCard>
 
@@ -173,18 +173,18 @@ export function AiWasteAnalysisPanel({ analysis, wasteRecords = [], loading, err
               {analysis.recycling_opportunities.map((op, i) => (
                 <li
                   key={i}
-                  className="rounded-xl bg-[#EEF9F0] border border-[#D8F3DC] p-3 text-xs text-[#1B4332] leading-relaxed"
+                  className="rounded-xl bg-[#211A35] border border-[#2E1F4D] p-3 text-xs text-[#7C3AED] leading-relaxed"
                 >
                   {op}
                 </li>
               ))}
             </ul>
           ) : analysis?.analysis ? (
-            <p className="text-xs text-[#374840] whitespace-pre-wrap leading-relaxed">
+            <p className="text-xs text-[#E2E8F0] whitespace-pre-wrap leading-relaxed">
               {analysis.analysis}
             </p>
           ) : (
-            <p className="text-xs text-[#61736B]">No waste opportunities returned.</p>
+            <p className="text-xs text-[#94A3B8]">No waste opportunities returned.</p>
           )}
         </Card>
       </div>
