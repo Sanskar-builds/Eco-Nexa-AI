@@ -25,7 +25,7 @@ import {
   ACTION_CATEGORIES,
 } from '../lib/format.js';
 import { Card } from '../components/ui/Card.jsx';
-import { GlassTab } from '../components/liquid-glass/GlassTab.jsx';
+import { GlassTabBar } from '../components/liquid-glass/glass-tab-bar.jsx';
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge, statusTone, priorityTone } from '../components/ui/Badge.jsx';
@@ -380,16 +380,15 @@ export function ActionsPage() {
       <Card padding="p-4">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="glass-tablist inline-flex max-w-full flex-wrap gap-1 rounded-xl border p-1" role="tablist" aria-label="Complaint views">
-              <GlassTab id="complaints-tab" panelId="complaints-panel" selected={activeTab === 'complaints'} onSelect={() => setActiveTab('complaints')} className="inline-flex items-center gap-1.5 text-xs">
-                <ClipboardCheck className="w-3.5 h-3.5" />
-                Complaints ({filteredComplaints.length})
-              </GlassTab>
-              <GlassTab id="history-tab" panelId="history-panel" selected={activeTab === 'history'} onSelect={() => setActiveTab('history')} className="inline-flex items-center gap-1.5 text-xs">
-                <History className="w-3.5 h-3.5" />
-                Complaint History ({allHistory.length})
-              </GlassTab>
-            </div>
+            <GlassTabBar
+              ariaLabel="Complaint views"
+              value={activeTab}
+              onValueChange={setActiveTab}
+              tabs={[
+                { value: 'complaints', id: 'complaints-tab', panelId: 'complaints-panel', label: `Complaints (${filteredComplaints.length})`, icon: <ClipboardCheck className="size-3.5" /> },
+                { value: 'history', id: 'history-tab', panelId: 'history-panel', label: `Complaint History (${allHistory.length})`, icon: <History className="size-3.5" /> },
+              ]}
+            />
 
             <div className="flex items-center gap-2">
               {activeTab === 'complaints' && (

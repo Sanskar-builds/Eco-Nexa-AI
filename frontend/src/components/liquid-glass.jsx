@@ -198,4 +198,5 @@ export { GlassIconButton } from './liquid-glass/GlassIconButton.jsx';
 export { GlassTab } from './liquid-glass/GlassTab.jsx';
 export { GlassCard } from './liquid-glass/GlassCard.jsx';
 export { GlassSlideToConfirm } from './liquid-glass/GlassSlideToConfirm.jsx';
+export { GlassTabBar } from './liquid-glass/glass-tab-bar.jsx';
 

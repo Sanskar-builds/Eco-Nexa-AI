@@ -461,7 +461,7 @@ export function ElectricityRoomHeatmap() {
 
       {/* Daily / Monthly Comparison BarChart */}
       {comparisonData.length > 0 && (
-        <div className="rounded-2xl border border-[#29293E] bg-white p-4 space-y-3">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 className="text-sm font-bold text-[#F8FAFC]">
@@ -642,7 +642,7 @@ export function ElectricityRoomHeatmap() {
 
             {/* Dual Mini Charts: Daily & Monthly Comparison */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-[#29293E] bg-white p-3">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3">
                 <p className="text-xs font-bold text-[#F8FAFC] mb-2">Daily Comparison (kWh)</p>
                 <div className="w-full h-[160px]">
                   <ResponsiveContainer width="100%" height="100%">
@@ -658,7 +658,7 @@ export function ElectricityRoomHeatmap() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#29293E] bg-white p-3">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3">
                 <p className="text-xs font-bold text-[#F8FAFC] mb-2">Monthly Comparison (kWh)</p>
                 <div className="w-full h-[160px]">
                   <ResponsiveContainer width="100%" height="100%">

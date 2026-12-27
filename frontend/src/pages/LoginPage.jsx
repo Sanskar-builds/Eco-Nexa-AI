@@ -153,7 +153,7 @@ export function LoginPage() {
         <div className="mb-6 flex items-center justify-center gap-3 sm:mb-7 sm:gap-5">
           <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#D4AF37]/45 to-[#D4AF37]/80" aria-hidden="true" />
           <h1 className="login-gold-heading text-center text-2xl font-semibold uppercase tracking-[0.28em] sm:text-3xl sm:tracking-[0.34em]">
-            ADMIN PORTAL
+            DASHBOARD
           </h1>
           <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#D4AF37]/45 to-[#D4AF37]/80" aria-hidden="true" />
         </div>
@@ -372,7 +372,7 @@ export function LoginPage() {
 
               <div className="mt-5 flex items-center justify-center gap-2 border-t border-white/[.07] pt-4 text-[10px] text-white/40">
                 <LockKeyhole className="h-3.5 w-3.5 text-[#D4AF37]/75" aria-hidden="true" />
-                <span>Protected by EcoCampus access control</span>
+                <span>Protected by Eco-Nexa AI access control</span>
               </div>
             </div>
           )}

@@ -308,7 +308,7 @@ export function SettingsPage() {
                       <Sparkles className="w-3.5 h-3.5" />
                     </span>
                     <span className="text-[10.5px] font-bold truncate" style={{ color: draftMeta.swatches.text }}>
-                      EcoCampus
+                      Eco-Nexa AI
                     </span>
                   </div>
                   {['Dashboard', 'Electricity', 'Water', 'Waste', 'AI Center'].map((item, idx) => (

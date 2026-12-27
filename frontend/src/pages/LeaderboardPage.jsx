@@ -482,7 +482,7 @@ export function LeaderboardPage() {
                               {formatNumber(r.total_eco_score, 1)}
                             </p>
                             <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mt-0.5">
-                              pts total
+                              Green Score (pts)
                             </p>
                           </div>
                           <div className="hidden sm:block">
@@ -575,7 +575,7 @@ export function LeaderboardPage() {
                                       <th className="py-2 px-2 text-right font-semibold">Electricity</th>
                                       <th className="py-2 px-2 text-right font-semibold">Water</th>
                                       <th className="py-2 px-2 text-right font-semibold">Waste</th>
-                                      <th className="py-2 px-2 text-right font-semibold">Total Points</th>
+                                      <th className="py-2 px-2 text-right font-semibold">Green Score</th>
                                       <th className="py-2 px-2 text-left font-semibold">Status</th>
                                     </tr>
                                   </thead>
@@ -709,11 +709,11 @@ export function LeaderboardPage() {
               },
               {
                 key: 'total_eco_score',
-                header: 'Points',
+                header: 'Green Score',
                 align: 'right',
                 render: (r) => (
                   <span className="font-extrabold tabular-nums text-[#F8FAFC]">
-                    {formatNumber(r.total_eco_score, 1)}
+                    {formatNumber(r.total_eco_score, 1)} pts
                   </span>
                 ),
               },

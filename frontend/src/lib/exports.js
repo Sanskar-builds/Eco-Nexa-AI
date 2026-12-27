@@ -39,7 +39,7 @@ export function createCsv(rows) {
 }
 
 // Excel 2003 SpreadsheetML opens directly in Excel and avoids a runtime dependency.
-export function createExcelXml(rows, sheetName = 'EcoCampus Report') {
+export function createExcelXml(rows, sheetName = 'Eco-Nexa AI Report') {
   const columns = rows.length ? Object.keys(rows[0]) : [];
   const cell = (value) => {
     const type = typeof value === 'number' && Number.isFinite(value) ? 'Number' : 'String';
@@ -67,7 +67,7 @@ function addText(ops, text, x, y, size = 10, color = '0.12 0.2 0.16') {
 
 export function createSummaryPdf({ title, generated, dateRange, department, rows, resource }) {
   const ops = [];
-  addText(ops, 'EcoCampus AI', 48, 748, 11, '0.18 0.42 0.31');
+  addText(ops, 'Eco-Nexa AI', 48, 748, 11, '0.18 0.42 0.31');
   addText(ops, title, 48, 718, 20);
   addText(ops, `Generated: ${generated}`, 48, 697, 9, '0.35 0.42 0.38');
   addText(ops, `Period: ${dateRange}    Department: ${department}`, 48, 680, 9, '0.35 0.42 0.38');

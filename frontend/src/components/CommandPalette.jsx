@@ -29,7 +29,7 @@ import { canAccessRoute } from '../lib/roles.js';
 
 const COMMAND_ITEMS = [
   // Primary Pages
-  { id: 'page-overview', group: 'Pages', label: 'Admin Panel (Overview)', hint: 'Main dashboard & live KPIs', route: '/', icon: LayoutDashboard, keywords: 'home dashboard overview main admin kpi' },
+  { id: 'page-overview', group: 'Pages', label: 'Dashboard (Overview)', hint: 'Main dashboard & live KPIs', route: '/', icon: LayoutDashboard, keywords: 'home dashboard overview main admin kpi' },
   { id: 'page-electricity', group: 'Pages', label: 'Electricity Tracking', hint: 'kWh usage, spikes & meter log', route: '/electricity', icon: Zap, keywords: 'electricity power kwh energy lab spike meter' },
   { id: 'page-water', group: 'Pages', label: 'Water Tracking', hint: 'Tank levels, wastage & leakages', route: '/water', icon: Droplets, keywords: 'water tank leak wastage liters litres' },
   { id: 'page-waste', group: 'Pages', label: 'Waste Management', hint: 'Wet, dry & recyclable logs', route: '/waste', icon: Recycle, keywords: 'waste garbage wet dry recycle dustbin' },

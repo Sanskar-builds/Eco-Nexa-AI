@@ -231,6 +231,7 @@ export function OverviewPage() {
   const [complaints, setComplaints] = useState([]);
   const [actionHistory, setActionHistory] = useState([]);
   const [leaderboard, setLeaderboard] = useState([]);
+  const [aiSuggestions, setAiSuggestions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -250,8 +251,9 @@ export function OverviewPage() {
       api.getComplaints(),
       api.getActionHistory(),
       api.getLeaderboard(),
+      api.getAiSuggestions().catch(() => ({ data: null })),
     ])
-      .then(([eRes, wRes, wsRes, tRes, cRes, hRes, lRes]) => {
+      .then(([eRes, wRes, wsRes, tRes, cRes, hRes, lRes, aiRes]) => {
         setElectricity(eRes.data || []);
         setWater(wRes.data || []);
         setWaste(wsRes.data || []);
@@ -259,6 +261,12 @@ export function OverviewPage() {
         setComplaints(cRes.data || []);
         setActionHistory(hRes.data || []);
         setLeaderboard(lRes.data || []);
+        const rawSuggestions =
+          aiRes?.data?.suggestions ||
+          aiRes?.data?.recommendations ||
+          aiRes?.data?.recommended_actions ||
+          [];
+        setAiSuggestions(Array.isArray(rawSuggestions) ? rawSuggestions : []);
       })
       .catch((err) => setError(err.message || 'Unable to load live campus data.'))
       .finally(() => setLoading(false));
@@ -560,7 +568,7 @@ export function OverviewPage() {
             </div>
 
             <h2 className="login-gold-heading text-2xl font-extrabold tracking-tight sm:text-3xl">
-              EcoCampus AI Dashboard
+              Eco-Nexa AI Dashboard
             </h2>
             <p className="text-xs text-[#A8A396] max-w-2xl">
               Real-time campus sustainability command view powered by backend REST APIs and live Socket.IO telemetry streams.
@@ -1148,6 +1156,85 @@ export function OverviewPage() {
           </div>
         </SectionCard>
       </div>
+
+      {/* Recommendations & Action Suggestions (Backend AI — zero fabricated items) */}
+      <SectionCard
+        title="Recommendations & Action Suggestions"
+        subtitle="Prioritized sustainability suggestions returned live by GET /api/ai/suggestions"
+        icon={Sparkles}
+        action={
+          <div className="flex items-center gap-3">
+            <Link
+              to="/actions"
+              className="text-[11px] font-semibold text-[#D4CFC0] hover:text-white inline-flex items-center gap-1"
+            >
+              Action Queue <ArrowRight className="w-3 h-3" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/ai?tab=suggestions"
+              className="text-[11px] font-semibold text-[#F2DFA8] hover:text-white inline-flex items-center gap-1"
+            >
+              Open AI Center <ArrowRight className="w-3 h-3" aria-hidden="true" />
+            </Link>
+          </div>
+        }
+      >
+        {loading ? (
+          <LoadingState label="Loading recommendations from backend AI..." />
+        ) : aiSuggestions.length === 0 ? (
+          <EmptyState
+            icon={Sparkles}
+            title="No active recommendations returned"
+            description="When GET /api/ai/suggestions returns action items based on live campus readings, they will appear here automatically."
+          />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+            {aiSuggestions.slice(0, 6).map((item, idx) => {
+              const title =
+                typeof item === 'string'
+                  ? item
+                  : item.title || item.action || item.recommendation || item.message || `Suggestion ${idx + 1}`;
+              const detail =
+                typeof item === 'object' && item !== null
+                  ? item.description || item.reason || item.impact || item.category || ''
+                  : '';
+              const category =
+                typeof item === 'object' && item !== null
+                  ? item.category || item.resource || item.priority || 'Backend AI'
+                  : 'Backend AI';
+              return (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-[#D4AF37]/18 bg-black/30 p-3.5 flex items-start gap-3 hover:border-[#D4AF37]/40 transition-colors"
+                >
+                  <span className="w-6 h-6 rounded-lg border border-[#D4AF37]/35 bg-[#D4AF37]/12 text-[#F2DFA8] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                    {idx + 1}
+                  </span>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <p className="text-xs font-semibold text-[#F8F6F0] leading-snug">
+                      {title}
+                    </p>
+                    {detail && detail !== title && (
+                      <p className="text-[11px] text-[#9E9B90] leading-relaxed line-clamp-2">
+                        {detail}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                      <Badge tone="amber">{category}</Badge>
+                      <Link
+                        to="/actions"
+                        className="text-[10.5px] font-semibold text-[#F2DFA8] hover:text-white inline-flex items-center gap-0.5"
+                      >
+                        Create Ticket <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </SectionCard>
     </div>
   );
 }

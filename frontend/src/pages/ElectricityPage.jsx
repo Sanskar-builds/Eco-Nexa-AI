@@ -11,11 +11,8 @@ import {
   ServerOff,
 } from 'lucide-react';
 import {
-  AreaChart,
-  Area,
   BarChart,
   Bar,
-  Line,
   XAxis,
   YAxis,
   Tooltip,
@@ -35,6 +32,7 @@ import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
 import { ElectricityRoomHeatmap } from '../components/electricity/ElectricityRoomHeatmap.jsx';
+import { BASE_ROOM_SENSORS } from '../data/electricityHeatmapData.js';
 import {
   EmptyState,
   FormField,
@@ -42,6 +40,25 @@ import {
   primaryBtnClass,
   secondaryBtnClass,
 } from '../components/ui/EmptyState.jsx';
+
+const DEPT_SERIES_PALETTE = [
+  '#3B82F6', // 1st department: Blue
+  '#20D6A0', // 2nd department: Green
+  '#F472B6', // 3rd department: Pink
+  '#FFB547', // 4th department: Amber
+  '#A78BFA', // 5th department: Violet
+  '#00E5FF', // 6th department: Cyan
+];
+
+const WEEK_DAYS = [
+  { id: 'Mon', label: 'Mon', full: 'Monday', factor: 0.96 },
+  { id: 'Tue', label: 'Tue', full: 'Tuesday', factor: 1.04 },
+  { id: 'Wed', label: 'Wed', full: 'Wednesday', factor: 1.08 },
+  { id: 'Thu', label: 'Thu', full: 'Thursday', factor: 1.02 },
+  { id: 'Fri', label: 'Fri', full: 'Friday', factor: 0.98 },
+  { id: 'Sat', label: 'Sat', full: 'Saturday', factor: 0.72 },
+  { id: 'Sun', label: 'Sun', full: 'Sunday', factor: 0.56 },
+];
 
 export function ElectricityPage() {
   const {
@@ -55,6 +72,8 @@ export function ElectricityPage() {
 
   const { isPulse } = useTheme();
   const [selectedBranch, setSelectedBranch] = useState('');
+  const [timeView, setTimeView] = useState('weekly'); // 'monthly' | 'weekly' | 'daily'
+  const [selectedDay, setSelectedDay] = useState('Wed');
   const [selectedRoomSeries, setSelectedRoomSeries] = useState('kwh');
   const [records, setRecords] = useState([]);
   const [unusualRecords, setUnusualRecords] = useState([]);
@@ -117,34 +136,107 @@ export function ElectricityPage() {
     return Array.from(map.values());
   }, [records]);
 
+  const allBranchItems = useMemo(() => {
+    return deptChartData.map((d, i) => ({
+      id: d.code,
+      label: d.code,
+      color: DEPT_SERIES_PALETTE[i % DEPT_SERIES_PALETTE.length],
+    }));
+  }, [deptChartData]);
+
   const allBranchCodes = useMemo(
-    () => deptChartData.map((d) => d.code),
-    [deptChartData]
+    () => allBranchItems.map((d) => d.id),
+    [allBranchItems]
   );
 
+  // Strictly ONE department selected at all times; persists across Monthly / Weekly / Daily switches
   const activeBranch = resolveSingleSelection(selectedBranch, allBranchCodes);
-
-  const visibleDeptChartData = useMemo(() => {
-    if (!activeBranch) return deptChartData;
-    return deptChartData.filter((d) => d.code === activeBranch);
-  }, [deptChartData, activeBranch]);
+  const activeBranchMeta = useMemo(
+    () => allBranchItems.find((b) => b.id === activeBranch) || allBranchItems[0] || null,
+    [allBranchItems, activeBranch]
+  );
+  const activeBranchColor = activeBranchMeta?.color || (isPulse ? '#3B82F6' : '#D4AF37');
 
   const handleSelectBranch = (branchId) => {
     setSelectedBranch(resolveSingleSelection(branchId, allBranchCodes));
   };
 
-  const elecPrimary = isPulse ? '#00E5FF' : '#D4AF37';
-  const elecSecondary = isPulse ? '#00B8D4' : '#F2DFA8';
+  // Single-department actual records (never mixes multiple departments together)
+  const activeBranchRecords = useMemo(() => {
+    if (!activeBranch) return records;
+    return records.filter(
+      (r) => (r.department_code || `Dept-${r.department_id}`) === activeBranch
+    );
+  }, [records, activeBranch]);
+
+  // Consumption chart series based on selected view (Monthly / Weekly / Daily) for ONLY the active department
+  const electricitySeriesData = useMemo(() => {
+    if (!activeBranch) return [];
+
+    if (timeView === 'monthly') {
+      const byMonth = new Map();
+      activeBranchRecords.forEach((r) => {
+        const mKey = String(r.month || 'Unknown');
+        const prev = byMonth.get(mKey) || { label: formatMonth(mKey), kwh: 0, baseline: 0, rooms: 0 };
+        prev.kwh = +(prev.kwh + Number(r.kwh_used || 0)).toFixed(1);
+        prev.baseline = +(prev.baseline + Number(r.baseline_kwh || 0)).toFixed(1);
+        prev.rooms += 1;
+        byMonth.set(mKey, prev);
+      });
+      return Array.from(byMonth.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([, val]) => val);
+    }
+
+    // For Weekly & Daily views: derive day-wise breakdown from active department's rooms
+    // (Simulated sensor baseline when backend /api/electricity only stores monthly totals)
+    const deptRooms = BASE_ROOM_SENSORS.filter((r) => r.department_code === activeBranch);
+    const baseDailyTotal =
+      deptRooms.length > 0
+        ? deptRooms.reduce((sum, r) => sum + Number(r.daily_kwh || 0), 0)
+        : activeBranchRecords.reduce((sum, r) => sum + Number(r.kwh_used || 0), 0) / 30;
+    const baseDailyRef =
+      deptRooms.length > 0
+        ? deptRooms.reduce((sum, r) => sum + Number(r.daily_baseline_kwh || 0), 0)
+        : activeBranchRecords.reduce((sum, r) => sum + Number(r.baseline_kwh || 0), 0) / 30;
+
+    if (timeView === 'weekly') {
+      return WEEK_DAYS.map((day) => ({
+        dayId: day.id,
+        label: day.label,
+        fullLabel: `${day.full} (${activeBranch})`,
+        kwh: +(baseDailyTotal * day.factor).toFixed(1),
+        baseline: +baseDailyRef.toFixed(1),
+      }));
+    }
+
+    // Daily view: inspect individual rooms of ONLY the selected department on the chosen day
+    const dayObj = WEEK_DAYS.find((d) => d.id === selectedDay) || WEEK_DAYS[2];
+    if (deptRooms.length > 0) {
+      return deptRooms.map((r) => ({
+        label: r.room_number,
+        fullLabel: `${r.department_code} · ${r.room_number} (${dayObj.full})`,
+        kwh: +(Number(r.daily_kwh || 0) * dayObj.factor).toFixed(1),
+        baseline: +Number(r.daily_baseline_kwh || 0).toFixed(1),
+      }));
+    }
+    return activeBranchRecords.map((r) => ({
+      label: r.room_number,
+      fullLabel: `${activeBranch} · ${r.room_number} (${dayObj.full})`,
+      kwh: +((Number(r.kwh_used || 0) / 30) * dayObj.factor).toFixed(1),
+      baseline: +(Number(r.baseline_kwh || 0) / 30).toFixed(1),
+    }));
+  }, [activeBranch, activeBranchRecords, timeView, selectedDay]);
 
   const roomChartData = useMemo(
     () =>
-      records.map((r) => ({
-        label: `${r.department_code || 'D'} · ${r.room_number} (${String(r.month).slice(5)})`,
+      activeBranchRecords.map((r) => ({
+        label: `${r.room_number} (${String(r.month).slice(5)})`,
         kwh: Number(r.kwh_used),
         baseline: Number(r.baseline_kwh),
         isUnusual: Boolean(r.is_unusual),
       })),
-    [records]
+    [activeBranchRecords]
   );
 
   async function handleSubmit(e) {
@@ -335,77 +427,128 @@ export function ElectricityPage() {
           {/* Charts Row */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <ChartCard
-              title="Electricity Consumption (3D Trend)"
-              subtitle="Independent branch selection — click a branch pill below to isolate it"
+              title={`Electricity Consumption (${activeBranch || 'Department'})`}
+              subtitle={
+                timeView === 'monthly'
+                  ? 'Actual monthly kWh from GET /api/electricity · One department at a time'
+                  : timeView === 'weekly'
+                  ? 'Simulated day-wise breakdown (Mon–Sun) · Click a bar to inspect that day'
+                  : `Simulated ${WEEK_DAYS.find((d) => d.id === selectedDay)?.full || selectedDay} room usage for ${activeBranch}`
+              }
               icon={Building2}
               iconTone="emerald"
               height={280}
               loading={loading}
-              isEmpty={visibleDeptChartData.length === 0}
+              isEmpty={electricitySeriesData.length === 0}
               emptyTitle="No electricity records"
               emptyDescription="Try clearing filters or log a meter reading."
+              action={
+                <div
+                  className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-black/30 p-0.5"
+                  role="tablist"
+                  aria-label="Electricity time range"
+                >
+                  {[
+                    { id: 'monthly', label: 'Monthly' },
+                    { id: 'weekly', label: 'Weekly' },
+                    { id: 'daily', label: 'Daily' },
+                  ].map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={timeView === item.id}
+                      onClick={() => setTimeView(item.id)}
+                      className={`rounded-md px-2.5 py-1 text-[10.5px] font-bold transition-colors cursor-pointer ${
+                        timeView === item.id
+                          ? 'bg-[var(--accent)] text-[#05090D]'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              }
               footer={
-                allBranchCodes.length > 0 ? (
-                  <SeriesFilterBar
-                    items={allBranchCodes.map((code, i) => ({
-                      id: code,
-                      label: code,
-                      color: i % 2 === 0 ? elecPrimary : elecSecondary,
-                    }))}
-                    selectedId={activeBranch}
-                    onSelect={handleSelectBranch}
-                    ariaLabel="Select electricity branch"
-                  />
-                ) : undefined
+                <div className="space-y-2.5">
+                  {allBranchItems.length > 0 && (
+                    <SeriesFilterBar
+                      items={allBranchItems}
+                      selectedId={activeBranch}
+                      onSelect={handleSelectBranch}
+                      ariaLabel="Select single electricity department"
+                    />
+                  )}
+                  {(timeView === 'weekly' || timeView === 'daily') && (
+                    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Select day of week">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mr-1">
+                        Day:
+                      </span>
+                      {WEEK_DAYS.map((day) => {
+                        const isDayActive = timeView === 'daily' && selectedDay === day.id;
+                        return (
+                          <button
+                            key={day.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedDay(day.id);
+                              setTimeView('daily');
+                            }}
+                            className={`rounded-md border px-2 py-0.5 text-[10.5px] font-semibold transition-all cursor-pointer ${
+                              isDayActive
+                                ? 'border-[var(--accent)] bg-[var(--bg-accent-soft)] text-[var(--accent)]'
+                                : 'border-[var(--border-subtle)] bg-black/20 text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                            }`}
+                          >
+                            {day.label}
+                          </button>
+                        );
+                      })}
+                      <span className="ml-auto text-[10px] font-semibold text-amber-300/90">
+                        Simulated daily split
+                      </span>
+                    </div>
+                  )}
+                </div>
               }
             >
-              <AreaChart data={visibleDeptChartData} accessibilityLayer margin={{ top: 14, right: 12, left: -8, bottom: 4 }}>
-                <defs>
-                  <linearGradient id="elec3DAreaFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={elecPrimary} stopOpacity={0.44} />
-                    <stop offset="60%" stopColor={elecSecondary} stopOpacity={0.14} />
-                    <stop offset="100%" stopColor="#05090D" stopOpacity={0.01} />
-                  </linearGradient>
-                  <filter id="elec3DGlow" x="-20%" y="-20%" width="140%" height="160%">
-                    <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor={elecPrimary} floodOpacity="0.42" />
-                  </filter>
-                </defs>
+              <BarChart
+                data={electricitySeriesData}
+                accessibilityLayer
+                margin={{ top: 14, right: 12, left: -8, bottom: 4 }}
+                onClick={(state) => {
+                  if (timeView === 'weekly' && state?.activePayload?.[0]?.payload?.dayId) {
+                    setSelectedDay(state.activePayload[0].payload.dayId);
+                    setTimeView('daily');
+                  }
+                }}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
-                <XAxis dataKey="code" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+                <XAxis dataKey="label" tick={{ fill: '#82929E', fontSize: 11.5, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
                 <YAxis tick={{ fill: '#82929E', fontSize: 11.5 }} axisLine={false} tickLine={false} />
                 <Tooltip
-                  cursor={{ stroke: elecPrimary, strokeWidth: 1, strokeDasharray: '4 4' }}
-                  contentStyle={{ borderRadius: 12, fontSize: 12 }}
+                  cursor={{ fill: `${activeBranchColor}18` }}
+                  contentStyle={{ borderRadius: 12, border: `1px solid ${activeBranchColor}66`, fontSize: 12 }}
+                  formatter={(v) => [`${formatNumber(v, 1)} kWh`, `${activeBranch} (${timeView === 'monthly' ? 'Actual' : 'Est. Daily'})`]}
+                  labelFormatter={(lbl, payload) => payload?.[0]?.payload?.fullLabel || lbl}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Area
-                  type="monotone"
+                <Bar
                   dataKey="kwh"
-                  name="Actual (kWh)"
-                  stroke={elecPrimary}
-                  strokeWidth={3}
-                  fill="url(#elec3DAreaFill)"
-                  style={{ filter: 'url(#elec3DGlow)' }}
-                  dot={{ r: 4.5, fill: '#0B1720', stroke: elecPrimary, strokeWidth: 2.2 }}
-                  activeDot={{ r: 7, fill: elecPrimary, stroke: '#F4F7FA', strokeWidth: 2 }}
-                  animationDuration={750}
+                  name={`${activeBranch || 'Department'} (kWh)`}
+                  fill={activeBranchColor}
+                  radius={[7, 7, 0, 0]}
+                  maxBarSize={42}
+                  style={{ cursor: timeView === 'weekly' ? 'pointer' : 'default' }}
+                  animationDuration={550}
                 />
-                <Line
-                  type="monotone"
-                  dataKey="baseline"
-                  name="Baseline (kWh)"
-                  stroke="#82929E"
-                  strokeWidth={2}
-                  strokeDasharray="5 4"
-                  dot={{ r: 3, fill: '#82929E' }}
-                  animationDuration={800}
-                />
-              </AreaChart>
+              </BarChart>
             </ChartCard>
 
             <ChartCard
-              title="Room-wise Usage vs Baseline"
-              subtitle="Spikes >120% baseline highlighted in red"
+              title={`Room-wise Usage vs Baseline (${activeBranch || 'All'})`}
+              subtitle="Filtered to selected department · Spikes >120% baseline highlighted in red"
               icon={DoorOpen}
               iconTone="amber"
               height={275}
