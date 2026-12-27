@@ -220,4 +220,5 @@ export {
   toLocalMonthString,
   toLocalDateTimeString,
 } from './liquid-glass/GlassDateReel.jsx';
+export { GlassBubbleCard } from './liquid-glass/GlassBubbleCard.jsx';
 

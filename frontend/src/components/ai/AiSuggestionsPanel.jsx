@@ -4,6 +4,7 @@ import { Card, CardHeader } from '../ui/Card.jsx';
 import { Badge } from '../ui/Badge.jsx';
 import { LoadingState, EmptyState, secondaryBtnClass } from '../ui/EmptyState.jsx';
 import { EngineBadge, EstimateBadge, AiApiErrorState } from './AiShared.jsx';
+import { GlassBubbleCard } from '../liquid-glass/GlassBubbleCard.jsx';
 
 export function AiSuggestionsPanel({ data, loading, error, onRetry }) {
   if (loading) {
@@ -86,9 +87,11 @@ export function AiSuggestionsPanel({ data, loading, error, onRetry }) {
         {data.recommendations?.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {data.recommendations.map((rec, i) => (
-              <div
+              <GlassBubbleCard
                 key={i}
-                className="flex flex-col justify-between gap-3 rounded-2xl bg-[#151525] border border-[#29293E] p-4 hover:border-[#7C3AED]/50 transition-colors"
+                interactive
+                className="p-4"
+                contentClassName="flex flex-col justify-between gap-3 h-full"
               >
                 <div className="flex items-start gap-3">
                   <span className="w-7 h-7 rounded-lg bg-[#7C3AED] text-[#2E1F4D] text-xs font-bold flex items-center justify-center shrink-0">
@@ -104,7 +107,7 @@ export function AiSuggestionsPanel({ data, loading, error, onRetry }) {
                     <p className="text-[13px] text-[#F8FAFC] leading-relaxed">{rec}</p>
                   </div>
                 </div>
-                <div className="pt-2 border-t border-[#29293E] flex items-center justify-between text-[11px]">
+                <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px]">
                   <span className="text-[#94A3B8]">Estimate · Unverified</span>
                   <Link
                     to="/actions"
@@ -113,7 +116,7 @@ export function AiSuggestionsPanel({ data, loading, error, onRetry }) {
                     Create Action <ArrowRight className="w-3 h-3" aria-hidden="true" />
                   </Link>
                 </div>
-              </div>
+              </GlassBubbleCard>
             ))}
           </div>
         ) : (
