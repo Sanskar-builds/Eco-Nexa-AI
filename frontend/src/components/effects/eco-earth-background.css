@@ -1,0 +1,212 @@
+/* Eco-Nexa AI — Global Eco-Tech Animated Background (Golden Earth, Energy Waves & Leaves) */
+
+.eco-earth-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 70% 58% at 50% 56%, rgba(16, 46, 30, 0.28), transparent 68%),
+    radial-gradient(ellipse 52% 45% at 72% 28%, rgba(212, 175, 55, 0.14), transparent 65%),
+    linear-gradient(180deg, #040606 0%, #070b09 55%, #050707 100%);
+}
+
+.eco-earth-bg.pulse {
+  background:
+    radial-gradient(ellipse 70% 58% at 50% 56%, rgba(0, 148, 128, 0.24), transparent 68%),
+    radial-gradient(ellipse 52% 45% at 72% 28%, rgba(0, 229, 255, 0.14), transparent 65%),
+    linear-gradient(180deg, #04070a 0%, #061015 55%, #04080b 100%);
+}
+
+/* Soft breathing atmospheric glow behind Earth */
+.eco-earth-aura {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: min(72vw, 760px);
+  height: min(72vw, 760px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  filter: blur(82px);
+  will-change: transform, opacity;
+  background:
+    radial-gradient(circle at 46% 42%, rgba(242, 223, 168, 0.18), rgba(212, 175, 55, 0.12) 34%, rgba(32, 214, 160, 0.09) 58%, transparent 74%);
+  animation: ecoAuraPulse var(--bg-wave-duration, 42s) ease-in-out infinite alternate;
+}
+
+.eco-earth-bg.pulse .eco-earth-aura {
+  background:
+    radial-gradient(circle at 46% 42%, rgba(0, 229, 255, 0.18), rgba(212, 175, 55, 0.08) 36%, rgba(32, 214, 160, 0.11) 58%, transparent 74%);
+}
+
+/* Slowly rotating Golden Earth Globe wrapper */
+.eco-earth-globe-wrap {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: min(56vw, 540px);
+  height: min(56vw, 540px);
+  transform: translate(-50%, -50%);
+  opacity: 0.42;
+  will-change: transform;
+}
+
+.eco-earth-globe {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 32%, rgba(242, 223, 168, 0.28) 0%, rgba(212, 175, 55, 0.16) 28%, rgba(16, 48, 34, 0.22) 56%, rgba(5, 8, 7, 0.88) 86%);
+  box-shadow:
+    inset -36px -28px 80px rgba(0, 0, 0, 0.88),
+    inset 18px 14px 48px rgba(242, 223, 168, 0.22),
+    0 0 65px rgba(212, 175, 55, 0.2),
+    0 0 120px rgba(32, 214, 160, 0.11);
+  overflow: hidden;
+}
+
+.eco-earth-meridians {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: ecoEarthRotate var(--bg-earth-duration, 56s) linear infinite;
+  will-change: transform;
+}
+
+/* Tilted orbital energy rings */
+.eco-earth-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1px solid rgba(212, 175, 55, 0.26);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.14);
+}
+
+.eco-earth-orbit--outer {
+  width: 132%;
+  height: 44%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  border-color: rgba(32, 214, 160, 0.24);
+  box-shadow: 0 0 22px rgba(32, 214, 160, 0.14);
+  animation: ecoOrbitTiltA var(--bg-ring-duration, 64s) ease-in-out infinite alternate;
+}
+
+.eco-earth-orbit--inner {
+  width: 118%;
+  height: 36%;
+  transform: translate(-50%, -50%) rotate(14deg);
+  border-color: rgba(242, 223, 168, 0.28);
+  animation: ecoOrbitTiltB var(--bg-orbit-duration, 56s) ease-in-out infinite alternate;
+}
+
+/* Flowing Green Leaves */
+.eco-earth-leaf {
+  position: absolute;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 8px rgba(52, 245, 164, 0.35));
+  animation-name: ecoLeafFloat;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+/* Fullscreen Canvas for Neon Green & Gold Energy Waves + Golden Particles */
+.eco-earth-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Dark readability scrim keeping text crisp on every route */
+.eco-earth-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 50%, rgba(4, 6, 6, 0.36) 0%, rgba(4, 6, 6, 0.68) 100%);
+}
+
+@keyframes ecoEarthRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ecoAuraPulse {
+  0% {
+    opacity: 0.72;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.07);
+  }
+}
+
+@keyframes ecoOrbitTiltA {
+  from {
+    transform: translate(-50%, -50%) rotate(-20deg) scale(1);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(-13deg) scale(1.03);
+  }
+}
+
+@keyframes ecoOrbitTiltB {
+  from {
+    transform: translate(-50%, -50%) rotate(12deg) scale(1.02);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(19deg) scale(0.98);
+  }
+}
+
+@keyframes ecoLeafFloat {
+  0% {
+    transform: translate3d(0, 12vh, 0) rotate(-18deg) scale(0.92);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(28px, -18vh, 0) rotate(22deg) scale(1.05);
+    opacity: 0.48;
+  }
+  85% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate3d(-16px, -48vh, 0) rotate(54deg) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .eco-earth-globe-wrap {
+    width: 82vw;
+    height: 82vw;
+    opacity: 0.32;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eco-earth-aura,
+  .eco-earth-meridians,
+  .eco-earth-orbit--outer,
+  .eco-earth-orbit--inner,
+  .eco-earth-leaf {
+    animation: none !important;
+  }
+  .eco-earth-leaf {
+    opacity: 0.25;
+  }
+}

@@ -33,6 +33,7 @@ import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
 import { ElectricityRoomHeatmap } from '../components/electricity/ElectricityRoomHeatmap.jsx';
+import { Room3DCard, AnimatedKwhValue } from '../components/electricity/Room3DCard.jsx';
 import { GlassDateReelField, toLocalMonthString } from '../components/liquid-glass.jsx';
 import { BASE_ROOM_SENSORS } from '../data/electricityHeatmapData.js';
 import { DataSourceSwitch } from '../components/DataSourceSwitch.jsx';
@@ -361,37 +362,63 @@ export function ElectricityPage() {
               </Badge>
             }
           />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="elec-3d-stage grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {liveElectricityRooms.map((rm) => {
               const isAlert = Boolean(rm.schedule_check?.alert_triggered);
               const isOn = rm.appliance_state === 'ON' || Number(rm.watts || 0) > 0;
+              const watts = Number(rm.watts || 0);
+              const fillWidth = isOn ? Math.max(12, Math.min(100, (watts / 400) * 100)) : 4;
+              const borderColor = isAlert
+                ? 'rgba(251, 113, 133, 0.56)'
+                : isOn
+                ? 'rgba(231, 191, 121, 0.42)'
+                : 'rgba(32, 214, 160, 0.34)';
+              const barGradient = isAlert
+                ? 'linear-gradient(90deg, #9F1239, #E11D48, #FB7185)'
+                : isOn
+                ? 'linear-gradient(90deg, #A16207, #D4AF37, #F2DFA8)'
+                : 'linear-gradient(90deg, #047857, #10B981, #5EEAD4)';
               return (
-                <div
+                <Room3DCard
                   key={`${rm.department_code}-${rm.room_number}`}
-                  className={`rounded-xl border p-3.5 text-xs space-y-1.5 ${
-                    isAlert
-                      ? 'bg-rose-50/70 border-rose-200'
-                      : 'bg-[#151525] border-[#29293E]'
-                  }`}
+                  style={{ borderColor }}
+                  className="rounded-2xl border p-4 text-xs space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[#F8FAFC] truncate">
+                    <span className="font-bold text-[#FAF7F0] truncate">
                       {rm.department_code} · {rm.room_number}
                     </span>
-                    <Badge tone={isAlert ? 'rose' : isOn ? 'amber' : 'emerald'}>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold shrink-0 ${
+                        isAlert
+                          ? 'border-rose-400/55 bg-rose-950/75 text-rose-100'
+                          : isOn
+                          ? 'border-amber-400/45 bg-amber-500/15 text-amber-200'
+                          : 'border-emerald-400/40 bg-emerald-500/12 text-emerald-200'
+                      }`}
+                    >
+                      {isAlert && <span className="w-1.5 h-1.5 rounded-full bg-rose-400 elec-alert-dot" aria-hidden="true" />}
                       {isAlert ? 'After-Hours' : isOn ? 'ON' : 'OFF'}
-                    </Badge>
+                    </span>
                   </div>
-                  <p className="font-extrabold text-sm tabular-nums text-[#F8FAFC]">
-                    {formatNumber(rm.watts || 0)} W{' '}
-                    <span className="text-[10.5px] font-normal text-[#94A3B8]">
+                  <p className="font-extrabold text-base tabular-nums text-white leading-none flex items-baseline gap-1.5 flex-wrap">
+                    <span>
+                      <AnimatedKwhValue value={watts} decimals={0} /> W
+                    </span>
+                    <span className="text-[10.5px] font-normal text-[#9EA6B2]">
                       ({formatNumber(rm.kwh_used || 0, 1)} kWh est.)
                     </span>
                   </p>
-                  <p className="text-[10.5px] text-[#94A3B8] truncate">
+                  <div className="elec-energy-bar-track h-1.5 w-full">
+                    <div
+                      className="elec-energy-bar-fill"
+                      style={{ width: `${fillWidth}%`, background: barGradient }}
+                    />
+                  </div>
+                  <p className="text-[10.5px] text-[#9EA6B2] truncate">
                     Occupancy: {rm.occupancy ?? 0} · {rm.status || rm.appliance_status || (isOn ? 'Active' : 'Idle')}
                   </p>
-                </div>
+                </Room3DCard>
               );
             })}
           </div>
@@ -412,7 +439,7 @@ export function ElectricityPage() {
               value={deptFilter}
               onChange={(e) => setDeptFilter(e.target.value)}
               aria-label="Filter by department"
-              className="rounded-xl border border-[#34344A] bg-white px-3 py-1.5 text-xs font-medium text-[#F8FAFC]"
+              className="rounded-xl border border-[#34344A] bg-[#151525] px-3 py-1.5 text-xs font-medium text-[#F8FAFC]"
             >
               <option value="">All Departments</option>
               {departments.map((d) => (
@@ -425,7 +452,7 @@ export function ElectricityPage() {
               value={monthFilter}
               onChange={(e) => setMonthFilter(e.target.value)}
               aria-label="Filter by month"
-              className="rounded-xl border border-[#34344A] bg-white px-3 py-1.5 text-xs font-medium text-[#F8FAFC]"
+              className="rounded-xl border border-[#34344A] bg-[#151525] px-3 py-1.5 text-xs font-medium text-[#F8FAFC]"
             >
               {MONTHS_OPTIONS.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -645,20 +672,45 @@ export function ElectricityPage() {
                 description="All rooms matching the current filters are within baseline."
               />
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {unusualRecords.map((a) => (
-                  <div key={a.id} className="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-xs font-bold text-[#F8FAFC]">
-                        {a.department_code} · {a.room_number} ({formatMonth(a.month)})
-                      </span>
-                      <Badge tone="rose" dot>Spike</Badge>
-                    </div>
-                    <p className="text-xs text-rose-800">
-                      {a.alert_message || `High usage: ${formatNumber(a.kwh_used)} kWh (baseline: ${formatNumber(a.baseline_kwh)} kWh)`}
-                    </p>
-                  </div>
-                ))}
+              <div className="elec-3d-stage grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {unusualRecords.map((a) => {
+                  const pct = a.baseline_kwh > 0 ? Math.round((Number(a.kwh_used || 0) / Number(a.baseline_kwh)) * 100) : 0;
+                  return (
+                    <Room3DCard
+                      key={a.id}
+                      style={{
+                        borderColor: 'rgba(251, 113, 133, 0.48)',
+                        backgroundImage:
+                          'linear-gradient(145deg, rgba(64, 14, 28, 0.78), rgba(18, 12, 20, 0.92))',
+                      }}
+                      className="rounded-2xl border p-4 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-2 text-xs font-bold text-[#FAF7F0] min-w-0">
+                          <span className="w-2 h-2 rounded-full bg-rose-400 elec-alert-dot shrink-0" aria-hidden="true" />
+                          <span className="truncate">
+                            {a.department_code} · {a.room_number} ({formatMonth(a.month)})
+                          </span>
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/55 bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-100 shrink-0 tabular-nums">
+                          Spike{pct > 0 ? ` · ${pct}%` : ''}
+                        </span>
+                      </div>
+                      <p className="text-xs text-rose-100/85 leading-relaxed">
+                        {a.alert_message || `High usage: ${formatNumber(a.kwh_used)} kWh (baseline: ${formatNumber(a.baseline_kwh)} kWh)`}
+                      </p>
+                      <div className="elec-energy-bar-track h-1.5 w-full">
+                        <div
+                          className="elec-energy-bar-fill"
+                          style={{
+                            width: `${Math.max(20, Math.min(100, pct || 80))}%`,
+                            background: 'linear-gradient(90deg, #9F1239, #E11D48, #FB7185)',
+                          }}
+                        />
+                      </div>
+                    </Room3DCard>
+                  );
+                })}
               </div>
             )}
           </Card>
@@ -671,7 +723,7 @@ export function ElectricityPage() {
             iconTone="emerald"
             rows={records}
             loading={loading}
-            rowClassName={(r) => (r.is_unusual ? 'bg-rose-50/45 hover:bg-rose-50/70' : 'hover:bg-[#151525]')}
+            rowClassName={(r) => (r.is_unusual ? 'bg-rose-950/35 hover:bg-rose-950/50' : 'hover:bg-[#151525]')}
             emptyTitle="No electricity records found"
             emptyDescription="Adjust filters or log a new room meter reading."
             columns={[
