@@ -190,7 +190,7 @@ export function WaterPage() {
 
   const displayedTanks = useMemo(() => {
     let source = tanks;
-    if (streamMode && liveWaterTanks.length > 0) {
+    if (!isDepartmentMode && streamMode && liveWaterTanks.length > 0) {
       source = liveWaterTanks.map((lt) => ({
         ...lt,
         record_date: lt.timestamp ? lt.timestamp.slice(0, 10) : new Date().toISOString().slice(0, 10),
@@ -200,7 +200,7 @@ export function WaterPage() {
       }
     }
     return leakageOnly ? source.filter((t) => t.leakage_detected) : source;
-  }, [tanks, liveWaterTanks, streamMode, deptFilter, leakageOnly]);
+  }, [tanks, liveWaterTanks, streamMode, deptFilter, leakageOnly, isDepartmentMode]);
 
   const lowLevelTanks = useMemo(
     () =>
@@ -410,20 +410,22 @@ export function WaterPage() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setStreamMode((v) => !v)}
-                  disabled={!socketConnected && liveWaterTanks.length === 0}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-bold border transition-colors ${
-                    streamMode
-                      ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
-                      : 'bg-white text-[#7C3AED] border-[#A78BFA] hover:bg-[#211A35]'
-                  }`}
-                  title="Switch between REST API snapshot and live 10s Socket.IO water-live-data stream"
-                >
-                  <Radio className={`w-3 h-3 ${streamMode ? 'animate-pulse text-[#C4B5FD]' : ''}`} />
-                  {streamMode ? '10s Live Stream ON' : 'Use 10s Live Stream'}
-                </button>
+                {!isDepartmentMode && (
+                  <button
+                    type="button"
+                    onClick={() => setStreamMode((v) => !v)}
+                    disabled={!socketConnected && liveWaterTanks.length === 0}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-bold border transition-colors ${
+                      streamMode
+                        ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                        : 'bg-white text-[#7C3AED] border-[#A78BFA] hover:bg-[#211A35]'
+                    }`}
+                    title="Switch between REST API snapshot and live 10s Socket.IO water-live-data stream"
+                  >
+                    <Radio className={`w-3 h-3 ${streamMode ? 'animate-pulse text-[#C4B5FD]' : ''}`} />
+                    {streamMode ? '10s Live Stream ON' : 'Use 10s Live Stream'}
+                  </button>
+                )}
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#211A35] border border-[#A78BFA] px-2.5 py-1 text-[10.5px] font-bold text-[#7C3AED]">
                   <Radio className="w-3 h-3" />
                   LIVE: Level, Used &amp; Leaks
@@ -460,9 +462,9 @@ export function WaterPage() {
               </Card>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-4">
-                {displayedTanks.map((tank) => (
+                {displayedTanks.map((tank, idx) => (
                   <AnimatedWaterTankCard
-                    key={tank.tank_name}
+                    key={tank.id || `${tank.tank_name}-${idx}`}
                     tank={tank}
                     simulatedLevel={
                       Object.prototype.hasOwnProperty.call(simLevels, tank.tank_name)

@@ -500,17 +500,23 @@ export function OverviewPage() {
   const [now, setNow] = useState(() => new Date());
   const [wasteBarSeries, setWasteBarSeries] = useState('wet');
   const [weeklyBarSeries, setWeeklyBarSeries] = useState('electricity');
-  const [electricity, setElectricity] = useState([]);
-  const [water, setWater] = useState([]);
-  const [waste, setWaste] = useState([]);
-  const [tanks, setTanks] = useState([]);
+  const [demoElectricity, setDemoElectricity] = useState([]);
+  const [demoWater, setDemoWater] = useState([]);
+  const [demoWaste, setDemoWaste] = useState([]);
+  const [demoTanks, setDemoTanks] = useState([]);
   const [complaints, setComplaints] = useState([]);
   const [actionHistory, setActionHistory] = useState([]);
-  const [leaderboard, setLeaderboard] = useState([]);
+  const [demoLeaderboard, setDemoLeaderboard] = useState([]);
   const [aiSuggestions, setAiSuggestions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [error, setError] = useState('');
+
+  const electricity = isDepartmentMode ? (departmentDashboard?.electricity || []) : demoElectricity;
+  const water = isDepartmentMode ? (departmentDashboard?.water || []) : demoWater;
+  const waste = isDepartmentMode ? (departmentDashboard?.waste || []) : demoWaste;
+  const tanks = isDepartmentMode ? (departmentDashboard?.water || []) : demoTanks;
+  const leaderboard = isDepartmentMode ? (departmentDashboard?.leaderboard || []) : demoLeaderboard;
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 30000);
@@ -521,25 +527,9 @@ export function OverviewPage() {
     if (isDepartmentMode) {
       setLoading(departmentLoading);
       setError('');
-      if (departmentDashboard?.hasData) {
-        setElectricity(departmentDashboard.electricity || []);
-        setWater(departmentDashboard.water || []);
-        setWaste(departmentDashboard.waste || []);
-        setTanks(departmentDashboard.water || []);
-        setLeaderboard(departmentDashboard.leaderboard || []);
-        setComplaints([]);
-        setActionHistory([]);
-        setAiSuggestions([]);
-      } else {
-        setElectricity([]);
-        setWater([]);
-        setWaste([]);
-        setTanks([]);
-        setLeaderboard([]);
-        setComplaints([]);
-        setActionHistory([]);
-        setAiSuggestions([]);
-      }
+      setComplaints([]);
+      setActionHistory([]);
+      setAiSuggestions([]);
       setHasLoadedOnce(true);
       return;
     }
@@ -557,13 +547,13 @@ export function OverviewPage() {
       api.getAiSuggestions().catch(() => ({ data: null })),
     ])
       .then(([eRes, wRes, wsRes, tRes, cRes, hRes, lRes, aiRes]) => {
-        setElectricity(eRes.data || []);
-        setWater(wRes.data || []);
-        setWaste(wsRes.data || []);
-        setTanks(tRes.data || []);
+        setDemoElectricity(eRes.data || []);
+        setDemoWater(wRes.data || []);
+        setDemoWaste(wsRes.data || []);
+        setDemoTanks(tRes.data || []);
         setComplaints(cRes.data || []);
         setActionHistory(hRes.data || []);
-        setLeaderboard(lRes.data || []);
+        setDemoLeaderboard(lRes.data || []);
         setHasLoadedOnce(true);
         const rawSuggestions =
           aiRes?.data?.suggestions ||
@@ -724,8 +714,13 @@ export function OverviewPage() {
       );
       if (match) match.score = Number(l.total_eco_score || 0);
     });
-    return Array.from(map.values());
-  }, [departments, electricity, water, waste, leaderboard]);
+    const allDepts = Array.from(map.values());
+    if (isDepartmentMode) {
+      const submittedIds = new Set((departmentDashboard?.records || []).map((r) => Number(r.department_id)));
+      return allDepts.filter((d) => submittedIds.has(Number(d.id)));
+    }
+    return allDepts;
+  }, [departments, electricity, water, waste, leaderboard, isDepartmentMode, departmentDashboard]);
 
   // Recent Alerts (strictly from real backend overview)
   const recentAlerts = useMemo(() => {
@@ -759,24 +754,29 @@ export function OverviewPage() {
 
   // Recent Activities (Socket.IO live events + backend action audit history)
   const recentActivities = useMemo(() => {
-    const liveMapped = liveEvents.slice(0, 3).map((ev) => ({
+    const filteredLive = isDepartmentMode
+      ? liveEvents.filter((ev) => ev.type === 'department')
+      : liveEvents;
+    const liveMapped = filteredLive.slice(0, 3).map((ev) => ({
       id: `live-${ev.id}`,
-      actor: 'Live Sensor',
+      actor: isDepartmentMode ? 'Department Submission' : 'Live Sensor',
       title: ev.title,
       detail: ev.detail,
       at: ev.at,
       isLive: true,
     }));
-    const historyMapped = actionHistory.slice(0, 5).map((h) => ({
-      id: `hist-${h.id}`,
-      actor: h.updated_by || 'System',
-      title: `Ticket #${h.complaint_id} → ${h.new_status}`,
-      detail: h.remarks || 'Status updated',
-      at: h.created_at,
-      isLive: false,
-    }));
+    const historyMapped = isDepartmentMode
+      ? []
+      : actionHistory.slice(0, 5).map((h) => ({
+          id: `hist-${h.id}`,
+          actor: h.updated_by || 'System',
+          title: `Ticket #${h.complaint_id} → ${h.new_status}`,
+          detail: h.remarks || 'Status updated',
+          at: h.created_at,
+          isLive: false,
+        }));
     return [...liveMapped, ...historyMapped].slice(0, 6);
-  }, [liveEvents, actionHistory]);
+  }, [liveEvents, actionHistory, isDepartmentMode]);
 
   // Sustainability Goals (transparent targets vs real backend progress)
   const goals = [
@@ -862,7 +862,7 @@ export function OverviewPage() {
               ) : showSimulatedTag ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
                   <FlaskConical className="w-3 h-3" aria-hidden="true" />
-                  Simulated Demo Data
+                  DummySensor Data
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F2DFA8]">

@@ -23,7 +23,7 @@ export const ROLES = {
     departmentId: 1,
     description: 'Top-level campus admin overseeing Electricity, Water & Waste admins with full access.',
     demoEmail: 'main.admin@econexa.edu',
-    demoName: 'Ananya Deshmukh',
+    demoName: 'Piyush Raj',
     defaultRoute: '/',
     allowedRoutes: [
       '/',
@@ -53,7 +53,7 @@ export const ROLES = {
     departmentId: 1,
     description: 'Room-level kWh monitoring, spike alerts, impact & energy issues.',
     demoEmail: 'electricity.admin@econexa.edu',
-    demoName: 'Rohan Kulkarni',
+    demoName: 'Sanskar Thakur',
     defaultRoute: '/electricity',
     allowedRoutes: ['/electricity', '/ai', '/impact', '/carbon', '/actions', '/notifications', '/settings', '/department-data'],
     badgeTone: 'amber',

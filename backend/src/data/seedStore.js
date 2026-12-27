@@ -1,7 +1,7 @@
 // In-memory seeded store for hackathon demo & MySQL-free local testing
 export const seedStore = {
   nextIds: {
-    departments: 5,
+    departments: 13,
     electricity: 7,
     water: 6,
     waste: 6,
@@ -45,12 +45,20 @@ export const seedStore = {
     { id: 2, name: 'Mechanical Engineering', code: 'MECH', building: 'Block B' },
     { id: 3, name: 'Electronics & Communication', code: 'ECE', building: 'Block C' },
     { id: 4, name: 'Civil Engineering', code: 'CIVIL', building: 'Block D' },
+    { id: 5, name: 'Information Technology', code: 'IT', building: 'Block A' },
+    { id: 6, name: 'Electrical & Electronics Engineering', code: 'EEE', building: 'Block E' },
+    { id: 7, name: 'Artificial Intelligence & Data Science', code: 'AIDS', building: 'Block F' },
+    { id: 8, name: 'Biotechnology & Life Sciences', code: 'BT', building: 'Block G' },
+    { id: 9, name: 'Master of Business Administration', code: 'MBA', building: 'Management Block' },
+    { id: 10, name: 'Applied Sciences & Humanities', code: 'ASH', building: 'Science Block' },
+    { id: 11, name: 'Central Library & Canteen', code: 'CAMPUS', building: 'Central Block' },
+    { id: 12, name: 'Hostel & Residential Block', code: 'HOSTEL', building: 'Hostel Complex' },
   ],
 
   users: [
     {
       id: 1,
-      name: 'Ananya Deshmukh',
+      name: 'Piyush Raj',
       email: 'main.admin@econexa.edu',
       // password: "password123"
       password_hash: '$2a$10$zU0HTzHVuFGFDF6Y6QrJ0.GdFvO6oUet0NavXXJAl8gQB2XmUny9u',
@@ -59,7 +67,7 @@ export const seedStore = {
     },
     {
       id: 2,
-      name: 'Rohan Kulkarni',
+      name: 'Sanskar Thakur',
       email: 'electricity.admin@econexa.edu',
       password_hash: '$2a$10$zU0HTzHVuFGFDF6Y6QrJ0.GdFvO6oUet0NavXXJAl8gQB2XmUny9u',
       role: 'electricity_admin',

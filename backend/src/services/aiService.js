@@ -4,6 +4,7 @@ import { listComplaints } from './actionService.js';
 import { getLeaderboard } from './rankingService.js';
 import { listImpactRecords } from './impactService.js';
 import { getClassroomAlertHistory } from './classroomEnergyService.js';
+import { getDepartmentDashboardBundle } from './departmentDataService.js';
 
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
 
@@ -334,7 +335,42 @@ function buildSmartChatFallback(message, style, ctx) {
   return "I'm listening! Would you like to know about electricity, water, waste, complaints, or the leaderboard?";
 }
 
-export async function chatWithEcoAi(message, language = 'auto') {
+export async function chatWithEcoAi(message, language = 'auto', source = 'demo') {
+  const style = detectChatStyle(message, language);
+
+  if (source === 'department') {
+    const bundle = await getDepartmentDashboardBundle();
+    if (!bundle?.hasData || !bundle.overview) {
+      const emptyReply =
+        style === 'hindi'
+          ? 'अभी डिपार्टमेंट डेटा सबमिट नहीं हुआ है। कृपया पहले Weekly Department Data पेज से डेटा दर्ज करें।'
+          : style === 'hinglish'
+          ? 'Abhi department data submit nahi hua hai. Pehle Weekly Department Data page se data submit karein.'
+          : 'No department data has been submitted yet. Please submit weekly readings on the Weekly Department Data page first.';
+      return {
+        source: 'department-data-empty',
+        reply: emptyReply,
+      };
+    }
+
+    const deptContext = {
+      overview: bundle.overview,
+      leaderboard: bundle.leaderboard || [],
+      openComplaints: [],
+      classroomAlertsCount: 0,
+      classroomAlerts: [],
+      fansOnRooms: [],
+      impactTotals: bundle.impact?.totals || { estimated_cost_savings_inr: 0 },
+      electricityRecords: bundle.electricity || [],
+      waterRecords: bundle.water || [],
+      wasteRecords: bundle.waste || [],
+    };
+    return {
+      source: 'department-data-analysis',
+      reply: buildSmartChatFallback(message, style, deptContext),
+    };
+  }
+
   const [overview, leaderboard, complaints, electricityRecords, waterRecords, wasteRecords, impactData] = await Promise.all([
     getCampusOverview(),
     getLeaderboard(),
@@ -359,7 +395,6 @@ export async function chatWithEcoAi(message, language = 'auto') {
     wasteRecords,
   };
 
-  const style = detectChatStyle(message, language);
   const fallbackReply = buildSmartChatFallback(message, style, context);
 
   const ai = getClient();
