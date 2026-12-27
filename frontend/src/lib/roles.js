@@ -24,9 +24,10 @@ export const ROLES = {
     description: 'Top-level campus admin overseeing Electricity, Water & Waste admins with full access.',
     demoEmail: 'main.admin@econexa.edu',
     demoName: 'Piyush Raj',
-    defaultRoute: '/',
+    defaultRoute: '/dashboard',
     allowedRoutes: [
       '/',
+      '/dashboard',
       '/electricity',
       '/water',
       '/waste',

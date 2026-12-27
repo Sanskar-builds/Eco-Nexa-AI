@@ -71,10 +71,10 @@ export function ProfileDropdown() {
           </div>
 
           <div className="p-1.5 space-y-0.5">
-            {canAccessRoute(user?.role, '/') && (
+            {canAccessRoute(user?.role, '/dashboard') && (
               <DropdownMenu.Item asChild>
                 <Link
-                  to="/"
+                  to="/dashboard"
                   className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#E2E8F0] outline-none cursor-pointer data-[highlighted]:bg-[#1B1B30] data-[highlighted]:text-[#7C3AED] transition-colors"
                 >
                   <LayoutDashboard className="w-4 h-4 text-[#94A3B8]" />
