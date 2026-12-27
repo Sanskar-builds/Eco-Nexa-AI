@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { GlassActionButton } from '../components/liquid-glass.jsx';
 import {
   Droplets,
@@ -34,6 +35,7 @@ import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
 import { AnimatedWaterTankCard } from '../components/water/AnimatedWaterTankCard.jsx';
+import { DepartmentWaterBarChart } from '../components/water/DepartmentWaterBarChart.jsx';
 import { TankHistoryModal } from '../components/water/TankHistoryModal.jsx';
 import { LOW_LEVEL_THRESHOLD } from '../lib/waterTankMeta.js';
 import {
@@ -53,8 +55,10 @@ export function WaterPage() {
     liveWaterTanks,
     socketConnected,
   } = useCampus();
+  const reducedMotion = useReducedMotion();
   const [streamMode, setStreamMode] = useState(false);
   const [selectedWaterSeries, setSelectedWaterSeries] = useState('consumed');
+  const [selectedTankName, setSelectedTankName] = useState(null);
 
   const [records, setRecords] = useState([]);
   const [tanks, setTanks] = useState([]);
@@ -426,6 +430,12 @@ export function WaterPage() {
                         ? simLevels[tank.tank_name]
                         : null
                     }
+                    isSelected={selectedTankName === tank.tank_name}
+                    onSelect={() =>
+                      setSelectedTankName((prev) =>
+                        prev === tank.tank_name ? null : tank.tank_name
+                      )
+                    }
                     onSimulateDelta={handleSimulateDelta}
                     onResetSimulated={handleResetSimulated}
                     onOpenHistory={(t) => setHistoryTank(t)}
@@ -435,47 +445,15 @@ export function WaterPage() {
             )}
           </div>
 
-          {/* Charts */}
+          {/* Charts & Active Leakage Alerts */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <ChartCard
-              title="Department-wise Water Usage"
-              subtitle="Live consumed vs wasted (L) from GET /api/water"
-              icon={Building2}
-              iconTone="emerald"
-              height={265}
+            <DepartmentWaterBarChart
+              data={deptChartData}
+              departments={departments}
+              selectedSeries={selectedWaterSeries}
+              onSelectSeries={setSelectedWaterSeries}
               loading={loading}
-              isEmpty={deptChartData.length === 0}
-              emptyTitle="No water data"
-              emptyDescription="Clear filters or log a tank reading."
-              footer={
-                <SeriesFilterBar
-                  items={[
-                    { id: 'consumed', label: 'Consumed (L)', color: '#3B82F6' },
-                    { id: 'wasted', label: 'Wasted (L)', color: '#FF5C6C' },
-                  ]}
-                  selectedId={selectedWaterSeries}
-                  onSelect={(id) => setSelectedWaterSeries(resolveSingleSelection(id, ['consumed', 'wasted']))}
-                  ariaLabel="Select water chart series"
-                />
-              }
-            >
-              <BarChart data={deptChartData} barGap={6} accessibilityLayer>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
-                <XAxis dataKey="code" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
-                <YAxis tick={{ fill: '#82929E', fontSize: 11.5 }} axisLine={false} tickLine={false} />
-                <Tooltip
-                  cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
-                  contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
-                />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                {selectedWaterSeries === 'consumed' && (
-                  <Bar dataKey="consumed" name="Consumed (L)" fill="#3B82F6" radius={[6, 6, 0, 0]} maxBarSize={42} />
-                )}
-                {selectedWaterSeries === 'wasted' && (
-                  <Bar dataKey="wasted" name="Wasted (L)" fill="#FF5C6C" radius={[6, 6, 0, 0]} maxBarSize={42} />
-                )}
-              </BarChart>
-            </ChartCard>
+            />
 
             <Card>
               <CardHeader
@@ -483,7 +461,23 @@ export function WaterPage() {
                 subtitle="Returned live by GET /api/water/leakages"
                 icon={AlertOctagon}
                 iconTone="rose"
-                action={<Badge tone={leakages.length > 0 ? 'rose' : 'emerald'}>{leakages.length}</Badge>}
+                action={
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold tabular-nums ${
+                      leakages.length > 0
+                        ? 'border-rose-400/50 bg-rose-500/15 text-rose-200'
+                        : 'border-emerald-400/40 bg-emerald-500/12 text-emerald-200'
+                    }`}
+                  >
+                    {leakages.length > 0 && (
+                      <span
+                        className="w-1.5 h-1.5 rounded-full bg-rose-400 water-leak-dot"
+                        aria-hidden="true"
+                      />
+                    )}
+                    {leakages.length}
+                  </span>
+                }
               />
               {leakages.length === 0 ? (
                 <EmptyState
@@ -493,19 +487,72 @@ export function WaterPage() {
                 />
               ) : (
                 <div className="space-y-3">
-                  {leakages.map((a) => (
-                    <div key={a.id} className="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5">
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="text-xs font-bold text-[#F8FAFC]">
-                          {a.department_code} · {a.tank_name}
-                        </span>
-                        <Badge tone="rose" dot>Leakage</Badge>
-                      </div>
-                      <p className="text-xs text-rose-800">
-                        {formatNumber(a.liters_wasted)} L wasted · Tank level at {a.tank_level_percent}% ({formatDate(a.record_date)})
-                      </p>
-                    </div>
-                  ))}
+                  <AnimatePresence initial={false}>
+                    {leakages.map((a, idx) => {
+                      const wasted = Number(a.liters_wasted || 0);
+                      const level = Number(a.tank_level_percent || 0);
+                      const isCritical = wasted >= 500 || level < 25;
+                      return (
+                        <motion.div
+                          key={a.id}
+                          initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+                          transition={{
+                            duration: reducedMotion ? 0 : 0.35,
+                            delay: reducedMotion ? 0 : Math.min(idx * 0.08, 0.3),
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className="relative overflow-hidden rounded-xl border p-4 backdrop-blur-xl transition-colors"
+                          style={{
+                            background: isCritical
+                              ? 'linear-gradient(135deg, rgba(69, 10, 26, 0.72), rgba(24, 10, 18, 0.88))'
+                              : 'linear-gradient(135deg, rgba(62, 34, 10, 0.62), rgba(22, 16, 14, 0.86))',
+                            borderColor: isCritical
+                              ? 'rgba(255, 92, 108, 0.45)'
+                              : 'rgba(251, 191, 36, 0.4)',
+                            boxShadow: isCritical
+                              ? '0 0 22px rgba(255, 92, 108, 0.14), inset 0 1px 0 rgba(254, 205, 211, 0.14)'
+                              : '0 0 18px rgba(251, 191, 36, 0.10), inset 0 1px 0 rgba(254, 243, 199, 0.12)',
+                          }}
+                        >
+                          <div className="flex items-start justify-between gap-3 mb-1.5">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span
+                                className={`w-2 h-2 rounded-full shrink-0 ${
+                                  isCritical ? 'bg-rose-400 water-leak-dot' : 'bg-amber-400'
+                                }`}
+                                aria-hidden="true"
+                              />
+                              <span className="text-xs font-bold text-[#FAF7F0] truncate">
+                                {a.department_code} · {a.tank_name}
+                              </span>
+                            </div>
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+                                isCritical
+                                  ? 'border-rose-400/55 bg-rose-500/20 text-rose-100'
+                                  : 'border-amber-400/50 bg-amber-500/18 text-amber-100'
+                              }`}
+                            >
+                              {isCritical ? 'Critical Leak' : 'Warning'}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs pl-4">
+                            <span className="text-rose-200/95 font-semibold tabular-nums">
+                              {formatNumber(wasted)} L wasted
+                            </span>
+                            <span className="text-cyan-200/90 tabular-nums">
+                              Level: {level}%
+                            </span>
+                            <span className="text-[#A8B0BA] tabular-nums ml-auto text-[11px]">
+                              {formatDate(a.record_date)}
+                            </span>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </AnimatePresence>
                 </div>
               )}
             </Card>
