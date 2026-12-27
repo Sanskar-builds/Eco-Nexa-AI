@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Sparkles,
   Lightbulb,
@@ -48,7 +49,17 @@ const TABS = [
 
 export function AiPage() {
   const { refreshTick, pushToast } = useCampus();
-  const [tab, setTab] = useState('overview');
+  const [searchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const [tab, setTab] = useState(() =>
+    TABS.some((t) => t.id === tabParam) ? tabParam : 'overview'
+  );
+
+  useEffect(() => {
+    if (tabParam && TABS.some((t) => t.id === tabParam) && tabParam !== tab) {
+      setTab(tabParam);
+    }
+  }, [tabParam, tab]);
 
   // 1. AI Suggestions (GET /api/ai/suggestions)
   const [suggestionsData, setSuggestionsData] = useState(null);
