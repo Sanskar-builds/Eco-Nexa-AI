@@ -128,7 +128,10 @@ export function ResourceTrendChart({
         <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
         <XAxis dataKey="label" tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
         <YAxis tick={{ fill: '#94A3B8', fontSize: 10.5 }} axisLine={false} tickLine={false} />
-        <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
+        <Tooltip
+          cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+          contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
+        />
         <Legend wrapperStyle={{ fontSize: 11 }} />
         {metrics.map((metric) => (
           <Bar key={metric.key} dataKey={metric.key} name={metric.label} fill={metric.color} radius={[4, 4, 0, 0]} maxBarSize={24} />

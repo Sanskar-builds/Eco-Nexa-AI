@@ -180,10 +180,32 @@ export function WastePage() {
     });
   }, [bins, deptFilter, binTypeFilter, overflowOnly, normalizedQuery]);
 
-  const overflowBins = useMemo(
-    () => bins.filter((b) => Number(b.fill_percent) >= OVERFLOW_THRESHOLD),
-    [bins]
-  );
+  // Deduplicated, intelligent threshold-based overflow alerts (prevents duplicate alert spam)
+  const { overflowBins, criticalBins, warningBins, suppressedCount } = useMemo(() => {
+    const seen = new Map();
+    let duplicates = 0;
+    bins.forEach((b) => {
+      const pct = Number(b.fill_percent || 0);
+      if (pct < OVERFLOW_THRESHOLD) return;
+      const key = String(b.bin_code || b.id).toUpperCase();
+      const prev = seen.get(key);
+      if (prev) {
+        duplicates += 1;
+        if (pct > Number(prev.fill_percent || 0)) seen.set(key, b);
+      } else {
+        seen.set(key, b);
+      }
+    });
+    const unique = Array.from(seen.values()).sort(
+      (a, b) => Number(b.fill_percent || 0) - Number(a.fill_percent || 0)
+    );
+    return {
+      overflowBins: unique,
+      criticalBins: unique.filter((b) => Number(b.fill_percent || 0) >= 90),
+      warningBins: unique.filter((b) => Number(b.fill_percent || 0) < 90),
+      suppressedCount: duplicates,
+    };
+  }, [bins]);
 
   // Filtered live backend records (client-side search & dept code fallback)
   const filteredLiveRecords = useMemo(() => {
@@ -456,15 +478,32 @@ export function WastePage() {
         </div>
       </Card>
 
-      {/* Overflow Warnings Banner */}
+      {/* Intelligent Threshold-Based Overflow Warnings (De-duplicated) */}
       {overflowBins.length > 0 && (
         <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 text-xs font-bold text-rose-800">
+            <span className="inline-flex flex-wrap items-center gap-2 text-xs font-bold text-rose-800">
               <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-              Overflow Warnings ({overflowBins.length} Smart Bins ≥ {OVERFLOW_THRESHOLD}%)
+              <span>Threshold Alerts ({overflowBins.length} unique bins ≥ {OVERFLOW_THRESHOLD}%)</span>
+              {criticalBins.length > 0 && (
+                <span className="rounded-full bg-rose-500/20 border border-rose-400/40 px-2 py-0.5 text-[10px] font-bold text-rose-300">
+                  {criticalBins.length} Critical (≥90%)
+                </span>
+              )}
+              {warningBins.length > 0 && (
+                <span className="rounded-full bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                  {warningBins.length} Warning (80–89%)
+                </span>
+              )}
             </span>
-            <Badge tone="amber">Simulated Alerts</Badge>
+            <div className="flex items-center gap-2">
+              {suppressedCount > 0 && (
+                <span className="text-[10.5px] font-medium text-[#94A3B8]">
+                  {suppressedCount} duplicate{suppressedCount > 1 ? 's' : ''} suppressed
+                </span>
+              )}
+              <Badge tone="amber">Threshold Engine</Badge>
+            </div>
           </div>
           <div className="flex flex-wrap gap-2">
             {overflowBins.map((b) => (

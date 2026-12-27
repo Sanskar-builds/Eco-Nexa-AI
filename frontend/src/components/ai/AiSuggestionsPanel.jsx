@@ -46,21 +46,23 @@ export function AiSuggestionsPanel({ data, loading, error, onRetry }) {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#7C3AED] p-6 text-white flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-2xl border border-[#1B2933] bg-[#0B1720] p-5 sm:p-6 text-[#F4F7FA] flex flex-wrap items-center justify-between gap-4 shadow-[0_12px_32px_rgba(0,0,0,0.42)]">
         <div className="min-w-0 flex-1">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <EngineBadge source={data.source} />
-            <EstimateBadge label="Advisory · Verify Before Acting" />
+            <EstimateBadge label="Advisory · Rules & Recommendations" />
           </div>
-          <h2 className="text-xl font-bold tracking-tight">Resource-Saving AI Suggestions</h2>
-          <p className="text-sm text-[#2E1F4D]/80 mt-1 max-w-2xl">
+          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[#F4F7FA]">
+            Eco-Nexa AI Rules &amp; Resource Suggestions
+          </h2>
+          <p className="text-xs sm:text-sm text-[#82929E] mt-1 max-w-2xl leading-relaxed">
             {data.summary ||
               `Generated from live campus telemetry. Leading department: ${data.top_department || 'N/A'}. Open complaints: ${data.pending_complaints_count ?? 0}.`}
           </p>
         </div>
-        <div className="rounded-xl bg-white/10 border border-white/15 px-4 py-3 text-center shrink-0">
-          <p className="text-[10.5px] text-[#2E1F4D]/80 uppercase font-semibold">Suggestions</p>
-          <p className="text-2xl font-extrabold tabular-nums">
+        <div className="rounded-xl bg-[#101E28] border border-[#1B2933] px-4 py-3 text-center shrink-0">
+          <p className="text-[10px] text-[#82929E] uppercase font-semibold tracking-wider">Rules</p>
+          <p className="text-2xl font-extrabold tabular-nums text-[#00E5FF]">
             {data.recommendations?.length || 0}
           </p>
         </div>

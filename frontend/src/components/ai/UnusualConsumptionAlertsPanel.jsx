@@ -41,6 +41,7 @@ export function UnusualConsumptionAlertsPanel({
   const [deptFilter, setDeptFilter] = useState('');
   const [dateFilter, setDateFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
+  const [visibleCount, setVisibleCount] = useState(25);
 
   // Unique departments from real backend alerts only
   const deptOptions = useMemo(
@@ -202,7 +203,7 @@ export function UnusualConsumptionAlertsPanel({
         />
       ) : (
         <div className="space-y-3 flex-1 overflow-y-auto pr-0.5">
-          {shownAlerts.map((u) => {
+          {shownAlerts.slice(0, visibleCount).map((u) => {
             const meta = TYPE_META[u.type] || TYPE_META.electricity;
             const TypeIcon = meta.icon;
             const reviewedAt = reviewedMap[u.id];
@@ -295,6 +296,21 @@ export function UnusualConsumptionAlertsPanel({
               </div>
             );
           })}
+          {shownAlerts.length > visibleCount && (
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#82929E]">
+              <span>
+                Showing <strong className="text-[#F4F7FA]">{visibleCount}</strong> of{' '}
+                <strong className="text-[#F4F7FA]">{shownAlerts.length}</strong> alerts
+              </span>
+              <button
+                type="button"
+                onClick={() => setVisibleCount((n) => n + 25)}
+                className="rounded-xl border border-[#00E5FF]/35 bg-[#00E5FF]/10 hover:bg-[#00E5FF]/20 px-3 py-1.5 text-[11px] font-bold text-[#00E5FF] transition-colors"
+              >
+                Show 25 More
+              </button>
+            </div>
+          )}
         </div>
       )}
     </Card>

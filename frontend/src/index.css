@@ -1546,3 +1546,64 @@ html[data-theme="pulse"] aside nav a[aria-current="page"] {
   color: #F4F7FA !important;
   box-shadow: 0 0 20px rgba(0, 229, 255, 0.14) !important;
 }
+
+
+/* =========================================================================
+   Global Clean Graph Rules — Eliminate ALL white strips, tap highlights,
+   selection overlays & white tooltip cursors across every Recharts graph.
+   ========================================================================= */
+.recharts-wrapper,
+.recharts-wrapper *,
+.recharts-surface,
+.recharts-responsive-container {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  background-color: transparent !important;
+}
+
+.recharts-responsive-container {
+  touch-action: pan-y;
+}
+
+.recharts-tooltip-cursor,
+rect.recharts-tooltip-cursor {
+  fill: rgba(0, 229, 255, 0.08) !important;
+  stroke: rgba(0, 229, 255, 0.28) !important;
+  stroke-width: 1 !important;
+}
+
+html[data-theme="noir"] .recharts-tooltip-cursor,
+html[data-theme="noir"] rect.recharts-tooltip-cursor {
+  fill: rgba(212, 175, 55, 0.09) !important;
+  stroke: rgba(212, 175, 55, 0.28) !important;
+}
+
+.recharts-rectangle.recharts-bar-rectangle:focus,
+.recharts-sector:focus,
+.recharts-layer:focus {
+  outline: none !important;
+}
+
+.recharts-active-bar path,
+.recharts-active-bar rect {
+  filter: brightness(1.12);
+}
+
+.recharts-default-tooltip {
+  background: rgba(11, 23, 32, 0.96) !important;
+  border: 1px solid rgba(0, 229, 255, 0.36) !important;
+  border-radius: 12px !important;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52) !important;
+}
+
+html[data-theme="noir"] .recharts-default-tooltip {
+  background: rgba(17, 20, 20, 0.96) !important;
+  border-color: rgba(212, 175, 55, 0.36) !important;
+}
+
+.recharts-tooltip-item-list,
+.recharts-tooltip-item,
+.recharts-tooltip-label {
+  background: transparent !important;
+}

@@ -498,7 +498,8 @@ export function AiMonthlyReportPanel({
                     <XAxis dataKey="dept" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
                     <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
                     <Tooltip
-                      contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }}
+                      cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+                      contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
                       formatter={(v, name) =>
                         name === 'Water (÷10 L)'
                           ? [`${formatNumber(v * 10)} L`, 'Water']
@@ -508,9 +509,9 @@ export function AiMonthlyReportPanel({
                       }
                     />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="electricity" name="Electricity (kWh)" fill="#D97706" radius={[4, 4, 0, 0]} maxBarSize={26} />
-                    <Bar dataKey="waterScaled" name="Water (÷10 L)" fill="#3B82F6" radius={[4, 4, 0, 0]} maxBarSize={26} />
-                    <Bar dataKey="waste" name="Waste (kg)" fill={isDark ? '#3B82F6' : '#7C3AED'} radius={[4, 4, 0, 0]} maxBarSize={26} />
+                    <Bar dataKey="electricity" name="Electricity (kWh)" fill="#FFB547" radius={[5, 5, 0, 0]} maxBarSize={26} />
+                    <Bar dataKey="waterScaled" name="Water (÷10 L)" fill="#00E5FF" radius={[5, 5, 0, 0]} maxBarSize={26} />
+                    <Bar dataKey="waste" name="Waste (kg)" fill="#20D6A0" radius={[5, 5, 0, 0]} maxBarSize={26} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

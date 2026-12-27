@@ -517,8 +517,8 @@ export function ImpactPage() {
           </form>
         </Card>
 
-        {/* Estimated Potential Preview + Before/After Summary */}
-        <Card className="xl:col-span-2 bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#7C3AED] !border-[#7C3AED] text-white flex flex-col justify-between">
+        {/* Subtle Premium Dark Asymmetric Summary Panel */}
+        <Card className="xl:col-span-2 !bg-[#0B1720] !border-[#1B2933] text-[#F4F7FA] flex flex-col justify-between shadow-[0_14px_38px_rgba(0,0,0,0.45)]">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-300/20 border border-amber-200/35 text-amber-100 text-[10.5px] font-bold uppercase tracking-wide">
@@ -653,14 +653,17 @@ export function ImpactPage() {
           iconTone="amber"
           height={265}
         >
-          <BarChart data={beforeAfterChart} barGap={10} accessibilityLayer>
-            <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-            <XAxis dataKey="metric" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-            <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
+          <BarChart data={beforeAfterChart} barGap={12} accessibilityLayer>
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.16)" vertical={false} />
+            <XAxis dataKey="metric" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+            <YAxis tick={{ fill: '#82929E', fontSize: 11.5 }} axisLine={false} tickLine={false} />
+            <Tooltip
+              cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+              contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
+            />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="Before" name="Before (Baseline)" fill="#94A3B8" radius={[6, 6, 0, 0]} maxBarSize={44} />
-            <Bar dataKey="After" name="After (Projected)" fill="#3B82F6" radius={[6, 6, 0, 0]} maxBarSize={44} />
+            <Bar dataKey="Before" name="Before (Baseline)" fill="#526573" radius={[6, 6, 0, 0]} maxBarSize={44} animationDuration={650} />
+            <Bar dataKey="After" name="After (Projected)" fill="#00E5FF" radius={[6, 6, 0, 0]} maxBarSize={44} animationDuration={750} />
           </BarChart>
         </ChartCard>
 
@@ -675,10 +678,13 @@ export function ImpactPage() {
             <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
             <XAxis dataKey="metric" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
             <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
+            <Tooltip
+              cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+              contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
+            />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="Estimated Potential" fill="#F59E0B" radius={[6, 6, 0, 0]} maxBarSize={44} />
-            <Bar dataKey="Measured & Verified" fill="#7C3AED" radius={[6, 6, 0, 0]} maxBarSize={44} />
+            <Bar dataKey="Estimated Potential" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={44} animationDuration={650} />
+            <Bar dataKey="Measured & Verified" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={44} animationDuration={750} />
           </BarChart>
         </ChartCard>
       </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   Trophy,
   Award,
@@ -110,13 +110,23 @@ export function LeaderboardPage() {
     loadData();
   }, [loadData, refreshTick]);
 
-  // Monthly uses live backend rankings directly; Weekly falls back to clearly labelled DEMO dataset
+  // Strictly rank highest points -> Rank #1 automatically whenever points change
   const isWeeklyDemo = competitionMode === 'weekly';
-  const activeDeptRows = isWeeklyDemo
-    ? DEMO_DEPARTMENT_RANKINGS.weekly
-    : deptRankings;
+  const activeDeptRows = useMemo(() => {
+    const base = isWeeklyDemo ? DEMO_DEPARTMENT_RANKINGS.weekly : deptRankings;
+    return [...base]
+      .sort((a, b) => Number(b.total_eco_score || 0) - Number(a.total_eco_score || 0))
+      .map((row, idx) => ({ ...row, rank: idx + 1 }));
+  }, [isWeeklyDemo, deptRankings]);
+  const sortedClassRankings = useMemo(
+    () =>
+      [...classRankings]
+        .sort((a, b) => Number(b.total_eco_score || 0) - Number(a.total_eco_score || 0))
+        .map((row, idx) => ({ ...row, rank: idx + 1 })),
+    [classRankings]
+  );
   const activeRewardsRows = isWeeklyDemo
-    ? DEMO_DEPARTMENT_RANKINGS.weekly
+    ? activeDeptRows
     : rewards;
   const champion = activeDeptRows[0] || null;
   const top3 = activeDeptRows.slice(0, 3);
@@ -422,38 +432,57 @@ export function LeaderboardPage() {
           </div>
         )
       ) : tab === 'classes' ? (
-        <DataTable
-          title="Class & Section-wise Ranking"
-          subtitle="Returned live by GET /api/rankings/classes (official backend order)"
-          icon={GraduationCap}
-          iconTone="emerald"
-          action={<LivePill label="LIVE BACKEND" />}
-          rows={classRankings}
-          keyField="class_or_room"
-          emptyTitle="No class rankings available"
-          emptyDescription="Submit scores via the backend to populate class rankings."
-          columns={[
-            { key: 'rank', header: 'Rank', cellClassName: 'font-extrabold tabular-nums text-[#7C3AED]', render: (r) => `#${r.rank}` },
-            { key: 'class_or_room', header: 'Class / Room', cellClassName: 'font-semibold text-[#F8FAFC]' },
-            { key: 'department_code', header: 'Department', render: (r) => <Badge tone="slate">{r.department_code}</Badge> },
-            {
-              key: 'progress',
-              header: 'Score Progress',
-              render: (r) => <ScoreProgressBar value={r.total_eco_score} tone="emerald" showValue={false} />,
-            },
-            {
-              key: 'total_eco_score',
-              header: 'Green Score',
-              align: 'right',
-              render: (r) => (
-                <span className="font-extrabold tabular-nums text-[#F8FAFC]">
-                  {formatNumber(r.total_eco_score, 1)}
-                </span>
-              ),
-            },
-            { key: 'badge', header: 'Badge', render: (r) => <AchievementBadge name={r.badge} /> },
-          ]}
-        />
+        <div className="space-y-5">
+          <DataTable
+            title="Department-wise Classroom, Lab & Room Analytics"
+            subtitle="Ranked strictly by Sustainability Points (highest points = #1). Compare classrooms, computer labs & monitored spaces."
+            icon={GraduationCap}
+            iconTone="emerald"
+            action={<LivePill label="LIVE BACKEND" />}
+            rows={sortedClassRankings}
+            keyField="class_or_room"
+            emptyTitle="No class rankings available"
+            emptyDescription="Submit scores via the backend to populate class & lab rankings."
+            columns={[
+              { key: 'rank', header: 'Rank', cellClassName: 'font-extrabold tabular-nums text-[#00E5FF]', render: (r) => `#${r.rank}` },
+              {
+                key: 'class_or_room',
+                header: 'Classroom / Lab',
+                render: (r) => {
+                  const name = String(r.class_or_room || 'Room');
+                  const lower = name.toLowerCase();
+                  const kind = lower.includes('lab') ? (lower.includes('chem') || lower.includes('phys') || lower.includes('bio') ? 'Science Lab' : 'Computer Lab') : 'Classroom';
+                  return (
+                    <>
+                      <p className="font-semibold text-[#F8FAFC]">{name}</p>
+                      <p className="text-[10.5px] text-[#94A3B8]">{kind}</p>
+                    </>
+                  );
+                },
+              },
+              { key: 'department_code', header: 'Department', render: (r) => <Badge tone="slate">{r.department_code}</Badge> },
+              { key: 'electricity_score', header: 'Electricity', align: 'right', cellClassName: 'tabular-nums text-xs text-[#FFB547]', render: (r) => (r.electricity_score != null ? `${formatNumber(r.electricity_score, 0)} pts` : '—') },
+              { key: 'water_score', header: 'Water', align: 'right', cellClassName: 'tabular-nums text-xs text-[#00E5FF]', render: (r) => (r.water_score != null ? `${formatNumber(r.water_score, 0)} pts` : '—') },
+              { key: 'waste_score', header: 'Waste', align: 'right', cellClassName: 'tabular-nums text-xs text-[#20D6A0]', render: (r) => (r.waste_score != null ? `${formatNumber(r.waste_score, 0)} pts` : '—') },
+              {
+                key: 'progress',
+                header: 'Score Progress',
+                render: (r) => <ScoreProgressBar value={r.total_eco_score} tone="emerald" showValue={false} />,
+              },
+              {
+                key: 'total_eco_score',
+                header: 'Points',
+                align: 'right',
+                render: (r) => (
+                  <span className="font-extrabold tabular-nums text-[#F8FAFC]">
+                    {formatNumber(r.total_eco_score, 1)}
+                  </span>
+                ),
+              },
+              { key: 'badge', header: 'Achievement', render: (r) => <AchievementBadge name={r.badge} /> },
+            ]}
+          />
+        </div>
       ) : tab === 'csit' ? (
         <CsitComparisonPanel mode={competitionMode} />
       ) : tab === 'history' ? (
