@@ -5,6 +5,7 @@ import { seedStore } from '../data/seedStore.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'ecocampus_hackathon_secret_change_me';
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
+const passwordResetTokens = new Map();
 
 export async function login(req, res) {
   try {
@@ -86,13 +87,23 @@ export function getProfile(req, res) {
 
 export async function googleLogin(req, res) {
   try {
-    const { credential, id_token, email: inputEmail } = req.body;
+    const { credential, id_token, access_token, email: inputEmail } = req.body;
     const tokenString = credential || id_token;
 
     let email = null;
     let avatar = null;
 
-    if (tokenString) {
+    if (access_token) {
+      const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${access_token}` },
+      });
+      if (!userInfoRes.ok) {
+        return res.status(401).json({ success: false, message: 'Invalid Google access token' });
+      }
+      const googleUser = await userInfoRes.json();
+      email = googleUser.email;
+      avatar = googleUser.picture || null;
+    } else if (tokenString) {
       const verifyRes = await fetch(
         `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(tokenString)}`
       );
@@ -168,7 +179,7 @@ export async function listUsers(_req, res) {
 
 export async function upsertUserAccess(req, res) {
   try {
-    const { name, email, role = 'student', department_id = 1 } = req.body;
+    const { name, email, role = 'student', department_id = 1, password = 'password123' } = req.body;
     if (!name || !email) {
       return res.status(400).json({ success: false, message: 'Name and email are required' });
     }
@@ -195,7 +206,7 @@ export async function upsertUserAccess(req, res) {
           data: { id: existing[0].id, name: cleanName, email: cleanEmail, role, department_id: Number(department_id) },
         });
       }
-      const placeholderHash = await bcrypt.hash('password123', 10);
+      const placeholderHash = await bcrypt.hash(password, 10);
       const [result] = await getPool().query(
         'INSERT INTO users (name, email, password_hash, role, department_id) VALUES (?, ?, ?, ?, ?)',
         [cleanName, cleanEmail, placeholderHash, role, Number(department_id)]
@@ -233,6 +244,92 @@ export async function upsertUserAccess(req, res) {
       success: true,
       message: 'New email added for login',
       data: { id: created.id, name: created.name, email: created.email, role: created.role, department_id: created.department_id },
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+}
+
+export async function forgotPassword(req, res) {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ success: false, message: 'Email is required' });
+    }
+    const cleanEmail = String(email).trim().toLowerCase();
+
+    let user = null;
+    if (isMySqlConnected()) {
+      const [rows] = await getPool().query('SELECT id, email FROM users WHERE LOWER(email) = ? LIMIT 1', [cleanEmail]);
+      user = rows[0] || null;
+    } else {
+      user = seedStore.users.find((u) => u.email.toLowerCase() === cleanEmail) || null;
+    }
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: `No account found for "${cleanEmail}"` });
+    }
+
+    const resetCode = String(Math.floor(100000 + Math.random() * 900000));
+    passwordResetTokens.set(cleanEmail, {
+      code: resetCode,
+      expiresAt: Date.now() + 15 * 60 * 1000,
+    });
+
+    return res.json({
+      success: true,
+      message: 'Password reset code generated (valid for 15 minutes)',
+      email: cleanEmail,
+      reset_code: resetCode,
+      expires_in_minutes: 15,
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+}
+
+export async function resetPassword(req, res) {
+  try {
+    const { email, reset_code, new_password } = req.body;
+    if (!email || !reset_code || !new_password) {
+      return res.status(400).json({
+        success: false,
+        message: 'email, reset_code, and new_password are required',
+      });
+    }
+    if (String(new_password).length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'new_password must be at least 6 characters',
+      });
+    }
+
+    const cleanEmail = String(email).trim().toLowerCase();
+    const record = passwordResetTokens.get(cleanEmail);
+    if (!record || record.code !== String(reset_code).trim()) {
+      return res.status(400).json({ success: false, message: 'Invalid reset code' });
+    }
+    if (Date.now() > record.expiresAt) {
+      passwordResetTokens.delete(cleanEmail);
+      return res.status(400).json({ success: false, message: 'Reset code has expired' });
+    }
+
+    const newHash = await bcrypt.hash(String(new_password), 10);
+
+    if (isMySqlConnected()) {
+      await getPool().query('UPDATE users SET password_hash = ? WHERE LOWER(email) = ?', [newHash, cleanEmail]);
+    } else {
+      const user = seedStore.users.find((u) => u.email.toLowerCase() === cleanEmail);
+      if (!user) {
+        return res.status(404).json({ success: false, message: 'Account not found' });
+      }
+      user.password_hash = newHash;
+    }
+
+    passwordResetTokens.delete(cleanEmail);
+    return res.json({
+      success: true,
+      message: 'Password reset successful. You can now log in with your new password.',
     });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });

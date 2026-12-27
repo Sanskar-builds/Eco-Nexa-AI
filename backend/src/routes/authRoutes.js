@@ -1,5 +1,14 @@
 import { Router } from 'express';
-import { login, register, getProfile, googleLogin, listUsers, upsertUserAccess } from '../controllers/authController.js';
+import {
+  login,
+  register,
+  getProfile,
+  googleLogin,
+  listUsers,
+  upsertUserAccess,
+  forgotPassword,
+  resetPassword,
+} from '../controllers/authController.js';
 import { authenticateToken, authorizeRoles } from '../middleware/authMiddleware.js';
 
 const router = Router();
@@ -7,6 +16,8 @@ const router = Router();
 router.post('/login', login);
 router.post('/register', register);
 router.post('/google', googleLogin);
+router.post('/forgot-password', forgotPassword);
+router.post('/reset-password', resetPassword);
 router.get('/me', authenticateToken, getProfile);
 
 // Admin Email / Role Access Management

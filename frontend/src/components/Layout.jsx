@@ -85,7 +85,6 @@ export function Layout({ children }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [emailsOpen, setEmailsOpen] = useState(false);
-  const isMainAdmin = user?.role === 'main_admin' || user?.role === 'admin';
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem('econexa_sidebar_collapsed') === 'true';
@@ -96,6 +95,7 @@ export function Layout({ children }) {
   const { pathname, search } = useLocation();
   const { health, overview, departments, backendOnline, socketConnected, triggerRefresh } = useCampus();
   const { user } = useAuth();
+  const isMainAdmin = user?.role === 'main_admin' || user?.role === 'admin';
   const roleCfg = user ? getRoleConfig(user.role) : null;
 
   const visibleNavGroups = NAV_GROUPS.map((group) => ({

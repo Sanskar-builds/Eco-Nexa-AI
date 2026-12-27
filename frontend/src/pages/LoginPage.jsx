@@ -109,46 +109,56 @@ export function LoginPage() {
   const [googleModalOpen, setGoogleModalOpen] = useState(false);
   const [googleEmail, setGoogleEmail] = useState('');
   const [googleError, setGoogleError] = useState('');
+  const [tokenClient, setTokenClient] = useState(null);
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
   useEffect(() => {
     if (!googleClientId || typeof window === 'undefined') return;
+
+    const initGis = () => {
+      if (window.google?.accounts?.oauth2) {
+        const client = window.google.accounts.oauth2.initTokenClient({
+          client_id: googleClientId,
+          scope: 'email profile openid',
+          callback: async (tokenResponse) => {
+            if (!tokenResponse?.access_token) return;
+            setAuthError('');
+            try {
+              const signedIn = await loginWithGoogle({ access_token: tokenResponse.access_token });
+              const actualRole = getRoleConfig(signedIn.role);
+              setGoogleModalOpen(false);
+              pushToast('Google Sign-In', `Matched ${actualRole.label} (${signedIn.email}).`, 'success');
+              navigate(actualRole.defaultRoute, { replace: true });
+            } catch (error) {
+              setAuthError(error.message || 'Google account not registered in database.');
+            }
+          },
+        });
+        setTokenClient(client);
+      }
+    };
+
+    if (window.google?.accounts?.oauth2) {
+      initGis();
+      return;
+    }
+
     if (document.getElementById('google-gsi-script')) return;
     const script = document.createElement('script');
     script.id = 'google-gsi-script';
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
     script.defer = true;
-    script.onload = () => {
-      window.google?.accounts?.id?.initialize({
-        client_id: googleClientId,
-        callback: async (response) => {
-          if (!response?.credential) return;
-          setAuthError('');
-          try {
-            const signedIn = await loginWithGoogle({ credential: response.credential });
-            const actualRole = getRoleConfig(signedIn.role);
-            setGoogleModalOpen(false);
-            pushToast('Google Sign-In', `Matched ${actualRole.label} (${signedIn.email}).`, 'success');
-            navigate(actualRole.defaultRoute, { replace: true });
-          } catch (error) {
-            setAuthError(error.message || 'Google account not registered in database.');
-          }
-        },
-      });
-    };
+    script.onload = initGis;
     document.body.appendChild(script);
   }, [googleClientId, loginWithGoogle, navigate, pushToast]);
 
   function openGoogleSignIn() {
     setGoogleEmail('');
     setGoogleError('');
-    if (googleClientId && window.google?.accounts?.id) {
-      window.google.accounts.id.prompt((notification) => {
-        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-          setGoogleModalOpen(true);
-        }
-      });
+    setAuthError('');
+    if (tokenClient) {
+      tokenClient.requestAccessToken({ prompt: 'select_account' });
       return;
     }
     setGoogleModalOpen(true);

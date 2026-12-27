@@ -7,11 +7,15 @@ INSERT IGNORE INTO departments (id, name, code, building) VALUES
 (3, 'Electronics & Communication', 'ECE', 'Block C'),
 (4, 'Civil Engineering', 'CIVIL', 'Block D');
 
--- 2. Demo Users (password for both: "password123")
+-- 2. Demo Users (password for all accounts: "password123")
 INSERT IGNORE INTO users (id, name, email, password_hash, role, department_id) VALUES
 (1, 'Campus Admin', 'admin@ecocampus.edu', '$2a$10$zU0HTzHVuFGFDF6Y6QrJ0.GdFvO6oUet0NavXXJAl8gQB2XmUny9u', 'admin', 1),
 (2, 'Aarav Sharma', 'student@ecocampus.edu', '$2a$10$zU0HTzHVuFGFDF6Y6QrJ0.GdFvO6oUet0NavXXJAl8gQB2XmUny9u', 'student', 1),
-(3, 'Piyush Raj', 'lovelyboys36p@gmail.com', '$2a$10$zU0HTzHVuFGFDF6Y6QrJ0.GdFvO6oUet0NavXXJAl8gQB2XmUny9u', 'admin', 1);
+(3, 'Piyush Raj', 'lovelyboys36p@gmail.com', '$2a$10$zU0HTzHVuFGFDF6Y6QrJ0.GdFvO6oUet0NavXXJAl8gQB2XmUny9u', 'admin', 1),
+(4, 'Ananya Deshmukh', 'main.admin@econexa.edu', '$2a$10$zU0HTzHVuFGFDF6Y6QrJ0.GdFvO6oUet0NavXXJAl8gQB2XmUny9u', 'admin', 1),
+(5, 'Rohan Kulkarni', 'electricity.admin@econexa.edu', '$2a$10$zU0HTzHVuFGFDF6Y6QrJ0.GdFvO6oUet0NavXXJAl8gQB2XmUny9u', 'staff', 1),
+(6, 'Meera Iyer', 'water.admin@econexa.edu', '$2a$10$zU0HTzHVuFGFDF6Y6QrJ0.GdFvO6oUet0NavXXJAl8gQB2XmUny9u', 'staff', 2),
+(7, 'Kabir Verma', 'waste.admin@econexa.edu', '$2a$10$zU0HTzHVuFGFDF6Y6QrJ0.GdFvO6oUet0NavXXJAl8gQB2XmUny9u', 'staff', 3);
 
 -- 3. Electricity Tracking Records
 INSERT INTO electricity_records (department_id, room_number, month, kwh_used, baseline_kwh, cost_inr, is_unusual, alert_message) VALUES
