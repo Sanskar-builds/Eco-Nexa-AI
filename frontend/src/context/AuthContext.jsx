@@ -188,6 +188,26 @@ export function AuthProvider({ children }) {
     [persistSession]
   );
 
+  const loginWithGoogle = useCallback(
+    async (payload) => {
+      setLoading(true);
+      try {
+        const res = await api.googleLogin(payload);
+        const normalized = {
+          ...res.user,
+          role: normalizeRole(res.user.role),
+          roleLabel: getRoleConfig(res.user.role).label,
+          isDemo: false,
+        };
+        persistSession(normalized, res.token);
+        return normalized;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [persistSession]
+  );
+
   const logout = useCallback(() => {
     localStorage.removeItem(STORAGE_TOKEN_KEY);
     localStorage.removeItem(STORAGE_USER_KEY);
@@ -203,6 +223,7 @@ export function AuthProvider({ children }) {
         loading,
         isDemoAuth: IS_DEMO_AUTH,
         login,
+        loginWithGoogle,
         demoLoginAsRole,
         register,
         logout,

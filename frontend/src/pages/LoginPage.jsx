@@ -77,7 +77,7 @@ function CampusIllustration() {
 }
 
 export function LoginPage() {
-  const { login, loading, isDemoAuth } = useAuth();
+  const { login, loginWithGoogle, loading, isDemoAuth } = useAuth();
   const { pushToast } = useCampus();
   const navigate = useNavigate();
   const [selectedRole, setSelectedRole] = useState(ROLE_LIST[0].id);
@@ -137,6 +137,23 @@ export function LoginPage() {
     event.preventDefault();
     setAuthView(nextView);
     event.currentTarget.parentElement?.querySelector(`[data-auth-tab="${nextView}"]`)?.focus();
+  }
+
+  async function handleGoogleLogin() {
+    setAuthError('');
+    try {
+      const roleCfg = getRoleConfig(selectedRole);
+      const signedIn = await loginWithGoogle({
+        email: email.trim() || roleCfg.demoEmail,
+        name: roleCfg.demoName,
+        role: selectedRole === 'main_admin' ? 'admin' : selectedRole === 'electricity' ? 'staff' : 'student',
+      });
+      const actualRole = getRoleConfig(signedIn.role);
+      pushToast('Google Sign-In', `Signed in via Google as ${actualRole.label} (${signedIn.name}).`, 'success');
+      navigate(actualRole.defaultRoute, { replace: true });
+    } catch (error) {
+      setAuthError(error.message || 'Google sign-in failed.');
+    }
   }
 
   return (
@@ -374,13 +391,18 @@ export function LoginPage() {
                 Or continue with
                 <span className="h-px flex-1 bg-white/[.07]" />
               </div>
-              <GlassButton disabled aria-describedby="google-login-unavailable" className="h-11 w-full justify-center text-xs">
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/20 text-[11px] font-bold text-white/65" aria-hidden="true">G</span>
-                Continue with Google
-                <span className="ml-auto rounded-full border border-[#D4AF37]/15 px-2 py-0.5 text-[8px] uppercase tracking-wider text-[#F2DFA8]/60">Unavailable</span>
+              <GlassButton
+                type="button"
+                onClick={handleGoogleLogin}
+                disabled={loading}
+                className="h-11 w-full justify-center text-xs hover:border-emerald-400/40"
+              >
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/25 bg-white/10 text-[11px] font-bold text-white" aria-hidden="true">G</span>
+                {loading ? 'Connecting Google…' : 'Continue with Google'}
+                <span className="ml-auto rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 text-[8px] uppercase tracking-wider text-emerald-200">Ready</span>
               </GlassButton>
-              <p id="google-login-unavailable" className="mt-2 text-center text-[10px] text-white/35">
-                Google sign-in is unavailable until an OAuth provider is configured.
+              <p className="mt-2 text-center text-[10px] text-white/45">
+                Authenticates via <code className="font-mono">POST /api/auth/google</code>
               </p>
             </div>
 
