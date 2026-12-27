@@ -165,3 +165,69 @@ export function listWhatsAppAlerts(_req, res) {
   const logs = getWhatsAppAlertLogs();
   res.json({ success: true, count: logs.length, data: logs });
 }
+
+export async function triggerDemoIncident(req, res) {
+  try {
+    const io = req.app.get('io');
+    const { send_whatsapp = false } = req.body || {};
+    const timestamp = new Date().toISOString();
+
+    const waterAlert = {
+      department_id: 1,
+      department_code: 'CSE',
+      tank_name: 'Tank-A1',
+      tank_level_percent: 28,
+      liters_consumed: 6800,
+      liters_wasted: 1450,
+      leakage_detected: true,
+      status: 'Leakage Alert',
+      message: 'DEMO ALERT: Sudden leakage in Tank-A1 (Block A Roof) — 1,450 L wasted!',
+      timestamp,
+    };
+
+    const powerAlert = {
+      id: Date.now(),
+      room_number: 'Lab-101',
+      watts: 320,
+      is_scheduled: false,
+      alert_triggered: true,
+      status: 'Alert: Outside Class Hours',
+      message: 'DEMO ALERT: Lab-101 using 320W outside class hours. Possible left-on devices.',
+      suggested_action: 'Please check and switch off unused devices.',
+      timestamp,
+    };
+
+    io?.emit('water-leakage-alert', waterAlert);
+    io?.emit('classroom-power-alert', powerAlert);
+
+    const complaint = await createComplaint({
+      title: 'DEMO: Tank-A1 Leakage & Lab-101 Power Alert',
+      category: 'water_wastage',
+      description: 'Triggered via Live Judge Demo Mode (Tank-A1 1,450 L wasted + Lab-101 320W).',
+      department_id: 1,
+      location: 'Block A - Tank-A1 / Lab-101',
+      reported_by: 'Live Judge Demo',
+      reporter_role: 'admin',
+      priority: 'critical',
+    });
+    io?.emit('action:new_complaint', complaint);
+
+    let whatsapp = null;
+    if (send_whatsapp) {
+      whatsapp = await sendWhatsAppAlert({
+        title: 'Tank-A1 Leakage & Lab-101 Power Alert',
+        location: 'Block A',
+        message: '1,450 L water wasted and 320W detected in empty Lab-101.',
+        severity: 'CRITICAL',
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Live demo incident triggered across Socket.IO, Notifications & Actions',
+      data: { waterAlert, powerAlert, complaint, whatsapp },
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}

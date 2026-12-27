@@ -41,7 +41,6 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [authError, setAuthError] = useState('');
   const [resetHelpOpen, setResetHelpOpen] = useState(false);
-  const [authView, setAuthView] = useState('signin');
   const selectedRoleConfig = getRoleConfig(selectedRole);
 
   function validateForm() {
@@ -92,18 +91,6 @@ export function LoginPage() {
   function selectRole(roleId) {
     setSelectedRole(roleId);
     setAuthError('');
-  }
-
-  function handleAuthTabKey(event) {
-    const nextView = event.key === 'ArrowRight' || event.key === 'ArrowDown'
-      ? 'signup'
-      : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
-        ? 'signin'
-        : null;
-    if (!nextView) return;
-    event.preventDefault();
-    setAuthView(nextView);
-    event.currentTarget.parentElement?.querySelector(`[data-auth-tab="${nextView}"]`)?.focus();
   }
 
   const [googleModalOpen, setGoogleModalOpen] = useState(false);
@@ -244,58 +231,15 @@ export function LoginPage() {
             </span>
             <div>
               <h2 className="text-xl font-semibold tracking-tight text-white sm:text-[24px]">
-                {authView === 'signin' ? 'Welcome Back' : 'Admin account access'}
+                Welcome Back
               </h2>
               <p className="mt-0.5 text-xs text-white/55">
-                {authView === 'signin'
-                  ? 'Login to your Admin Account'
-                  : 'Create an account with help from your campus administrator.'}
+                Login to your Admin Account
               </p>
             </div>
           </div>
 
-          <div role="tablist" aria-label="Account access" className="mb-5 grid grid-cols-2 rounded-xl border border-[#D4AF37]/15 bg-black/25 p-1">
-            <button
-              type="button"
-              role="tab"
-              data-auth-tab="signin"
-              tabIndex={authView === 'signin' ? 0 : -1}
-              aria-selected={authView === 'signin'}
-              onKeyDown={handleAuthTabKey}
-              onClick={() => setAuthView('signin')}
-              className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${authView === 'signin' ? 'bg-[#D4AF37] text-[#111414] shadow-sm' : 'text-white/50 hover:text-white/80'}`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              role="tab"
-              data-auth-tab="signup"
-              tabIndex={authView === 'signup' ? 0 : -1}
-              aria-selected={authView === 'signup'}
-              onKeyDown={handleAuthTabKey}
-              onClick={() => setAuthView('signup')}
-              className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${authView === 'signup' ? 'bg-[#D4AF37] text-[#111414] shadow-sm' : 'text-white/50 hover:text-white/80'}`}
-            >
-              Sign Up
-            </button>
-          </div>
-
-          {authView === 'signup' ? (
-            <div role="tabpanel" className="rounded-2xl border border-[#D4AF37]/18 bg-black/20 px-4 py-5 text-center">
-              <span className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#D4AF37]/25 bg-[#D4AF37]/8 text-[#F2DFA8]">
-                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h3 className="text-sm font-semibold text-white">Admin accounts are provisioned by your campus</h3>
-              <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-white/55">
-                Self-service admin registration is not enabled. Contact your campus administrator to receive an account with the right workspace permissions.
-              </p>
-              <button type="button" onClick={() => setAuthView('signin')} className="mt-4 text-xs font-semibold text-[#F2DFA8] underline-offset-4 hover:underline">
-                Return to Sign In
-              </button>
-            </div>
-          ) : (
-            <div role="tabpanel">
+          <div role="tabpanel">
               <div className="mb-5 rounded-xl border border-[#D4AF37]/15 bg-black/20 px-3.5 py-3 text-[11px] leading-5 text-white/60">
                 <span className="font-semibold text-[#F2DFA8]">Secure sign-in.</span> Your authenticated backend role determines your access and dashboard.
               </div>
@@ -459,7 +403,6 @@ export function LoginPage() {
                 <span>Protected by Eco-Nexa AI access control</span>
               </div>
             </div>
-          )}
         </div>
 
         <p className="mt-6 text-center text-[11px] tracking-[.14em] text-white/40">

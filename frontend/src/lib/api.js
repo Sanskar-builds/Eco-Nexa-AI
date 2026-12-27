@@ -76,6 +76,7 @@ export const api = {
   me: () => http.get('/auth/me'),
   getUsers: () => http.get('/auth/users'),
   saveUserAccess: (payload) => http.post('/auth/users', payload),
+  triggerDemoIncident: (payload = {}) => http.post('/actions/demo-incident', payload),
   checkAdminAccess: () => http.get('/auth/admin-only'),
   checkStaffAccess: () => http.get('/auth/staff-only'),
 
