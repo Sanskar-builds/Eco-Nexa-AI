@@ -9,7 +9,7 @@ import {
   YAxis,
 } from 'recharts';
 import { ChartCard } from './ChartCard.jsx';
-import { SeriesFilterBar, toggleIndependentSelection } from './SeriesFilterBar.jsx';
+import { SeriesFilterBar, resolveSingleSelection } from './SeriesFilterBar.jsx';
 
 function parseDate(value) {
   if (!value) return null;
@@ -87,14 +87,15 @@ export function ResourceTrendChart({
   const [period, setPeriod] = useState('weekly');
   const [compare, setCompare] = useState(false);
   const allMetricKeys = useMemo(() => metrics.map((m) => m.key), [metrics]);
-  const [selectedKeys, setSelectedKeys] = useState(() => metrics.map((m) => m.key));
-  const activeMetrics = useMemo(() => {
-    const valid = selectedKeys.filter((k) => allMetricKeys.includes(k));
-    const useKeys = valid.length > 0 ? valid : allMetricKeys;
-    return metrics.filter((m) => useKeys.includes(m.key));
-  }, [metrics, selectedKeys, allMetricKeys]);
-  const handleSelectSeries = (id, event) => {
-    setSelectedKeys((prev) => toggleIndependentSelection(prev, id, allMetricKeys, event));
+  const [selectedKey, setSelectedKey] = useState(() => metrics[0]?.key || '');
+  const activeKey = resolveSingleSelection(selectedKey, allMetricKeys);
+  const activeMetric = useMemo(
+    () => metrics.find((m) => m.key === activeKey) || metrics[0] || null,
+    [metrics, activeKey]
+  );
+  const activeMetrics = useMemo(() => (activeMetric ? [activeMetric] : []), [activeMetric]);
+  const handleSelectSeries = (id) => {
+    setSelectedKey(resolveSingleSelection(id, allMetricKeys));
   };
   const datedRows = useMemo(
     () => (rows || []).map((row) => ({ row, date: parseDate(row[dateKey]) })).filter((item) => item.date),
@@ -138,9 +139,9 @@ export function ResourceTrendChart({
         metrics.length > 1 ? (
           <SeriesFilterBar
             items={metrics.map((m) => ({ id: m.key, label: m.label, color: m.color }))}
-            selectedIds={activeMetrics.map((m) => m.key)}
+            selectedId={activeKey}
             onSelect={handleSelectSeries}
-            allLabel="All Series"
+            ariaLabel={`Select ${title} series`}
           />
         ) : undefined
       }

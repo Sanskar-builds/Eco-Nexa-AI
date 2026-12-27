@@ -385,7 +385,7 @@ export function ActionsPage() {
                 <ClipboardCheck className="w-3.5 h-3.5" />
                 Complaints ({filteredComplaints.length})
               </GlassTab>
-              <GlassTab id="history-tab" panelId="complaints-panel" selected={activeTab === 'history'} onSelect={() => setActiveTab('history')} className="inline-flex items-center gap-1.5 text-xs">
+              <GlassTab id="history-tab" panelId="history-panel" selected={activeTab === 'history'} onSelect={() => setActiveTab('history')} className="inline-flex items-center gap-1.5 text-xs">
                 <History className="w-3.5 h-3.5" />
                 Complaint History ({allHistory.length})
               </GlassTab>
@@ -531,7 +531,8 @@ export function ActionsPage() {
 
       {/* TAB 1: Complaints List (Cards or Table) */}
       {activeTab === 'complaints' && (
-        loading ? (
+        <section id="complaints-panel" role="tabpanel" aria-labelledby="complaints-tab" tabIndex={0} className="min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--bg-canvas)] rounded-2xl">
+        {loading ? (
           <Card><LoadingState label="Loading campus complaints..." /></Card>
         ) : filteredComplaints.length === 0 ? (
           <Card>
@@ -668,11 +669,13 @@ export function ActionsPage() {
               />
             ))}
           </div>
-        )
+        )}
+        </section>
       )}
 
       {/* TAB 2: Complete Complaint History Audit Log */}
       {activeTab === 'history' && (
+        <section id="history-panel" role="tabpanel" aria-labelledby="history-tab" tabIndex={0} className="min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--bg-canvas)] rounded-2xl">
         <DataTable
           title="Complaint & Action History Log"
           subtitle="Complete chronological audit trail of submissions, assignments & status updates"
@@ -702,6 +705,7 @@ export function ActionsPage() {
             { key: 'created_at', header: 'Timestamp', align: 'right', cellClassName: 'text-[11px] text-[#94A3B8] tabular-nums whitespace-nowrap', render: (h) => formatDateTime(h.created_at) },
           ]}
         />
+        </section>
       )}
 
       {/* Submit Complaint Modal */}

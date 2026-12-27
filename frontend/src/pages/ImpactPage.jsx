@@ -27,6 +27,7 @@ import { useCampus } from '../context/CampusContext.jsx';
 import { formatNumber, formatINR } from '../lib/format.js';
 import { Card, CardHeader } from '../components/ui/Card.jsx';
 import { ChartCard } from '../components/ui/ChartCard.jsx';
+import { SeriesFilterBar, resolveSingleSelection } from '../components/ui/SeriesFilterBar.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
@@ -72,6 +73,8 @@ export function ImpactPage() {
   const [selectedPresets, setSelectedPresets] = useState(['led', 'sensors', 'aerators']);
   const [preview, setPreview] = useState(null);
   const [projectionMode, setProjectionMode] = useState('monthly');
+  const [selectedBeforeAfter, setSelectedBeforeAfter] = useState('Before');
+  const [selectedEstVerified, setSelectedEstVerified] = useState('Estimated Potential');
   const [saving, setSaving] = useState(false);
 
   async function loadLiveBaseline() {
@@ -652,22 +655,19 @@ export function ImpactPage() {
           icon={Calculator}
           iconTone="amber"
           height={265}
+          footer={
+            <SeriesFilterBar
+              items={[
+                { id: 'Before', label: 'Yellow · Before (Baseline)', color: '#FFB547' },
+                { id: 'After', label: 'Green · After (Projected)', color: '#20D6A0' },
+              ]}
+              selectedId={selectedBeforeAfter}
+              onSelect={(id) => setSelectedBeforeAfter(resolveSingleSelection(id, ['Before', 'After']))}
+              ariaLabel="Select Before or After series"
+            />
+          }
         >
           <BarChart data={beforeAfterChart} barGap={12} accessibilityLayer>
-            <defs>
-              <linearGradient id="impactBeforeGrad3D" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#7C8E9B" />
-                <stop offset="100%" stopColor="#3B4954" />
-              </linearGradient>
-              <linearGradient id="impactAfterGrad3D" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#7EEFFF" />
-                <stop offset="55%" stopColor="#00E5FF" />
-                <stop offset="100%" stopColor="#008BA3" />
-              </linearGradient>
-              <filter id="impactBarGlow" x="-20%" y="-20%" width="140%" height="150%">
-                <feDropShadow dx="0" dy="5" stdDeviation="4" floodColor="#00E5FF" floodOpacity="0.32" />
-              </filter>
-            </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.16)" vertical={false} />
             <XAxis dataKey="metric" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
             <YAxis tick={{ fill: '#82929E', fontSize: 11.5 }} axisLine={false} tickLine={false} />
@@ -676,8 +676,12 @@ export function ImpactPage() {
               contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="Before" name="Before (Baseline)" fill="url(#impactBeforeGrad3D)" radius={[8, 8, 0, 0]} maxBarSize={48} animationDuration={650} />
-            <Bar dataKey="After" name="After (Projected)" fill="url(#impactAfterGrad3D)" style={{ filter: 'url(#impactBarGlow)' }} radius={[8, 8, 0, 0]} maxBarSize={48} animationDuration={750} />
+            {selectedBeforeAfter === 'Before' && (
+              <Bar dataKey="Before" name="Before (Baseline)" fill="#FFB547" radius={[8, 8, 0, 0]} maxBarSize={52} animationDuration={600} />
+            )}
+            {selectedBeforeAfter === 'After' && (
+              <Bar dataKey="After" name="After (Projected)" fill="#20D6A0" radius={[8, 8, 0, 0]} maxBarSize={52} animationDuration={600} />
+            )}
           </BarChart>
         </ChartCard>
 
@@ -687,18 +691,33 @@ export function ImpactPage() {
           icon={ShieldCheck}
           iconTone="emerald"
           height={265}
+          footer={
+            <SeriesFilterBar
+              items={[
+                { id: 'Estimated Potential', label: 'Yellow · Estimated Potential', color: '#FFB547' },
+                { id: 'Measured & Verified', label: 'Green · Measured & Verified', color: '#20D6A0' },
+              ]}
+              selectedId={selectedEstVerified}
+              onSelect={(id) => setSelectedEstVerified(resolveSingleSelection(id, ['Estimated Potential', 'Measured & Verified']))}
+              ariaLabel="Select estimated or verified savings"
+            />
+          }
         >
           <BarChart data={estVsVerifiedChart} barGap={10} accessibilityLayer>
-            <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-            <XAxis dataKey="metric" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-            <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
+            <XAxis dataKey="metric" tick={{ fill: '#82929E', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+            <YAxis tick={{ fill: '#82929E', fontSize: 11.5 }} axisLine={false} tickLine={false} />
             <Tooltip
               cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
               contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="Estimated Potential" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={44} animationDuration={650} />
-            <Bar dataKey="Measured & Verified" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={44} animationDuration={750} />
+            {selectedEstVerified === 'Estimated Potential' && (
+              <Bar dataKey="Estimated Potential" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={52} animationDuration={600} />
+            )}
+            {selectedEstVerified === 'Measured & Verified' && (
+              <Bar dataKey="Measured & Verified" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={52} animationDuration={600} />
+            )}
           </BarChart>
         </ChartCard>
       </div>

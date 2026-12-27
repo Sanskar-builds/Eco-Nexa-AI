@@ -44,6 +44,7 @@ import { formatDateTime, formatNumber } from '../lib/format.js';
 import { getRoleConfig } from '../lib/roles.js';
 import { Badge, priorityTone, statusTone } from '../components/ui/Badge.jsx';
 import { EmptyState, LoadingState } from '../components/ui/EmptyState.jsx';
+import { SeriesFilterBar, resolveSingleSelection } from '../components/ui/SeriesFilterBar.jsx';
 
 const GOLD = '#D4AF37';
 const CHAMPAGNE = '#F2DFA8';
@@ -221,6 +222,8 @@ export function OverviewPage() {
   const showSimulatedTag = health?.database !== 'mysql';
 
   const [now, setNow] = useState(() => new Date());
+  const [wasteBarSeries, setWasteBarSeries] = useState('wet');
+  const [weeklyBarSeries, setWeeklyBarSeries] = useState('electricity');
   const [electricity, setElectricity] = useState([]);
   const [water, setWater] = useState([]);
   const [waste, setWaste] = useState([]);
@@ -741,29 +744,37 @@ export function OverviewPage() {
           ) : !canSeeWaste || wasteDeptSeries.length === 0 ? (
             <EmptyState icon={Recycle} title="No waste series" description="No readings accessible for your role." />
           ) : (
-            <div className="h-[240px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={wasteDeptSeries} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="goldBarA" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={palette.secondary} />
-                      <stop offset="100%" stopColor={palette.primary} />
-                    </linearGradient>
-                    <linearGradient id="goldBarB" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={palette.primary} />
-                      <stop offset="100%" stopColor={palette.deep} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
-                  <XAxis dataKey="dept" tick={{ fill: palette.axis, fontSize: 10 }} />
-                  <YAxis tick={{ fill: palette.axis, fontSize: 10 }} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: '10.5px' }} />
-                  <Bar dataKey="wet" name="Wet (kg)" fill="url(#goldBarA)" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="dry" name="Dry (kg)" fill={palette.muted} radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="recyclable" name="Recycled (kg)" fill="url(#goldBarB)" radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="space-y-2.5">
+              <div className="h-[215px] w-full" data-chart-stage="illumination-ready">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={wasteDeptSeries} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} vertical={false} />
+                    <XAxis dataKey="dept" tick={{ fill: palette.axis, fontSize: 10 }} />
+                    <YAxis tick={{ fill: palette.axis, fontSize: 10 }} />
+                    <Tooltip cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }} />
+                    <Legend wrapperStyle={{ fontSize: '10.5px' }} />
+                    {wasteBarSeries === 'wet' && (
+                      <Bar dataKey="wet" name="Wet (kg)" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                    )}
+                    {wasteBarSeries === 'dry' && (
+                      <Bar dataKey="dry" name="Dry (kg)" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                    )}
+                    {wasteBarSeries === 'recyclable' && (
+                      <Bar dataKey="recyclable" name="Recycled (kg)" fill="#F472B6" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                    )}
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <SeriesFilterBar
+                items={[
+                  { id: 'wet', label: 'Green · Wet', color: '#20D6A0' },
+                  { id: 'dry', label: 'Yellow · Dry', color: '#FFB547' },
+                  { id: 'recyclable', label: 'Pink · Recycled', color: '#F472B6' },
+                ]}
+                selectedId={wasteBarSeries}
+                onSelect={(id) => setWasteBarSeries(resolveSingleSelection(id, ['wet', 'dry', 'recyclable']))}
+                ariaLabel="Select overview waste colour"
+              />
             </div>
           )}
         </SectionCard>
@@ -782,26 +793,41 @@ export function OverviewPage() {
           ) : weeklyActivity.length === 0 ? (
             <EmptyState icon={BarChart3} title="No dated activity yet" description="Submit readings to populate daily bars." />
           ) : (
-            <div className="h-[250px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={weeklyActivity} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="weeklyGoldBar" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={palette.primary} />
-                      <stop offset="100%" stopColor={palette.deep} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
-                  <XAxis dataKey="label" tick={{ fill: palette.axis, fontSize: 10 }} />
-                  <YAxis allowDecimals={false} tick={{ fill: palette.axis, fontSize: 10 }} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: '10.5px' }} />
-                  <Bar dataKey="electricity" name="Elec" stackId="a" fill="url(#weeklyGoldBar)" />
-                  <Bar dataKey="water" name="Water" stackId="a" fill={palette.secondary} />
-                  <Bar dataKey="waste" name="Waste" stackId="a" fill={palette.muted} />
-                  <Bar dataKey="actions" name="Tickets" stackId="a" fill={isPulse ? '#20D6A0' : '#6F6A5E'} radius={[5, 5, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="space-y-2.5">
+              <div className="h-[220px] w-full" data-chart-stage="illumination-ready">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={weeklyActivity} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} vertical={false} />
+                    <XAxis dataKey="label" tick={{ fill: palette.axis, fontSize: 10 }} />
+                    <YAxis allowDecimals={false} tick={{ fill: palette.axis, fontSize: 10 }} />
+                    <Tooltip cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }} />
+                    <Legend wrapperStyle={{ fontSize: '10.5px' }} />
+                    {weeklyBarSeries === 'electricity' && (
+                      <Bar dataKey="electricity" name="Elec" fill="#20D6A0" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                    )}
+                    {weeklyBarSeries === 'water' && (
+                      <Bar dataKey="water" name="Water" fill="#FFB547" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                    )}
+                    {weeklyBarSeries === 'waste' && (
+                      <Bar dataKey="waste" name="Waste" fill="#F472B6" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                    )}
+                    {weeklyBarSeries === 'actions' && (
+                      <Bar dataKey="actions" name="Tickets" fill="#00E5FF" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                    )}
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <SeriesFilterBar
+                items={[
+                  { id: 'electricity', label: 'Elec', color: '#20D6A0' },
+                  { id: 'water', label: 'Water', color: '#FFB547' },
+                  { id: 'waste', label: 'Waste', color: '#F472B6' },
+                  { id: 'actions', label: 'Tickets', color: '#00E5FF' },
+                ]}
+                selectedId={weeklyBarSeries}
+                onSelect={(id) => setWeeklyBarSeries(resolveSingleSelection(id, ['electricity', 'water', 'waste', 'actions']))}
+                ariaLabel="Select weekly activity colour"
+              />
             </div>
           )}
         </SectionCard>

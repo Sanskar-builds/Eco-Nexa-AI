@@ -27,7 +27,7 @@ import { formatNumber, formatDate } from '../lib/format.js';
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { Card, CardHeader } from '../components/ui/Card.jsx';
 import { ChartCard, RESOURCE_CHART_COLORS } from '../components/ui/ChartCard.jsx';
-import { SeriesFilterBar, toggleIndependentSelection } from '../components/ui/SeriesFilterBar.jsx';
+import { SeriesFilterBar, resolveSingleSelection } from '../components/ui/SeriesFilterBar.jsx';
 import { ResourceTrendChart } from '../components/ui/ResourceTrendChart.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
@@ -53,11 +53,7 @@ export function WaterPage() {
     socketConnected,
   } = useCampus();
   const [streamMode, setStreamMode] = useState(false);
-  const ALL_WATER_SERIES = ['consumed', 'wasted'];
-  const [selectedWaterSeries, setSelectedWaterSeries] = useState(ALL_WATER_SERIES);
-  const handleSelectWaterSeries = (id, event) => {
-    setSelectedWaterSeries((prev) => toggleIndependentSelection(prev, id, ALL_WATER_SERIES, event));
-  };
+  const [selectedWaterSeries, setSelectedWaterSeries] = useState('consumed');
 
   const [records, setRecords] = useState([]);
   const [tanks, setTanks] = useState([]);
@@ -452,9 +448,9 @@ export function WaterPage() {
                     { id: 'consumed', label: 'Consumed (L)', color: '#3B82F6' },
                     { id: 'wasted', label: 'Wasted (L)', color: '#FF5C6C' },
                   ]}
-                  selectedIds={selectedWaterSeries}
-                  onSelect={handleSelectWaterSeries}
-                  allLabel="All Series"
+                  selectedId={selectedWaterSeries}
+                  onSelect={(id) => setSelectedWaterSeries(resolveSingleSelection(id, ['consumed', 'wasted']))}
+                  ariaLabel="Select water chart series"
                 />
               }
             >
@@ -467,11 +463,11 @@ export function WaterPage() {
                   contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                {selectedWaterSeries.includes('consumed') && (
-                  <Bar dataKey="consumed" name="Consumed (L)" fill="#3B82F6" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                {selectedWaterSeries === 'consumed' && (
+                  <Bar dataKey="consumed" name="Consumed (L)" fill="#3B82F6" radius={[6, 6, 0, 0]} maxBarSize={42} />
                 )}
-                {selectedWaterSeries.includes('wasted') && (
-                  <Bar dataKey="wasted" name="Wasted (L)" fill="#FF5C6C" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                {selectedWaterSeries === 'wasted' && (
+                  <Bar dataKey="wasted" name="Wasted (L)" fill="#FF5C6C" radius={[6, 6, 0, 0]} maxBarSize={42} />
                 )}
               </BarChart>
             </ChartCard>

@@ -1,84 +1,63 @@
 import { cn } from '../../lib/utils.js';
 
 /**
- * Shared independent series / branch selector bar.
- * - Normal click isolates ONLY that single series/branch.
- * - Ctrl / Cmd / Shift + click toggles multi-selection intentionally.
- * - Clicking "All" (or clicking the sole active series) shows all series again.
+ * Resolves a strict single-select radio value against valid IDs.
+ * Guarantees exactly one series/colour is active at any time.
  */
-export function toggleIndependentSelection(prevSelected, id, allIds, event) {
-  const isMulti = Boolean(event?.ctrlKey || event?.metaKey || event?.shiftKey);
-  if (id === '__ALL__') return [...allIds];
-
-  if (isMulti) {
-    if (prevSelected.includes(id)) {
-      const next = prevSelected.filter((x) => x !== id);
-      return next.length > 0 ? next : [...allIds];
-    }
-    return [...prevSelected, id];
-  }
-
-  // Single-click: isolate strictly this one series (unless already the sole one)
-  if (prevSelected.length === 1 && prevSelected[0] === id) {
-    return [...allIds];
-  }
-  return [id];
+export function resolveSingleSelection(selectedId, validIds = []) {
+  if (validIds.includes(selectedId)) return selectedId;
+  return validIds[0] || '';
 }
 
+/**
+ * Strict single-select radio bar for charts and branch filters.
+ * - Exactly ONE colour/series is displayed at any time.
+ * - Clicking another colour immediately replaces the previously selected colour.
+ * - No "All" mode and no multi-select checkboxes.
+ */
 export function SeriesFilterBar({
   items = [],
-  selectedIds = [],
+  selectedId,
   onSelect,
-  allLabel = 'All',
+  ariaLabel = 'Select chart series',
   className = '',
 }) {
-  const allIds = items.map((it) => it.id);
-  const allActive =
-    selectedIds.length === 0 || selectedIds.length === allIds.length;
+  if (!items.length) return null;
+  const activeId = items.some((it) => it.id === selectedId) ? selectedId : items[0].id;
 
   return (
     <div
       className={cn('flex flex-wrap items-center gap-1.5', className)}
-      role="group"
-      aria-label="Filter chart series"
+      role="radiogroup"
+      aria-label={ariaLabel}
     >
-      <button
-        type="button"
-        aria-pressed={allActive}
-        onClick={(e) => onSelect?.('__ALL__', e)}
-        className={cn(
-          'rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold transition-all',
-          allActive
-            ? 'border-[var(--accent)] bg-[var(--bg-accent-soft)] text-[var(--accent)]'
-            : 'border-[var(--border-subtle)] bg-black/25 text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-        )}
-      >
-        {allLabel}
-      </button>
-
       {items.map((item) => {
-        const isOnlyOrIncluded =
-          selectedIds.length === allIds.length
-            ? false
-            : selectedIds.includes(item.id);
+        const isActive = item.id === activeId;
         return (
           <button
             key={item.id}
             type="button"
-            aria-pressed={isOnlyOrIncluded}
-            title={`Click to view only ${item.label}. Hold Ctrl/Shift to select multiple.`}
-            onClick={(e) => onSelect?.(item.id, e)}
-            className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold transition-all"
+            role="radio"
+            aria-checked={isActive}
+            title={`Show only ${item.label}`}
+            onClick={() => onSelect?.(item.id)}
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[var(--accent)]',
+              isActive ? 'scale-[1.03] font-bold' : 'opacity-70 hover:opacity-100'
+            )}
             style={{
-              borderColor: isOnlyOrIncluded ? item.color : 'var(--border-subtle)',
-              backgroundColor: isOnlyOrIncluded ? `${item.color}22` : 'rgba(0,0,0,0.22)',
-              color: isOnlyOrIncluded ? item.color : 'var(--text-secondary)',
-              boxShadow: isOnlyOrIncluded ? `0 0 12px ${item.color}30` : 'none',
+              borderColor: isActive ? item.color : 'var(--border-subtle)',
+              backgroundColor: isActive ? `${item.color}28` : 'rgba(0,0,0,0.28)',
+              color: isActive ? item.color : 'var(--text-secondary)',
+              boxShadow: isActive ? `0 0 12px ${item.color}38` : 'none',
             }}
           >
             <span
-              className="w-2 h-2 rounded-full shrink-0"
-              style={{ backgroundColor: item.color }}
+              className="w-2.5 h-2.5 rounded-full shrink-0 transition-transform"
+              style={{
+                backgroundColor: item.color,
+                boxShadow: isActive ? `0 0 8px ${item.color}` : 'none',
+              }}
               aria-hidden="true"
             />
             {item.label}

@@ -20,7 +20,7 @@ export function GlassSlideToConfirm({ label = 'Slide to confirm', confirmedLabel
   return (
     <div className={cn('glass-slide relative isolate flex h-12 items-center overflow-hidden rounded-xl border', disabled && 'opacity-55', className)}>
       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 bg-[var(--glass-accent-soft)] transition-[width]" style={{ width: `${value}%` }} />
-      <span aria-hidden="true" className="glass-slide__thumb pointer-events-none absolute left-1 top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg" style={{ transform: `translate(calc(${value}% - ${value * 0.4}px), -50%)` }}>
+      <span aria-hidden="true" className="glass-slide__thumb pointer-events-none absolute top-1/2 z-10 flex size-10 items-center justify-center rounded-lg" style={{ left: `clamp(4px, ${value}%, calc(100% - 44px))`, transform: 'translateY(-50%)' }}>
         {confirmed ? <Check size={16} /> : <ChevronRight size={16} />}
       </span>
       <span id={id} className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">

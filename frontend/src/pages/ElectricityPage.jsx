@@ -26,7 +26,7 @@ import {
 import { api } from '../lib/api.js';
 import { useCampus } from '../context/CampusContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
-import { SeriesFilterBar, toggleIndependentSelection } from '../components/ui/SeriesFilterBar.jsx';
+import { SeriesFilterBar, resolveSingleSelection } from '../components/ui/SeriesFilterBar.jsx';
 import { formatNumber, formatINR, formatMonth, MONTHS_OPTIONS } from '../lib/format.js';
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { Card, CardHeader } from '../components/ui/Card.jsx';
@@ -54,7 +54,8 @@ export function ElectricityPage() {
   } = useCampus();
 
   const { isPulse } = useTheme();
-  const [selectedBranches, setSelectedBranches] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState('');
+  const [selectedRoomSeries, setSelectedRoomSeries] = useState('kwh');
   const [records, setRecords] = useState([]);
   const [unusualRecords, setUnusualRecords] = useState([]);
   const [summary, setSummary] = useState({ total_kwh: 0, alerts_count: 0 });
@@ -121,19 +122,15 @@ export function ElectricityPage() {
     [deptChartData]
   );
 
-  const visibleDeptChartData = useMemo(() => {
-    if (selectedBranches.length === 0 || selectedBranches.length === allBranchCodes.length) {
-      return deptChartData;
-    }
-    return deptChartData.filter((d) => selectedBranches.includes(d.code));
-  }, [deptChartData, selectedBranches, allBranchCodes]);
+  const activeBranch = resolveSingleSelection(selectedBranch, allBranchCodes);
 
-  const handleSelectBranch = (branchId, event) => {
-    setSelectedBranches((prev) => {
-      const base = prev.length === 0 ? allBranchCodes : prev;
-      const next = toggleIndependentSelection(base, branchId, allBranchCodes, event);
-      return next.length === allBranchCodes.length ? [] : next;
-    });
+  const visibleDeptChartData = useMemo(() => {
+    if (!activeBranch) return deptChartData;
+    return deptChartData.filter((d) => d.code === activeBranch);
+  }, [deptChartData, activeBranch]);
+
+  const handleSelectBranch = (branchId) => {
+    setSelectedBranch(resolveSingleSelection(branchId, allBranchCodes));
   };
 
   const elecPrimary = isPulse ? '#00E5FF' : '#D4AF37';
@@ -348,16 +345,16 @@ export function ElectricityPage() {
               emptyTitle="No electricity records"
               emptyDescription="Try clearing filters or log a meter reading."
               footer={
-                allBranchCodes.length > 1 ? (
+                allBranchCodes.length > 0 ? (
                   <SeriesFilterBar
                     items={allBranchCodes.map((code, i) => ({
                       id: code,
                       label: code,
                       color: i % 2 === 0 ? elecPrimary : elecSecondary,
                     }))}
-                    selectedIds={selectedBranches.length === 0 ? allBranchCodes : selectedBranches}
+                    selectedId={activeBranch}
                     onSelect={handleSelectBranch}
-                    allLabel="All Branches"
+                    ariaLabel="Select electricity branch"
                   />
                 ) : undefined
               }
@@ -416,19 +413,37 @@ export function ElectricityPage() {
               isEmpty={roomChartData.length === 0}
               emptyTitle="No room readings match"
               emptyDescription="Adjust filters or log a new room meter reading."
+              footer={
+                <SeriesFilterBar
+                  items={[
+                    { id: 'kwh', label: 'Actual (kWh)', color: RESOURCE_CHART_COLORS.electricity },
+                    { id: 'baseline', label: 'Baseline (kWh)', color: '#94A3B8' },
+                  ]}
+                  selectedId={selectedRoomSeries}
+                  onSelect={(id) => setSelectedRoomSeries(resolveSingleSelection(id, ['kwh', 'baseline']))}
+                  ariaLabel="Select room electricity series"
+                />
+              }
             >
               <BarChart data={roomChartData} barGap={4} accessibilityLayer>
-                <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-                <XAxis dataKey="label" tick={{ fill: '#94A3B8', fontSize: 10.5 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-                <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(130, 146, 158, 0.14)" vertical={false} />
+                <XAxis dataKey="label" tick={{ fill: '#82929E', fontSize: 10.5 }} axisLine={{ stroke: '#1B2933' }} tickLine={false} />
+                <YAxis tick={{ fill: '#82929E', fontSize: 11.5 }} axisLine={false} tickLine={false} />
+                <Tooltip
+                  cursor={{ fill: 'rgba(0, 229, 255, 0.08)' }}
+                  contentStyle={{ borderRadius: 12, border: '1px solid rgba(0, 229, 255, 0.35)', fontSize: 12 }}
+                />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="baseline" name="Baseline" fill="#47475D" radius={[5, 5, 0, 0]} maxBarSize={28} />
-                <Bar dataKey="kwh" name="Actual (kWh)" fill="#D97706" radius={[5, 5, 0, 0]} maxBarSize={28}>
-                  {roomChartData.map((entry, idx) => (
-                    <Cell key={idx} fill={entry.isUnusual ? '#DC2626' : RESOURCE_CHART_COLORS.electricity} />
-                  ))}
-                </Bar>
+                {selectedRoomSeries === 'baseline' && (
+                  <Bar dataKey="baseline" name="Baseline (kWh)" fill="#94A3B8" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                )}
+                {selectedRoomSeries === 'kwh' && (
+                  <Bar dataKey="kwh" name="Actual (kWh)" fill={RESOURCE_CHART_COLORS.electricity} radius={[6, 6, 0, 0]} maxBarSize={36}>
+                    {roomChartData.map((entry, idx) => (
+                      <Cell key={idx} fill={entry.isUnusual ? '#DC2626' : RESOURCE_CHART_COLORS.electricity} />
+                    ))}
+                  </Bar>
+                )}
               </BarChart>
             </ChartCard>
           </div>

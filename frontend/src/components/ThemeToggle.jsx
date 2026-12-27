@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Check, Palette, Sparkles, Moon } from 'lucide-react';
 import { THEME_OPTIONS, useTheme } from '../context/ThemeContext.jsx';
 import { useCampus } from '../context/CampusContext.jsx';
+import { GlassIconButton } from './liquid-glass/GlassIconButton.jsx';
 
 const ICONS = {
   pulse: Sparkles,
@@ -32,14 +33,14 @@ export function ThemeToggle() {
   return (
     <DropdownMenu.Root open={open} onOpenChange={setOpen}>
       <DropdownMenu.Trigger asChild>
-        <button
-          type="button"
+        <GlassIconButton
           aria-label={`Appearance theme: ${theme === 'pulse' ? 'Pulse Mode' : 'Noir Mode'}`}
           title="Appearance settings (Pulse Mode / Noir Mode)"
-          className="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--accent-text)] hover:border-[var(--accent)] hover:bg-[var(--bg-accent-soft)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          size="sm"
+          className="text-[var(--accent-text)]"
         >
           <Palette className="w-[17px] h-[17px]" aria-hidden="true" />
-        </button>
+        </GlassIconButton>
       </DropdownMenu.Trigger>
 
       <DropdownMenu.Portal>
