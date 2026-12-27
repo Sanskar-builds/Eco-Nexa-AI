@@ -257,6 +257,15 @@ export function AiMonthlyReportPanel({
               <Printer className="w-3.5 h-3.5" aria-hidden="true" />
               Print Report
             </button>
+            <a
+              href={`/api/ai/report/full?format=html&month=${encodeURIComponent(month)}`}
+              target="_blank"
+              rel="noreferrer"
+              className={primaryBtnClass}
+            >
+              <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+              Full 11-Section Report
+            </a>
           </div>
         </div>
       </Card>

@@ -70,7 +70,12 @@ export const api = {
   // Auth
   login: (payload) => http.post('/auth/login', payload),
   register: (payload) => http.post('/auth/register', payload),
+  googleLogin: (payload) => http.post('/auth/google', payload),
+  forgotPassword: (email) => http.post('/auth/forgot-password', { email }),
+  resetPassword: (payload) => http.post('/auth/reset-password', payload),
   me: () => http.get('/auth/me'),
+  getUsers: () => http.get('/auth/users'),
+  saveUserAccess: (payload) => http.post('/auth/users', payload),
   checkAdminAccess: () => http.get('/auth/admin-only'),
   checkStaffAccess: () => http.get('/auth/staff-only'),
 

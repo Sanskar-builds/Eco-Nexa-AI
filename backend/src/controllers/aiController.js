@@ -6,6 +6,7 @@ import {
   getWeeklyReport,
   refreshWeeklyReport,
 } from '../services/aiService.js';
+import { buildFullCorporateReport, renderCorporateReportHtml } from '../services/fullReportService.js';
 import { getCampusOverview } from '../services/trackingService.js';
 import { getLeaderboard } from '../services/rankingService.js';
 import { listComplaints } from '../services/actionService.js';
@@ -101,6 +102,21 @@ export async function refreshWeeklyReportHandler(req, res) {
     const io = req.app.get('io');
     const data = await refreshWeeklyReport('manual', io);
     res.json({ success: true, message: 'Weekly report manually updated', data });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
+export async function getFullCorporateReport(req, res) {
+  try {
+    const month = req.query.month || '2026-12';
+    const format = (req.query.format || 'json').toLowerCase();
+    const report = await buildFullCorporateReport(month);
+    if (format === 'html') {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.send(renderCorporateReportHtml(report));
+    }
+    res.json({ success: true, data: report });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
