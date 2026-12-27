@@ -58,6 +58,7 @@ import { ChampionSpotlight } from '../components/leaderboard/ChampionSpotlight.j
 import { CsitComparisonPanel } from '../components/leaderboard/CsitComparisonPanel.jsx';
 import { CertificatesRewardsPanel } from '../components/leaderboard/CertificatesRewardsPanel.jsx';
 import { GlassDateReelField, toLocalMonthString } from '../components/liquid-glass.jsx';
+import { GlassBubbleCard } from '../components/liquid-glass/GlassBubbleCard.jsx';
 import { cn } from '../lib/utils.js';
 
 const TABS = [
@@ -363,9 +364,12 @@ export function LeaderboardPage() {
                 const style = podiumStyles[idx];
                 const Icon = style.icon;
                 return (
-                  <div
+                  <GlassBubbleCard
                     key={entry.id}
-                    className={`rounded-2xl border p-5 ring-1 shadow-sm flex flex-col justify-between ${style.ring}`}
+                    interactive
+                    onClick={() => toggleDeptExpand(String(entry.department_code || entry.department_id || entry.id))}
+                    className={`p-5 ring-1 ${style.ring}`}
+                    contentClassName="flex flex-col justify-between h-full"
                   >
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -393,11 +397,11 @@ export function LeaderboardPage() {
                         />
                       </div>
                     </div>
-                    <div className="mt-4 pt-3 border-t border-[#29293E]/80 flex items-center gap-1.5 text-[11.5px] font-medium text-[#94A3B8]">
+                    <div className="mt-4 pt-3 border-t border-white/10 flex items-center gap-1.5 text-[11.5px] font-medium text-[#94A3B8]">
                       <Star className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                       <span className="truncate">{entry.reward_title}</span>
                     </div>
-                  </div>
+                  </GlassBubbleCard>
                 );
               })}
             </div>

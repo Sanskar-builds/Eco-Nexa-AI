@@ -45,6 +45,7 @@ import { getRoleConfig } from '../lib/roles.js';
 import { Badge, priorityTone, statusTone } from '../components/ui/Badge.jsx';
 import { EmptyState, LoadingState } from '../components/ui/EmptyState.jsx';
 import { SeriesFilterBar, resolveSingleSelection } from '../components/ui/SeriesFilterBar.jsx';
+import { GlassBubbleCard } from '../components/liquid-glass/GlassBubbleCard.jsx';
 
 const GOLD = '#D4AF37';
 const CHAMPAGNE = '#F2DFA8';
@@ -53,6 +54,8 @@ const SLATE_GOLD = '#8C836B';
 
 function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104, palette }) {
   const clamped = Math.max(0, Math.min(100, Number(value) || 0));
+  const reducedMotion = useReducedMotion();
+  const [spinTurns, setSpinTurns] = useState(0);
   const stroke = 8;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -60,9 +63,25 @@ function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104, 
   const gradId = `ring-${label.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
 
   return (
-    <div className="flex flex-col items-center text-center rounded-2xl border border-[#D4AF37]/15 bg-black/30 p-3.5 hover:border-[#D4AF37]/38 transition-colors">
+    <motion.button
+      type="button"
+      onClick={() => setSpinTurns((turns) => turns + 360)}
+      aria-label={`${label}, ${formatNumber(clamped, 0)}${unit}. Spin this indicator.`}
+      whileHover={reducedMotion ? undefined : { y: -4, scale: 1.02 }}
+      whileTap={reducedMotion ? undefined : { y: -3, scale: 1.015 }}
+      transition={{ type: 'spring', stiffness: 360, damping: 22 }}
+      className="flex w-full flex-col items-center rounded-2xl border border-[#D4AF37]/15 bg-black/30 p-3.5 text-center transition-colors hover:border-[#D4AF37]/38 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/50"
+    >
       <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
-        <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
+        <motion.svg
+          width={size}
+          height={size}
+          aria-hidden="true"
+          initial={{ rotate: -90 }}
+          animate={{ rotate: -90 + spinTurns }}
+          transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 140, damping: 18, mass: 0.8 }}
+          style={{ transformOrigin: '50% 50%' }}
+        >
           <defs>
             <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor={palette.deep} />
@@ -93,21 +112,21 @@ function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104, 
               filter: `drop-shadow(0 0 6px ${palette.glow})`,
             }}
           />
-        </svg>
+        </motion.svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-lg font-extrabold text-[#F8F6F0] tabular-nums leading-none">
-            {formatNumber(clamped, 0)}
+            <AnimatedKpiValue value={formatNumber(clamped, 0)} duration={1.65} />
             <span className="text-[11px] font-semibold text-[#F2DFA8]">{unit}</span>
           </span>
         </div>
       </div>
       <p className="mt-2.5 text-xs font-semibold text-[#F8F6F0] leading-tight">{label}</p>
       {sublabel && <p className="mt-0.5 text-[10px] text-[#9E9B90] truncate max-w-full">{sublabel}</p>}
-    </div>
+    </motion.button>
   );
 }
 
-function GoldKpiCard({ label, value, unit, icon: Icon, sublabel, badge, badgeTone = 'gold', loading }) {
+function GoldKpiCard({ label, value, unit, icon: Icon, sublabel, badge, badgeTone = 'gold', loading, onClick }) {
   const badgeCls = {
     gold: 'border-[#D4AF37]/35 bg-[#D4AF37]/12 text-[#F2DFA8]',
     danger: 'border-rose-400/40 bg-rose-500/15 text-rose-300',
@@ -115,16 +134,13 @@ function GoldKpiCard({ label, value, unit, icon: Icon, sublabel, badge, badgeTon
   }[badgeTone] || 'border-[#D4AF37]/35 bg-[#D4AF37]/12 text-[#F2DFA8]';
 
   return (
-    <motion.div
+    <GlassBubbleCard
+      interactive
+      onClick={onClick}
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-      className="gold-glass-card relative overflow-hidden rounded-2xl p-5"
+      className="p-5"
     >
-      <span
-        className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#D4AF37]/80 to-transparent"
-        aria-hidden="true"
-      />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-medium uppercase tracking-[0.07em] text-[#A8A396] leading-snug">
@@ -155,37 +171,38 @@ function GoldKpiCard({ label, value, unit, icon: Icon, sublabel, badge, badgeTon
           </span>
         )}
       </div>
-    </motion.div>
+    </GlassBubbleCard>
   );
 }
 
-function AnimatedKpiValue({ value }) {
+function AnimatedKpiValue({ value, duration = 0.72 }) {
   const numberText = String(value);
   const target = Number(numberText.replaceAll(',', ''));
   const decimals = numberText.split('.')[1]?.length || 0;
   const motionValue = useMotionValue(0);
-  const reducedMotion = useReducedMotion();
   const displayedValue = useTransform(motionValue, (current) => formatNumber(current, decimals));
 
   useEffect(() => {
     if (!Number.isFinite(target)) return undefined;
-    if (reducedMotion) {
-      motionValue.set(target);
-      return undefined;
-    }
     const controls = animate(motionValue, target, {
-      duration: 0.72,
+      duration,
       ease: [0.16, 1, 0.3, 1],
     });
     return () => controls.stop();
-  }, [decimals, motionValue, reducedMotion, target]);
+  }, [decimals, duration, motionValue, target]);
 
   return <motion.span aria-label={numberText}>{displayedValue}</motion.span>;
 }
 
 function SectionCard({ title, subtitle, icon: Icon, action, children, className = '' }) {
+  const reducedMotion = useReducedMotion();
   return (
-    <div className={`gold-glass-card rounded-2xl p-5 min-w-0 max-w-full ${className}`}>
+    <motion.div
+      whileHover={reducedMotion ? undefined : { y: -4, scale: 1.008 }}
+      whileTap={reducedMotion ? undefined : { y: -4, scale: 1.008 }}
+      transition={{ type: 'spring', stiffness: 340, damping: 24, mass: 0.7 }}
+      className={`gold-glass-card rounded-2xl p-5 min-w-0 max-w-full ${className}`}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3 min-w-0">
           {Icon && (
@@ -201,7 +218,7 @@ function SectionCard({ title, subtitle, icon: Icon, action, children, className 
         {action && <div className="shrink-0">{action}</div>}
       </div>
       {children}
-    </div>
+    </motion.div>
   );
 }
 
@@ -871,7 +888,7 @@ export function OverviewPage() {
 
         <SectionCard
           title="Circular Progress Indicators"
-          subtitle="Derived directly from live backend ratios"
+          subtitle="Live backend ratios · tap a ring to spin it"
           icon={Target}
           className="xl:col-span-4"
         >
@@ -1232,9 +1249,11 @@ export function OverviewPage() {
                   ? item.category || item.resource || item.priority || 'Backend AI'
                   : 'Backend AI';
               return (
-                <div
+                <GlassBubbleCard
                   key={idx}
-                  className="rounded-xl border border-[#D4AF37]/18 bg-black/30 p-3.5 flex items-start gap-3 hover:border-[#D4AF37]/40 transition-colors"
+                  interactive
+                  className="rounded-xl p-3.5"
+                  contentClassName="flex items-start gap-3"
                 >
                   <span className="w-6 h-6 rounded-lg border border-[#D4AF37]/35 bg-[#D4AF37]/12 text-[#F2DFA8] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
                     {idx + 1}
@@ -1258,7 +1277,7 @@ export function OverviewPage() {
                       </Link>
                     </div>
                   </div>
-                </div>
+                </GlassBubbleCard>
               );
             })}
           </div>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { NavLink, useLocation, Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   LayoutDashboard,
   Zap,
@@ -35,6 +35,7 @@ import { OfflineBanner } from './ui/EmptyState.jsx';
 import { NotificationDropdown } from './NotificationDropdown.jsx';
 import { ProfileDropdown } from './ProfileDropdown.jsx';
 import { ThemeToggle } from './ThemeToggle.jsx';
+import { AnimatedBackground } from './effects/AnimatedBackground.jsx';
 import { CommandPalette } from './CommandPalette.jsx';
 import { ExportDownloadModal } from './ExportDownloadModal.jsx';
 import { ManageEmailsModal } from './ManageEmailsModal.jsx';
@@ -67,6 +68,8 @@ const NAV_GROUPS = [
     ],
   },
 ];
+
+const MotionNavLink = motion.create(NavLink);
 
 const PAGE_TITLES = {
   '/': { title: 'Dashboard', subtitle: 'Eco-Nexa AI Command Center' },
@@ -103,6 +106,7 @@ export function Layout({ children }) {
     }
   });
   const { pathname, search } = useLocation();
+  const reducedMotion = useReducedMotion();
   const { health, overview, departments, backendOnline, socketConnected, triggerRefresh, pushToast } = useCampus();
   const { isPulse } = useTheme();
   const { user } = useAuth();
@@ -251,36 +255,61 @@ export function Layout({ children }) {
                   : item.to === '/ai'
                   ? pathname === '/ai' && !search.includes('tab=report')
                   : undefined;
+                const routeActive = item.end
+                  ? pathname === item.to
+                  : pathname === item.to || pathname.startsWith(`${item.to}/`);
+                const active = customActive !== undefined ? customActive : routeActive;
 
                 return (
-                  <NavLink
+                  <MotionNavLink
                     key={item.to}
                     to={item.to}
                     end={item.end}
                     title={isCompact ? item.label : undefined}
                     onClick={() => setSidebarOpen(false)}
-                    className={({ isActive }) => {
-                      const active = customActive !== undefined ? customActive : isActive;
+                    whileHover={reducedMotion ? undefined : { y: -7, scale: 1.025, rotateX: 2 }}
+                    whileTap={reducedMotion ? undefined : { y: -5, scale: 1.018, rotateX: 1 }}
+                    animate={reducedMotion ? undefined : { y: active ? -2 : 0, scale: active ? 1.012 : 1, rotateX: active ? 0.7 : 0 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 28, mass: 0.55 }}
+                    style={{ transformPerspective: 900, transformOrigin: 'center center' }}
+                    className={() => {
                       return `group relative flex items-center rounded-xl text-[13px] font-medium transition-all ${
                         isCompact ? 'justify-center p-2.5' : 'gap-3 px-3 py-2.5'
                       } ${
                         active
-                          ? 'border border-[#D4AF37]/45 bg-gradient-to-r from-[#D4AF37]/20 to-[#D4AF37]/6 text-[#F2DFA8] shadow-[0_0_20px_rgba(212,175,55,0.12)] font-semibold'
-                          : 'border border-transparent text-[#A8A396] hover:text-[#F8F6F0] hover:bg-[#D4AF37]/8 hover:border-[#D4AF37]/15'
-                      }`;
+                          ? 'border border-[#D4AF37]/55 bg-gradient-to-r from-[#D4AF37]/22 to-[#D4AF37]/8 text-[#F2DFA8] shadow-[0_10px_24px_rgba(212,175,55,0.16),0_0_18px_rgba(212,175,55,0.08)] font-semibold'
+                          : 'border border-transparent text-[#A8A396] hover:text-[#F8F6F0] hover:bg-[#D4AF37]/10 hover:border-[#D4AF37]/25 hover:shadow-[0_10px_22px_rgba(212,175,55,0.11)]'
+                      } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/65`;
                     }}
                   >
                     {({ isActive }) => {
                       const active = customActive !== undefined ? customActive : isActive;
                       return (
                         <>
-                          <Icon
-                            className={`w-[17px] h-[17px] shrink-0 ${
-                              active ? 'text-[#D4AF37]' : 'text-[#8E8B80] group-hover:text-[#F2DFA8]'
-                            }`}
-                            aria-hidden="true"
-                          />
-                          {!isCompact && <span className="truncate">{item.label}</span>}
+                          <motion.span
+                            className="inline-flex shrink-0"
+                            animate={reducedMotion ? undefined : { y: active ? -1 : 0, scale: active ? 1.08 : 1 }}
+                            whileHover={reducedMotion ? undefined : { y: -2, scale: 1.14 }}
+                            transition={{ type: 'spring', stiffness: 440, damping: 25 }}
+                          >
+                            <Icon
+                              className={`w-[17px] h-[17px] shrink-0 transition-[filter,color] duration-200 ${
+                                active
+                                  ? 'text-[#D4AF37] drop-shadow-[0_0_7px_rgba(212,175,55,0.5)]'
+                                  : 'text-[#8E8B80] group-hover:text-[#F2DFA8] group-hover:drop-shadow-[0_0_6px_rgba(242,223,168,0.36)]'
+                              }`}
+                              aria-hidden="true"
+                            />
+                          </motion.span>
+                          {!isCompact && (
+                            <motion.span
+                              className="truncate"
+                              animate={reducedMotion ? undefined : { x: active ? 1 : 0 }}
+                              transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                            >
+                              {item.label}
+                            </motion.span>
+                          )}
 
                           {alertCount > 0 &&
                             (isCompact ? (
@@ -304,7 +333,7 @@ export function Layout({ children }) {
                         </>
                       );
                     }}
-                  </NavLink>
+                  </MotionNavLink>
                 );
               })}
             </div>
@@ -393,7 +422,8 @@ export function Layout({ children }) {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#0B0B14]">
+    <div className="relative min-h-screen flex bg-transparent">
+      <AnimatedBackground />
       {/* Desktop collapsible sidebar */}
       <aside
         className={`hidden lg:block lg:fixed lg:inset-y-0 lg:z-30 shadow-lg shadow-[#7C3AED]/10 transition-[width] duration-250 ease-out no-print ${
@@ -430,7 +460,7 @@ export function Layout({ children }) {
 
       {/* Main content shell */}
       <div
-        className={`flex-1 min-w-0 flex flex-col transition-[padding-left] duration-250 ease-out ${
+        className={`relative z-10 flex-1 min-w-0 flex flex-col transition-[padding-left] duration-250 ease-out ${
           collapsed ? 'lg:pl-[76px]' : 'lg:pl-64'
         }`}
       >
@@ -586,14 +616,17 @@ export function Layout({ children }) {
         {/* Page content with smooth Framer Motion transition */}
         <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
           {backendOnline === false && <OfflineBanner onRetry={triggerRefresh} />}
-          <motion.div
-            key={pathname}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {children}
-          </motion.div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={pathname}
+              initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 9 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -5 }}
+              transition={{ duration: reducedMotion ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 

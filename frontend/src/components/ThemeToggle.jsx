@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Link } from 'react-router-dom';
-import { Check, Palette, Sparkles, Moon } from 'lucide-react';
+import { Check, Palette, Sparkles, Moon, Volume2, VolumeX } from 'lucide-react';
 import { THEME_OPTIONS, useTheme } from '../context/ThemeContext.jsx';
 import { useCampus } from '../context/CampusContext.jsx';
+import { useGlassSound } from '../lib/bubbleSound.js';
 import { GlassIconButton } from './liquid-glass/GlassIconButton.jsx';
 
 const ICONS = {
@@ -14,6 +15,7 @@ const ICONS = {
 export function ThemeToggle() {
   const { theme, applyTheme } = useTheme();
   const { pushToast } = useCampus();
+  const { soundEnabled, toggleSound } = useGlassSound();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(theme);
 
@@ -163,6 +165,35 @@ export function ThemeToggle() {
               ))}
             </div>
           </div>
+
+          {/* Glass Click Sound Toggle */}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={soundEnabled}
+            onClick={toggleSound}
+            className="w-full flex items-center justify-between gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] hover:border-[var(--accent)]/45 px-3 py-2 text-left transition-all cursor-pointer"
+          >
+            <span className="flex items-center gap-2 min-w-0">
+              {soundEnabled ? (
+                <Volume2 className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" aria-hidden="true" />
+              ) : (
+                <VolumeX className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" aria-hidden="true" />
+              )}
+              <span className="text-[11px] font-semibold text-[var(--text-primary)] truncate">
+                Glass Click Sound
+              </span>
+            </span>
+            <span
+              className="inline-flex items-center rounded-full px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider shrink-0"
+              style={{
+                backgroundColor: soundEnabled ? 'var(--bg-accent-soft)' : 'rgba(255,255,255,0.08)',
+                color: soundEnabled ? 'var(--accent)' : 'var(--text-muted)',
+              }}
+            >
+              {soundEnabled ? 'ON' : 'OFF'}
+            </span>
+          </button>
 
           {/* Apply Changes Button */}
           <button

@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
+import { GlassBubbleCard } from '../liquid-glass/GlassBubbleCard.jsx';
 
 function CountUpValue({ value }) {
   const parsed = useMemo(() => {
@@ -55,6 +56,7 @@ export function StatCard({
   badgeTone = 'neutral',
   delay = 0,
   loading = false,
+  onClick,
 }) {
   const iconStyles = {
     emerald: 'bg-[#211A35] text-[#7C3AED] ring-[#2E1F4D]',
@@ -79,14 +81,16 @@ export function StatCard({
   };
 
   return (
-    <motion.div
+    <GlassBubbleCard
+      interactive
+      onClick={onClick}
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24, delay: Math.min(delay, 0.2), ease: 'easeOut' }}
-      className="glass-card relative overflow-hidden rounded-2xl border p-5"
+      className="p-5"
       aria-busy={loading}
     >
-      <span className={`absolute inset-x-0 top-0 h-[3px] ${accentTop[tone] || accentTop.emerald}`} aria-hidden="true" />
+      <span className={`absolute inset-x-0 top-0 h-[3px] -mx-5 -mt-5 ${accentTop[tone] || accentTop.emerald}`} aria-hidden="true" />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-[12.5px] font-medium text-[#94A3B8] tracking-tight">{label}</p>
@@ -113,6 +117,6 @@ export function StatCard({
           {badge && <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${badgeStyles[badgeTone] || badgeStyles.neutral}`}>{badge}</span>}
         </div>
       )}
-    </motion.div>
+    </GlassBubbleCard>
   );
 }

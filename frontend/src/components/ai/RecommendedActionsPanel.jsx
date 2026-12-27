@@ -3,6 +3,7 @@ import { ClipboardCheck, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Card, CardHeader } from '../ui/Card.jsx';
 import { Badge } from '../ui/Badge.jsx';
 import { LoadingState, EmptyState } from '../ui/EmptyState.jsx';
+import { GlassBubbleCard } from '../liquid-glass/GlassBubbleCard.jsx';
 
 export function RecommendedActionsPanel({ actions = [], loading = false }) {
   return (
@@ -33,9 +34,11 @@ export function RecommendedActionsPanel({ actions = [], loading = false }) {
       ) : (
         <div className="space-y-2.5 flex-1 overflow-y-auto pr-0.5">
           {actions.map((text, idx) => (
-            <div
+            <GlassBubbleCard
               key={idx}
-              className="rounded-xl border border-[#29293E] bg-[#151525] p-3.5 flex items-start gap-3"
+              interactive
+              className="rounded-xl p-3.5"
+              contentClassName="flex items-start gap-3"
             >
               <span className="w-6 h-6 rounded-lg bg-[#7C3AED] text-[#2E1F4D] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                 {idx + 1}
@@ -54,7 +57,7 @@ export function RecommendedActionsPanel({ actions = [], loading = false }) {
                   </Link>
                 </div>
               </div>
-            </div>
+            </GlassBubbleCard>
           ))}
         </div>
       )}
