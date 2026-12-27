@@ -15,8 +15,6 @@ import {
   AlertCircle,
   Mic,
   MicOff,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import { SUGGESTED_QUESTIONS, formatChatTime } from '../../lib/aiChatStorage.js';
 import { Card } from '../ui/Card.jsx';
@@ -60,25 +58,157 @@ export function AiChatbotPanel({
 }) {
   const endRef = useRef(null);
   const recognitionRef = useRef(null);
+  const keepListeningRef = useRef(false);
+  const isSpeakingRef = useRef(false);
+  const lastSpokenCleanRef = useRef('');
+  const voiceReplyNextRef = useRef(false);
   const lastSpokenIdRef = useRef(null);
+  const finalBufferRef = useRef('');
+  const silenceTimerRef = useRef(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
   const [voiceLang, setVoiceLang] = useState('hi-IN');
   const [listening, setListening] = useState(false);
-  const [voiceReplyEnabled, setVoiceReplyEnabled] = useState(true);
   const [voiceError, setVoiceError] = useState('');
 
   const messages = activeSession?.messages || [];
 
+  function clearSilenceTimer() {
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+  }
+
+  function flushSpeechBuffer() {
+    clearSilenceTimer();
+    const fullSentence = finalBufferRef.current.trim();
+    finalBufferRef.current = '';
+    if (fullSentence) {
+      onInputChange?.('');
+      voiceReplyNextRef.current = true;
+      onSend?.(fullSentence);
+    }
+  }
+
   function speakText(text) {
     if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) return;
     window.speechSynthesis.cancel();
-    const clean = text.replace(/[*#`_]/g, '');
-    const utt = new SpeechSynthesisUtterance(clean);
-    const hasDevanagari = /[\u0900-\u097F]/.test(clean);
-    utt.lang = hasDevanagari ? 'hi-IN' : voiceLang === 'hi-IN' ? 'en-IN' : voiceLang;
-    utt.rate = 1;
-    window.speechSynthesis.speak(utt);
+    const hasHindi = /[\u0900-\u097F]/.test(text);
+    const utterance = new SpeechSynthesisUtterance(text.replace(/[*#`_]/g, '').replace(/[—–]/g, ', '));
+    const targetLang = hasHindi ? 'hi-IN' : voiceLang === 'hi-IN' ? 'en-IN' : voiceLang;
+    utterance.lang = targetLang;
+    const voices = window.speechSynthesis.getVoices?.() || [];
+    const voice = voices.find((item) => item.lang.toLowerCase() === targetLang.toLowerCase()) ||
+      voices.find((item) => item.lang.toLowerCase().startsWith(targetLang.slice(0, 2).toLowerCase()));
+    if (voice) utterance.voice = voice;
+    utterance.rate = 0.96;
+    utterance.pitch = 1.02;
+    isSpeakingRef.current = true;
+    lastSpokenCleanRef.current = utterance.text.toLowerCase();
+    const finish = () => {
+      isSpeakingRef.current = false;
+      lastSpokenCleanRef.current = '';
+    };
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function isLikelyTtsEcho(transcript) {
+    if (!isSpeakingRef.current || !lastSpokenCleanRef.current) return false;
+    const normalized = transcript.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+    if (!normalized) return true;
+    const words = normalized.split(' ');
+    if (words.length < 2) return false;
+    const spoken = lastSpokenCleanRef.current.replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ');
+    return spoken.includes(normalized);
+  }
+
+  function startRecognitionInstance() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+    try {
+      recognitionRef.current?.abort?.();
+    } catch {
+      // ignore
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = voiceLang;
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+    recognition.onstart = () => setListening(true);
+    recognition.onend = () => {
+      // Keep voice assistant ON continuously until the user manually clicks Mic to stop
+      if (keepListeningRef.current) {
+        try {
+          recognition.start();
+          return;
+        } catch {
+          // ignore if already starting
+        }
+      }
+      setListening(false);
+    };
+    recognition.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        keepListeningRef.current = false;
+        setListening(false);
+        setVoiceError(`Mic permission blocked (${e.error}).`);
+        return;
+      }
+      if (e.error !== 'no-speech' && e.error !== 'aborted') {
+        setVoiceError(`Mic error: ${e.error}`);
+      }
+    };
+    recognition.onresult = (e) => {
+      let interimTranscript = '';
+      let freshFinal = '';
+      for (let i = e.resultIndex; i < e.results.length; i += 1) {
+        const res = e.results[i];
+        const piece = res?.[0]?.transcript || '';
+        if (res.isFinal) {
+          freshFinal = `${freshFinal} ${piece}`.trim();
+        } else {
+          interimTranscript = `${interimTranscript} ${piece}`.trim();
+        }
+      }
+
+      const heardText = `${freshFinal} ${interimTranscript}`.trim();
+      if (!heardText) return;
+
+      // Ignore the assistant's own playback; the first user words stop it immediately.
+      if (isSpeakingRef.current) {
+        if (isLikelyTtsEcho(heardText)) return;
+        window.speechSynthesis?.cancel();
+        isSpeakingRef.current = false;
+        lastSpokenCleanRef.current = '';
+        finalBufferRef.current = '';
+      }
+
+      if (freshFinal) {
+        finalBufferRef.current = `${finalBufferRef.current} ${freshFinal}`.trim();
+      }
+
+      const livePreview = `${finalBufferRef.current} ${interimTranscript}`.trim();
+      if (livePreview) {
+        onInputChange?.(livePreview);
+      }
+
+      // Give the user time to pause and continue before treating the sentence as complete.
+      clearSilenceTimer();
+      if (finalBufferRef.current || interimTranscript) {
+        silenceTimerRef.current = setTimeout(() => {
+          if (!finalBufferRef.current && interimTranscript) {
+            finalBufferRef.current = interimTranscript;
+          }
+          flushSpeechBuffer();
+        }, 2800);
+      }
+    };
+    recognitionRef.current = recognition;
+    recognition.start();
   }
 
   function toggleVoiceMic() {
@@ -88,47 +218,45 @@ export function AiChatbotPanel({
       setVoiceError('Use Chrome or Edge for Hindi/English voice input.');
       return;
     }
-    if (listening && recognitionRef.current) {
-      recognitionRef.current.stop();
+    if (keepListeningRef.current) {
+      keepListeningRef.current = false;
+      clearSilenceTimer();
+      finalBufferRef.current = '';
+      recognitionRef.current?.stop();
       setListening(false);
       return;
     }
-    const recognition = new SpeechRecognition();
-    recognition.lang = voiceLang;
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-    recognition.onstart = () => setListening(true);
-    recognition.onend = () => setListening(false);
-    recognition.onerror = (e) => {
-      setListening(false);
-      if (e.error !== 'no-speech' && e.error !== 'aborted') {
-        setVoiceError(`Mic error: ${e.error}`);
-      }
-    };
-    recognition.onresult = (e) => {
-      const transcript = e.results?.[0]?.[0]?.transcript?.trim();
-      if (transcript) {
-        onInputChange?.(transcript);
-        onSend?.(transcript);
-      }
-    };
-    recognitionRef.current = recognition;
-    recognition.start();
+    finalBufferRef.current = '';
+    keepListeningRef.current = true;
+    startRecognitionInstance();
   }
+
+  useEffect(() => {
+    return () => {
+      keepListeningRef.current = false;
+      clearSilenceTimer();
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // ignore
+      }
+      window.speechSynthesis?.cancel();
+    };
+  }, []);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length, sending, activeSession?.id]);
 
-  // Speak new assistant replies automatically when Voice Reply is ON
   useEffect(() => {
-    if (!voiceReplyEnabled || messages.length === 0) return;
+    if (messages.length === 0 || !voiceReplyNextRef.current) return;
     const last = messages[messages.length - 1];
-    if (last && last.role !== 'user' && !last.isError && last.id !== lastSpokenIdRef.current) {
-      lastSpokenIdRef.current = last.id;
-      speakText(last.text);
-    }
-  }, [messages, voiceReplyEnabled]);
+    if (!last || last.role === 'user' || last.id === lastSpokenIdRef.current) return;
+    voiceReplyNextRef.current = false;
+    if (last.isError) return;
+    lastSpokenIdRef.current = last.id;
+    speakText(last.text);
+  }, [messages, voiceLang]);
 
   async function handleCopy(msgId, text) {
     try {
@@ -293,23 +421,6 @@ export function AiChatbotPanel({
               <option value="hi-IN">हिंदी (Hindi)</option>
               <option value="en-IN">English (IN)</option>
             </select>
-            <button
-              type="button"
-              onClick={() => {
-                if (voiceReplyEnabled) window.speechSynthesis?.cancel();
-                setVoiceReplyEnabled((v) => !v);
-              }}
-              title={voiceReplyEnabled ? 'Mute voice replies' : 'Enable voice replies'}
-              className={cn(
-                'inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-colors',
-                voiceReplyEnabled
-                  ? 'border-[#A78BFA]/50 bg-[#211A35] text-[#C4B5FD]'
-                  : 'border-[#34344A] bg-[#0B0B14] text-[#94A3B8]'
-              )}
-            >
-              {voiceReplyEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">{voiceReplyEnabled ? 'Voice ON' : 'Voice OFF'}</span>
-            </button>
             <Badge tone="emerald" dot className="hidden xl:inline-flex">
               Backend Linked
             </Badge>
@@ -406,15 +517,6 @@ export function AiChatbotPanel({
                       <>
                         <button
                           type="button"
-                          onClick={() => speakText(m.text)}
-                          className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold text-[#C4B5FD] hover:bg-[#211A35] transition-colors"
-                          aria-label="Listen to response"
-                        >
-                          <Volume2 className="w-3 h-3" />
-                          Listen
-                        </button>
-                        <button
-                          type="button"
                           onClick={() => handleCopy(m.id, m.text)}
                           className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold text-[#94A3B8] hover:bg-[#211A35] hover:text-[#7C3AED] transition-colors"
                           aria-label="Copy response"
@@ -492,7 +594,6 @@ export function AiChatbotPanel({
           <button
             type="button"
             onClick={toggleVoiceMic}
-            disabled={sending}
             title={listening ? 'Stop listening' : 'Speak in Hindi or English'}
             aria-label={listening ? 'Stop voice input' : 'Start voice input'}
             className={cn(
