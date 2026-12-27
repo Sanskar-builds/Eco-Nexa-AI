@@ -43,18 +43,14 @@ import { Modal } from '../ui/Modal.jsx';
 import { EmptyState } from '../ui/EmptyState.jsx';
 import { cn } from '../../lib/utils.js';
 
-function DevicePill({ icon: Icon, label, active, countText, isDark }) {
+function DevicePill({ icon: Icon, label, active, countText }) {
   return (
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold border',
         active
-          ? isDark
-            ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
-            : 'bg-white/80 border-black/10 text-[#F8FAFC]'
-          : isDark
-          ? 'bg-black/25 border-white/10 text-[#8FA89C]'
-          : 'bg-black/5 border-black/5 text-[#94A3B8]'
+          ? 'bg-[#211A35]/85 border-[#A78BFA]/45 text-[#E9D5FF]'
+          : 'bg-black/30 border-white/10 text-[#CBD5E1]'
       )}
       title={`${label}: ${countText} (${active ? 'ON' : 'OFF'})`}
     >
@@ -308,7 +304,7 @@ export function ElectricityRoomHeatmap() {
             <span key={lvl.id} className="inline-flex items-center gap-1.5 text-[#94A3B8]">
               <span
                 className="w-3 h-3 rounded border border-black/10 shrink-0"
-                style={{ backgroundColor: isDark ? lvl.swatchDark : lvl.swatch }}
+                style={{ backgroundColor: lvl.swatchDark }}
               />
               {lvl.label}
             </span>
@@ -407,7 +403,7 @@ export function ElectricityRoomHeatmap() {
                     const ratio = viewMode === 'daily' ? room.daily_ratio : room.monthly_ratio;
                     const pct = Math.round(ratio * 100);
                     const lvl = getIntensityLevel(ratio);
-                    const tileStyle = isDark ? lvl.darkStyle : lvl.lightStyle;
+                    const tileStyle = lvl.darkStyle;
 
                     return (
                       <button

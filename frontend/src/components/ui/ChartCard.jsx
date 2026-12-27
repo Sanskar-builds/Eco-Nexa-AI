@@ -81,7 +81,7 @@ export function ChartCard({
         <div className="h-[210px] w-full rounded-xl border border-[#25253A] bg-[#151525] p-4 animate-pulse" role="status" aria-label={`Loading ${title} chart`}>
           <div className="flex h-full items-end gap-3 border-b border-l border-[#25253A] px-3 pb-0">
             {[38, 62, 46, 78, 55, 88, 68, 48].map((height, index) => (
-              <span key={index} className="flex-1 rounded-t-md bg-[#E3EAE6]" style={{ height: `${height}%` }} />
+              <span key={index} className="flex-1 rounded-t-md bg-[#29293E]" style={{ height: `${height}%` }} />
             ))}
           </div>
         </div>

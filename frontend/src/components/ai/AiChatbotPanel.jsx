@@ -202,7 +202,7 @@ export function AiChatbotPanel({
             >
               <PanelLeftOpen className="w-4 h-4" />
             </button>
-            <div className="w-9 h-9 rounded-xl bg-[#7C3AED] text-[#2E1F4D] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#7C3AED] text-white flex items-center justify-center shrink-0">
               <Bot className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -356,14 +356,14 @@ export function AiChatbotPanel({
         </div>
 
         {/* Suggested Questions Strip (always accessible after chat begins) */}
-        <div className="px-4 py-2 border-t border-[#25253A] bg-[#151525] flex gap-2 overflow-x-auto">
+        <div className="px-4 py-2.5 border-t border-[#25253A] bg-[#151525] flex flex-wrap gap-2">
           {SUGGESTED_QUESTIONS.map((q) => (
             <button
               key={q}
               type="button"
               disabled={sending}
               onClick={() => onSend?.(q)}
-              className="shrink-0 px-3 py-1.5 rounded-full border border-[#34344A] bg-white text-[11px] font-medium text-[#CBD5E1] hover:border-[#7C3AED] hover:bg-[#211A35] transition-colors disabled:opacity-50"
+              className="px-3 py-1.5 rounded-full border border-[#34344A] bg-[#1B1B30] text-[11px] font-medium text-[#E2E8F0] hover:border-[#8B5CF6] hover:bg-[#211A35] transition-colors disabled:opacity-50"
             >
               {q}
             </button>

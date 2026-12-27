@@ -48,11 +48,11 @@ export function AchievementBadge({ name }) {
 export function ScoreProgressBar({ value = 0, tone = 'emerald', label, showValue = true }) {
   const pct = Math.max(0, Math.min(100, Number(value || 0)));
   const barCls = {
-    emerald: 'bg-[#7C3AED]',
-    amber: 'bg-amber-500',
-    sky: 'bg-sky-500',
-    violet: 'bg-violet-500',
-  }[tone] || 'bg-[#7C3AED]';
+    emerald: 'bg-[#8B5CF6]',
+    amber: 'bg-amber-400',
+    sky: 'bg-[#38BDF8]',
+    violet: 'bg-violet-400',
+  }[tone] || 'bg-[#8B5CF6]';
 
   return (
     <div className="space-y-1 w-full min-w-[90px]">

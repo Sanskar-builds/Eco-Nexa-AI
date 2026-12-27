@@ -41,7 +41,7 @@ export function NotificationDropdown() {
         >
           <Bell className="w-[18px] h-[18px]" aria-hidden="true" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center tabular-nums ring-2 ring-white">
+            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center tabular-nums ring-2 ring-[#151525]">
               {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           )}
@@ -148,7 +148,7 @@ export function NotificationDropdown() {
             <DropdownMenu.Item asChild>
               <Link
                 to="/notifications"
-                className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#7C3AED] hover:text-[#7C3AED] outline-none py-1"
+                className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#C4B5FD] hover:text-white outline-none py-1 transition-colors"
               >
                 View all notifications <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>

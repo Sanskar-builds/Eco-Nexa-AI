@@ -207,7 +207,9 @@ export function CommandPalette({ open, onClose }) {
                 }}
                 placeholder="Search pages, sections, or actions..."
                 aria-label="Search commands"
-                className="flex-1 bg-transparent text-sm text-[#F8FAFC] placeholder:text-[#64748B] focus:outline-none"
+                aria-controls="command-palette-listbox"
+                aria-activedescendant={filteredItems[activeIndex] ? `cmd-opt-${filteredItems[activeIndex].id}` : undefined}
+                className="flex-1 bg-transparent text-sm text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none"
               />
               {query && (
                 <button
@@ -227,6 +229,7 @@ export function CommandPalette({ open, onClose }) {
             {/* Results */}
             <div
               ref={listRef}
+              id="command-palette-listbox"
               role="listbox"
               className="max-h-[360px] overflow-y-auto p-2 space-y-3"
             >
@@ -250,6 +253,7 @@ export function CommandPalette({ open, onClose }) {
                         return (
                           <button
                             key={item.id}
+                            id={`cmd-opt-${item.id}`}
                             type="button"
                             role="option"
                             aria-selected={active}
@@ -258,14 +262,14 @@ export function CommandPalette({ open, onClose }) {
                             onClick={() => executeItem(item)}
                             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors ${
                               active
-                                ? 'bg-[#211A35] text-[#7C3AED]'
-                                : 'text-[#CBD5E1] hover:bg-[#0B0B14]'
+                                ? 'bg-[#211A35] text-white'
+                                : 'text-[#CBD5E1] hover:bg-[#1B1B30]'
                             }`}
                           >
                             <span
                               className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
                                 active
-                                  ? 'bg-[#7C3AED] text-[#2E1F4D] border-[#7C3AED]'
+                                  ? 'bg-[#7C3AED] text-white border-[#8B5CF6]'
                                   : 'bg-[#151525] text-[#94A3B8] border-[#29293E]'
                               }`}
                             >
@@ -276,7 +280,7 @@ export function CommandPalette({ open, onClose }) {
                               <p className="text-[11px] text-[#94A3B8] truncate">{item.hint}</p>
                             </div>
                             {active && (
-                              <CornerDownLeft className="w-3.5 h-3.5 text-[#7C3AED] shrink-0" aria-hidden="true" />
+                              <CornerDownLeft className="w-3.5 h-3.5 text-[#C4B5FD] shrink-0" aria-hidden="true" />
                             )}
                           </button>
                         );

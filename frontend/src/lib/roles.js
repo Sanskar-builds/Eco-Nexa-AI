@@ -109,6 +109,20 @@ export function normalizeRole(rawRole) {
   return ROLE_IDS.MAIN_ADMIN;
 }
 
+/** True only for roles that have an administrator workspace in this frontend. */
+export function isAdminRole(rawRole) {
+  if (!rawRole) return false;
+  const key = String(rawRole).toLowerCase().trim();
+  return Boolean(
+    ROLES[key] ||
+      key === 'admin' ||
+      key === 'super_admin' ||
+      key.includes('electric') ||
+      key.includes('water') ||
+      key.includes('waste')
+  );
+}
+
 export function getRoleConfig(rawRole) {
   return ROLES[normalizeRole(rawRole)] || ROLES[ROLE_IDS.MAIN_ADMIN];
 }

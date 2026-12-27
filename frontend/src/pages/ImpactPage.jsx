@@ -313,7 +313,7 @@ export function ImpactPage() {
         <Card className="!border-[#A78BFA] bg-[#211A35]/45">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-xl bg-[#7C3AED] text-[#2E1F4D] flex items-center justify-center">
+              <span className="w-8 h-8 rounded-xl bg-[#7C3AED] text-white flex items-center justify-center">
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>

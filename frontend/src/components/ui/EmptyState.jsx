@@ -2,8 +2,8 @@ import { Loader2, WifiOff, RefreshCw } from 'lucide-react';
 
 export function LoadingState({ label = 'Loading campus data...' }) {
   return (
-    <div className="flex flex-col items-center justify-center py-14 text-center">
-      <Loader2 className="w-7 h-7 text-emerald-600 animate-spin mb-3" />
+    <div className="flex flex-col items-center justify-center py-14 text-center" role="status" aria-live="polite">
+      <Loader2 className="w-7 h-7 text-[#A78BFA] animate-spin mb-3" aria-hidden="true" />
       <p className="text-sm font-medium text-[#94A3B8]">{label}</p>
     </div>
   );
@@ -11,10 +11,10 @@ export function LoadingState({ label = 'Loading campus data...' }) {
 
 export function EmptyState({ icon: Icon, title, description, action }) {
   return (
-    <div className="flex flex-col items-center justify-center py-12 px-4 text-center rounded-xl border border-dashed border-[#34344A] bg-[#F8FBFA]">
+    <div className="flex flex-col items-center justify-center py-12 px-4 text-center rounded-xl border border-dashed border-[#34344A] bg-[#151525]">
       {Icon && (
-        <div className="w-11 h-11 rounded-2xl bg-white border border-[#29293E] flex items-center justify-center text-[#94A3B8] mb-3 shadow-xs">
-          <Icon className="w-5 h-5" />
+        <div className="w-11 h-11 rounded-2xl bg-[#1B1B30] border border-[#29293E] flex items-center justify-center text-[#94A3B8] mb-3 shadow-xs">
+          <Icon className="w-5 h-5" aria-hidden="true" />
         </div>
       )}
       <p className="text-sm font-semibold text-[#F8FAFC]">{title}</p>
@@ -54,24 +54,27 @@ export function OfflineBanner({ onRetry }) {
   );
 }
 
-export function FormField({ label, required, hint, children }) {
+export function FormField({ label, htmlFor, required, hint, children }) {
   return (
     <div>
-      <label className="block text-xs font-semibold text-[#2E483E] mb-1.5">
+      <label
+        htmlFor={htmlFor}
+        className="block text-xs font-semibold text-[#E2E8F0] mb-1.5"
+      >
         {label}
-        {required && <span className="text-rose-500 ml-0.5">*</span>}
+        {required && <span className="text-rose-400 ml-0.5" aria-hidden="true">*</span>}
       </label>
       {children}
-      {hint && <p className="text-[11px] text-[#7A9186] mt-1">{hint}</p>}
+      {hint && <p className="text-[11px] text-[#94A3B8] mt-1">{hint}</p>}
     </div>
   );
 }
 
 export const inputClass =
-  'w-full rounded-xl border border-[#34344A] bg-white px-3.5 py-2 text-sm text-[#F8FAFC] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/25 focus:border-[#7C3AED] transition-shadow';
+  'w-full rounded-xl border border-[#34344A] bg-[#151525] px-3.5 py-2 text-sm text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/35 focus:border-[#7C3AED] transition-shadow';
 
 export const primaryBtnClass =
-  'inline-flex items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7C3AED] active:bg-[#5B21B6] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/50 transition-colors disabled:opacity-60';
+  'glass-button glass-button--tinted inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/50 disabled:opacity-60';
 
 export const secondaryBtnClass =
-  'inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-[#34344A] px-4 py-2 text-sm font-semibold text-[#CBD5E1] hover:bg-[#0B0B14] hover:border-[#A78BFA] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/25 transition-colors disabled:opacity-60';
+  'glass-button inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/25 disabled:opacity-60';

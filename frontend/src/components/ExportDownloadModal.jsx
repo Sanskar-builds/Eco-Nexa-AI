@@ -94,9 +94,9 @@ export function ExportDownloadModal({ open, onClose, departments = [], user }) {
       }
 
       const dateRange = `${startDate} to ${endDate}`;
-      const title = `EcoCampus AI ${resource} Report`;
+      const title = `Eco-Nexa AI ${resource} Report`;
       const generatedAt = new Date().toLocaleString();
-      const filename = `ecocampus-${cleanFilename(resource)}-${startDate}-${endDate}`;
+      const filename = `econexa-${cleanFilename(resource)}-${startDate}-${endDate}`;
       let blob;
       let extension;
       if (format === 'pdf') {
@@ -142,25 +142,25 @@ export function ExportDownloadModal({ open, onClose, departments = [], user }) {
     >
       <div className="space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <label className="block text-xs font-semibold text-[#2E483E]">
+          <label className="block text-xs font-semibold text-[#E2E8F0]">
             Resource category
             <select value={resource} onChange={(event) => setResource(event.target.value)} className={`${inputClass} mt-1.5`} disabled={busy}>
               {availableResources.length > 1 && <option value="All resources">All available resources</option>}
               {availableResources.map((item) => <option key={item.label} value={item.label}>{item.label}</option>)}
             </select>
           </label>
-          <label className="block text-xs font-semibold text-[#2E483E]">
+          <label className="block text-xs font-semibold text-[#E2E8F0]">
             Department
             <select value={departmentId} onChange={(event) => setDepartmentId(event.target.value)} className={`${inputClass} mt-1.5`} disabled={busy}>
               <option value="">All departments</option>
               {departments.map((item) => <option key={item.id} value={item.id}>{item.code} — {item.name}</option>)}
             </select>
           </label>
-          <label className="block text-xs font-semibold text-[#2E483E]">
+          <label className="block text-xs font-semibold text-[#E2E8F0]">
             From date
             <input type="date" value={startDate} max={endDate} onChange={(event) => setStartDate(event.target.value)} className={`${inputClass} mt-1.5`} disabled={busy} />
           </label>
-          <label className="block text-xs font-semibold text-[#2E483E]">
+          <label className="block text-xs font-semibold text-[#E2E8F0]">
             To date
             <input type="date" value={endDate} min={startDate} max={todayInputDate()} onChange={(event) => setEndDate(event.target.value)} className={`${inputClass} mt-1.5`} disabled={busy} />
           </label>

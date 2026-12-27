@@ -407,7 +407,7 @@ export function WastePage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search bin, zone, dept..."
                 aria-label="Search waste bins and logs"
-                className="w-full rounded-xl border border-[#34344A] bg-white pl-8 pr-3 py-1.5 text-xs text-[#F8FAFC] placeholder:text-[#64748B]"
+                className="w-full rounded-xl border border-[#34344A] bg-[#151525] pl-8 pr-3 py-1.5 text-xs text-[#F8FAFC] placeholder:text-[#94A3B8]"
               />
             </div>
             <select

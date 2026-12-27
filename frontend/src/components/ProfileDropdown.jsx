@@ -27,8 +27,8 @@ export function ProfileDropdown() {
           aria-label="Profile menu"
           className="inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl border bg-white border-[#29293E] hover:bg-[#0B0B14] data-[state=open]:bg-[#211A35] data-[state=open]:border-[#A78BFA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]/50"
         >
-          <span className="w-7 h-7 rounded-lg bg-[#7C3AED] text-[#2E1F4D] text-xs font-bold flex items-center justify-center shrink-0">
-            {initial || <UserIcon className="w-3.5 h-3.5" />}
+          <span className="w-7 h-7 rounded-lg bg-[#7C3AED] text-white text-xs font-bold flex items-center justify-center shrink-0">
+            {initial || <UserIcon className="w-3.5 h-3.5" aria-hidden="true" />}
           </span>
           <span className="hidden sm:block text-left leading-tight">
             <span className="block text-xs font-semibold text-[#F8FAFC] max-w-[120px] truncate">

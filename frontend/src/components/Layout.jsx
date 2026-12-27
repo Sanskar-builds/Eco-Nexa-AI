@@ -23,6 +23,7 @@ import {
   Download,
 } from 'lucide-react';
 import { useCampus } from '../context/CampusContext.jsx';
+import { GlassActionButton } from './liquid-glass.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { canAccessRoute, getRoleConfig } from '../lib/roles.js';
 import { OfflineBanner } from './ui/EmptyState.jsx';
@@ -61,16 +62,16 @@ const NAV_GROUPS = [
 ];
 
 const PAGE_TITLES = {
-  '/': { title: 'Admin Command Center', subtitle: 'Unified campus sustainability overview & controls' },
-  '/electricity': { title: 'Electricity Tracking', subtitle: 'Room-level kWh monitoring & spike detection' },
-  '/water': { title: 'Water Tracking', subtitle: 'Tank levels, consumption & leakage alerts' },
-  '/waste': { title: 'Waste Management', subtitle: 'Wet, dry & recyclable segregation logs' },
-  '/ai': { title: 'AI Insights & Assistant', subtitle: 'Anomaly detection, monthly reports & eco-chatbot' },
-  '/impact': { title: 'Impact Calculator', subtitle: 'Simulate savings, CO₂ reduction & verify outcomes' },
-  '/carbon': { title: 'Carbon Footprint', subtitle: 'Estimated CO₂e impact, department comparison & documented assumptions' },
-  '/leaderboard': { title: 'Green Leaderboard', subtitle: 'Department & class eco scores, badges & rewards' },
-  '/actions': { title: 'Actions & Complaints', subtitle: 'Track reported issues from log to resolution' },
-  '/notifications': { title: 'Notification Center', subtitle: 'Live Socket.IO alerts, unread inbox & alert history' },
+  '/': { title: 'Admin Panel', subtitle: 'Unified campus sustainability overview' },
+  '/electricity': { title: 'Electricity', subtitle: 'Room-level kWh monitoring & spikes' },
+  '/water': { title: 'Water', subtitle: 'Tank levels, usage & leak alerts' },
+  '/waste': { title: 'Waste', subtitle: 'Wet, dry & recyclable smart bins' },
+  '/ai': { title: 'AI Insights', subtitle: 'Alerts, reports & eco-chatbot' },
+  '/impact': { title: 'Impact Calc', subtitle: 'Savings simulator & verified audits' },
+  '/carbon': { title: 'Carbon Footprint', subtitle: 'Estimated CO₂e & assumptions' },
+  '/leaderboard': { title: 'Leaderboard', subtitle: 'Eco scores, badges & rewards' },
+  '/actions': { title: 'Actions', subtitle: 'Maintenance tickets & resolution' },
+  '/notifications': { title: 'Notifications', subtitle: 'Live alerts & unread inbox' },
 };
 
 export function Layout({ children }) {
@@ -150,7 +151,7 @@ export function Layout({ children }) {
           title="Eco-Nexa AI — Admin Command Center"
         >
           <div className="w-9 h-9 rounded-xl bg-[#2E1F4D] flex items-center justify-center shadow-sm shrink-0">
-            <Leaf className="w-5 h-5 text-[#7C3AED]" strokeWidth={2.5} />
+            <Leaf className="w-5 h-5 text-[#C4B5FD]" strokeWidth={2.5} aria-hidden="true" />
           </div>
           {!isCompact && (
             <div className="min-w-0">
@@ -167,11 +168,11 @@ export function Layout({ children }) {
         {/* Mobile close button */}
         <button
           type="button"
-          className="lg:hidden p-1.5 rounded-lg text-[#2E1F4D]/80 hover:text-white hover:bg-white/10"
+          className="lg:hidden p-1.5 rounded-lg text-[#CBD5E1] hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]/60"
           onClick={() => setSidebarOpen(false)}
           aria-label="Close navigation menu"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5" aria-hidden="true" />
         </button>
       </div>
 
@@ -217,8 +218,8 @@ export function Layout({ children }) {
                             }`
                       } ${
                         isActive
-                          ? 'bg-[#2E1F4D] text-[#7C3AED] shadow-sm font-semibold'
-                          : 'text-[#E2E8F0]/80 hover:text-white hover:bg-[#7C3AED]/65'
+                          ? 'bg-[#2E1F4D] text-white shadow-sm font-semibold'
+                          : 'text-[#CBD5E1] hover:text-white hover:bg-[#7C3AED]/65'
                       }`
                     }
                   >
@@ -226,7 +227,7 @@ export function Layout({ children }) {
                       <>
                         <Icon
                           className={`w-[18px] h-[18px] shrink-0 ${
-                            isActive ? 'text-[#7C3AED]' : 'text-[#A78BFA]/75 group-hover:text-white'
+                            isActive ? 'text-[#C4B5FD]' : 'text-[#A78BFA] group-hover:text-white'
                           }`}
                           aria-hidden="true"
                         />
@@ -235,7 +236,8 @@ export function Layout({ children }) {
                         {alertCount > 0 &&
                           (isCompact ? (
                             <span
-                              className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ring-2 ring-[#7C3AED] ${
+                              aria-label={`${alertCount} active alert${alertCount > 1 ? 's' : ''}`}
+                              className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ring-2 ring-[#151525] ${
                                 item.to === '/water' ? 'bg-rose-400' : 'bg-amber-400'
                               }`}
                             />
@@ -323,7 +325,7 @@ export function Layout({ children }) {
           type="button"
           onClick={toggleCollapse}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className={`hidden lg:flex w-full items-center rounded-xl border border-white/10 text-[#2E1F4D]/80 hover:text-white hover:bg-white/10 transition-colors ${
+          className={`hidden lg:flex w-full items-center rounded-xl border border-white/10 text-[#CBD5E1] hover:text-white hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]/60 ${
             isCompact ? 'justify-center py-2' : 'justify-center gap-2 py-2 px-3 text-xs font-semibold'
           }`}
         >
@@ -354,7 +356,7 @@ export function Layout({ children }) {
       {/* Mobile drawer */}
       <AnimatePresence>
         {sidebarOpen && (
-          <div className="fixed inset-0 z-40 lg:hidden no-print" role="dialog" aria-modal="true">
+          <div className="fixed inset-0 z-40 lg:hidden no-print" role="dialog" aria-modal="true" aria-label="Navigation menu">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -410,11 +412,11 @@ export function Layout({ children }) {
               onClick={() => setPaletteOpen(true)}
               aria-label="Open command palette (Ctrl+K)"
               title="Quick search (Ctrl+K)"
-              className="inline-flex items-center gap-2 h-9 px-2.5 sm:px-3 rounded-xl border border-[#29293E] bg-[#151525] hover:bg-[#211A35] hover:border-[#A78BFA] text-xs font-medium text-[#94A3B8] hover:text-[#7C3AED] transition-colors"
+              className="hidden sm:inline-flex items-center gap-2 h-9 px-2.5 sm:px-3 rounded-xl border border-[#29293E] bg-[#151525] hover:bg-[#211A35] hover:border-[#A78BFA] text-xs font-medium text-[#CBD5E1] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]/60"
             >
               <Search className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span className="hidden lg:inline">Search...</span>
-              <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-white border border-[#34344A] font-mono text-[10px] font-semibold text-[#94A3B8]">
+              <span className="hidden xl:inline">Search...</span>
+              <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded bg-[#1B1B30] border border-[#34344A] font-mono text-[10px] font-semibold text-[#CBD5E1]">
                 Ctrl K
               </kbd>
             </button>
@@ -424,33 +426,37 @@ export function Layout({ children }) {
               onClick={() => setExportOpen(true)}
               aria-label="Export and download reports"
               title="Export reports and resource tables"
-              className="inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl border border-[#A78BFA] bg-[#211A35] hover:bg-[#2E1F4D] text-xs font-semibold text-[#7C3AED] transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl border border-[#A78BFA]/45 bg-[#211A35] hover:bg-[#2E1F4D] text-xs font-semibold text-[#E9D5FF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]/60"
             >
               <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden xl:inline">Export</span>
             </button>
 
             <span
-              className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border ${
+              className={`hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border ${
                 health?.ai_configured
-                  ? 'bg-[#211A35] text-[#7C3AED] border-[#A78BFA]'
-                  : 'bg-[#0B0B14] text-[#94A3B8] border-[#29293E]'
+                  ? 'bg-[#211A35] text-[#C4B5FD] border-[#A78BFA]/45'
+                  : 'bg-[#151525] text-[#CBD5E1] border-[#29293E]'
               }`}
             >
-              <Sparkles className="w-3 h-3" />
+              <Sparkles className="w-3 h-3" aria-hidden="true" />
               {health?.ai_configured ? 'Gemini AI' : 'Smart Fallback'}
             </span>
 
-            <button
-              type="button"
-              onClick={triggerRefresh}
+            <GlassActionButton
+              size="sm"
+              onAction={triggerRefresh}
               title="Refresh data"
               aria-label="Refresh campus data"
-              className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#29293E] bg-white text-xs font-semibold text-[#94A3B8] hover:bg-[#0B0B14] hover:text-[#7C3AED] transition-colors"
+              pendingLabel="Refreshing"
+              successLabel="Updated"
+              errorLabel="Retry refresh"
+              sweep={{ from: 'center', colors: ['#0b3fb8', '#0a6cff', '#5aa9ff', '#d6e9ff'] }}
+              className="px-2 sm:px-2.5 py-2 text-xs font-semibold text-[#CBD5E1]"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden lg:inline">Refresh</span>
+            </GlassActionButton>
 
             <ThemeToggle />
             <NotificationDropdown />

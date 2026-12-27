@@ -463,7 +463,7 @@ export function ActionsPage() {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search title, room, reporter, staff..."
                   aria-label="Search complaints"
-                  className="w-full rounded-xl border border-[#34344A] bg-white pl-8 pr-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/25"
+                  className="w-full rounded-xl border border-[#34344A] bg-[#151525] pl-8 pr-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/35"
                 />
               </div>
 

@@ -58,14 +58,16 @@ export function CampusProvider({ children }) {
       setDepartments(d.data || []);
       setOverview(o.data || null);
       setBackendOnline(true);
+      return true;
     } catch {
       setBackendOnline(false);
+      return false;
     }
   }, []);
 
   const triggerRefresh = useCallback(() => {
     setRefreshTick((t) => t + 1);
-    refreshCore();
+    return refreshCore();
   }, [refreshCore]);
 
   useEffect(() => {

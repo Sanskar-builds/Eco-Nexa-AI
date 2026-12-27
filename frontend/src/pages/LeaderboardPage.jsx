@@ -157,53 +157,29 @@ export function LeaderboardPage() {
     }
   }
 
-  const podiumStyles = isDark
-    ? [
-        {
-          ring: 'ring-amber-400/40 border-amber-400/50 bg-[#1F2A22]',
-          icon: Trophy,
-          iconCls: 'bg-amber-500 text-white',
-          label: 'Rank #1',
-          scoreCls: 'text-amber-300',
-        },
-        {
-          ring: 'ring-[#3B82F6]/40 border-[#3B82F6]/45 bg-[#152D23]',
-          icon: Medal,
-          iconCls: 'bg-[#7C3AED] text-[#2E1F4D]',
-          label: 'Rank #2',
-          scoreCls: 'text-[#C4B5FD]',
-        },
-        {
-          ring: 'ring-orange-400/35 border-orange-400/45 bg-[#241E1B]',
-          icon: Award,
-          iconCls: 'bg-orange-500 text-white',
-          label: 'Rank #3',
-          scoreCls: 'text-orange-300',
-        },
-      ]
-    : [
-        {
-          ring: 'ring-amber-300 border-amber-300 bg-gradient-to-b from-amber-50/90 to-white',
-          icon: Trophy,
-          iconCls: 'bg-amber-500 text-white',
-          label: 'Rank #1',
-          scoreCls: 'text-amber-700',
-        },
-        {
-          ring: 'ring-[#A78BFA] border-[#A78BFA] bg-gradient-to-b from-[#211A35] to-white',
-          icon: Medal,
-          iconCls: 'bg-[#7C3AED] text-[#2E1F4D]',
-          label: 'Rank #2',
-          scoreCls: 'text-[#7C3AED]',
-        },
-        {
-          ring: 'ring-orange-200 border-orange-200 bg-gradient-to-b from-orange-50/70 to-white',
-          icon: Award,
-          iconCls: 'bg-orange-500 text-white',
-          label: 'Rank #3',
-          scoreCls: 'text-orange-700',
-        },
-      ];
+  const podiumStyles = [
+    {
+      ring: 'ring-amber-400/40 border-amber-400/50 bg-[#1F1A24]',
+      icon: Trophy,
+      iconCls: 'bg-amber-500 text-white',
+      label: 'Rank #1',
+      scoreCls: 'text-amber-300',
+    },
+    {
+      ring: 'ring-[#8B5CF6]/40 border-[#8B5CF6]/45 bg-[#1B1830]',
+      icon: Medal,
+      iconCls: 'bg-[#7C3AED] text-white',
+      label: 'Rank #2',
+      scoreCls: 'text-[#C4B5FD]',
+    },
+    {
+      ring: 'ring-orange-400/35 border-orange-400/45 bg-[#241B1E]',
+      icon: Award,
+      iconCls: 'bg-orange-500 text-white',
+      label: 'Rank #3',
+      scoreCls: 'text-orange-300',
+    },
+  ];
 
   return (
     <div className="space-y-6 min-w-0 max-w-full overflow-x-clip">
