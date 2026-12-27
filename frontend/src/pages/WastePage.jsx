@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { GlassActionButton } from '../components/liquid-glass.jsx';
 import DepartmentWasteBarChart from '../components/waste/DepartmentWasteBarChart.jsx';
+import StreamSplitDonutChart from '../components/waste/StreamSplitDonutChart.jsx';
 import {
   Recycle,
   Plus,
