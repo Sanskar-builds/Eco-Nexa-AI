@@ -39,6 +39,7 @@ import {
 import { api } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCampus } from '../context/CampusContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
 import { formatDateTime, formatNumber } from '../lib/format.js';
 import { getRoleConfig } from '../lib/roles.js';
 import { Badge, priorityTone, statusTone } from '../components/ui/Badge.jsx';
@@ -49,13 +50,13 @@ const CHAMPAGNE = '#F2DFA8';
 const BRONZE = '#A77C16';
 const SLATE_GOLD = '#8C836B';
 
-function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104 }) {
+function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104, palette }) {
   const clamped = Math.max(0, Math.min(100, Number(value) || 0));
   const stroke = 8;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference - (clamped / 100) * circumference;
-  const gradId = `gold-ring-${label.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
+  const gradId = `ring-${label.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
 
   return (
     <div className="flex flex-col items-center text-center rounded-2xl border border-[#D4AF37]/15 bg-black/30 p-3.5 hover:border-[#D4AF37]/38 transition-colors">
@@ -63,9 +64,9 @@ function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104 }
         <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
           <defs>
             <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={BRONZE} />
-              <stop offset="50%" stopColor={GOLD} />
-              <stop offset="100%" stopColor={CHAMPAGNE} />
+              <stop offset="0%" stopColor={palette.deep} />
+              <stop offset="50%" stopColor={palette.primary} />
+              <stop offset="100%" stopColor={palette.secondary} />
             </linearGradient>
           </defs>
           <circle
@@ -73,7 +74,7 @@ function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104 }
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="rgba(212,175,55,0.14)"
+            stroke={palette.track}
             strokeWidth={stroke}
           />
           <circle
@@ -88,7 +89,7 @@ function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104 }
             strokeDashoffset={dashOffset}
             style={{
               transition: 'stroke-dashoffset 600ms cubic-bezier(0.16, 1, 0.3, 1)',
-              filter: 'drop-shadow(0 0 6px rgba(212,175,55,0.4))',
+              filter: `drop-shadow(0 0 6px ${palette.glow})`,
             }}
           />
         </svg>
@@ -179,6 +180,30 @@ function SectionCard({ title, subtitle, icon: Icon, action, children, className 
 
 export function OverviewPage() {
   const { user } = useAuth();
+  const { isPulse } = useTheme();
+  const palette = isPulse
+    ? {
+        primary: '#00E5FF',
+        secondary: '#00B8D4',
+        deep: '#008BA3',
+        muted: '#4A7385',
+        track: 'rgba(0,229,255,0.14)',
+        grid: 'rgba(0,229,255,0.09)',
+        glow: 'rgba(0,229,255,0.42)',
+        axis: '#82929E',
+        danger: '#FF5C6C',
+      }
+    : {
+        primary: GOLD,
+        secondary: CHAMPAGNE,
+        deep: BRONZE,
+        muted: SLATE_GOLD,
+        track: 'rgba(212,175,55,0.14)',
+        grid: 'rgba(212,175,55,0.12)',
+        glow: 'rgba(212,175,55,0.40)',
+        axis: '#A8A396',
+        danger: '#FB7185',
+      };
   const {
     health,
     departments,
@@ -649,16 +674,16 @@ export function OverviewPage() {
                 <AreaChart data={elecSeries} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                   <defs>
                     <linearGradient id="goldElecGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={GOLD} stopOpacity={0.42} />
-                      <stop offset="95%" stopColor={GOLD} stopOpacity={0.02} />
+                      <stop offset="5%" stopColor={palette.primary} stopOpacity={0.40} />
+                      <stop offset="95%" stopColor={palette.primary} stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(212,175,55,0.12)" />
-                  <XAxis dataKey="name" tick={{ fill: '#A8A396', fontSize: 10 }} />
-                  <YAxis tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
+                  <XAxis dataKey="name" tick={{ fill: palette.axis, fontSize: 10 }} />
+                  <YAxis tick={{ fill: palette.axis, fontSize: 10 }} />
                   <Tooltip />
-                  <Area type="monotone" dataKey="actual" name="Actual kWh" stroke={GOLD} strokeWidth={2.2} fill="url(#goldElecGrad)" />
-                  <Line type="monotone" dataKey="baseline" name="Baseline kWh" stroke={CHAMPAGNE} strokeDasharray="4 4" strokeWidth={1.6} dot={false} />
+                  <Area type="monotone" dataKey="actual" name="Actual kWh" stroke={palette.primary} strokeWidth={2.2} fill="url(#goldElecGrad)" />
+                  <Line type="monotone" dataKey="baseline" name="Baseline kWh" stroke={palette.secondary} strokeDasharray="4 4" strokeWidth={1.6} dot={false} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -685,16 +710,16 @@ export function OverviewPage() {
                 <AreaChart data={waterSeries} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                   <defs>
                     <linearGradient id="goldWaterGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={CHAMPAGNE} stopOpacity={0.38} />
-                      <stop offset="95%" stopColor={CHAMPAGNE} stopOpacity={0.02} />
+                      <stop offset="5%" stopColor={palette.secondary} stopOpacity={0.38} />
+                      <stop offset="95%" stopColor={palette.secondary} stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(212,175,55,0.12)" />
-                  <XAxis dataKey="name" tick={{ fill: '#A8A396', fontSize: 10 }} />
-                  <YAxis tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
+                  <XAxis dataKey="name" tick={{ fill: palette.axis, fontSize: 10 }} />
+                  <YAxis tick={{ fill: palette.axis, fontSize: 10 }} />
                   <Tooltip />
-                  <Area type="monotone" dataKey="liters" name="Consumed (L)" stroke={CHAMPAGNE} strokeWidth={2.2} fill="url(#goldWaterGrad)" />
-                  <Line type="monotone" dataKey="wasted" name="Wasted (L)" stroke="#FB7185" strokeWidth={1.8} dot={{ r: 2.5 }} />
+                  <Area type="monotone" dataKey="liters" name="Consumed (L)" stroke={palette.secondary} strokeWidth={2.2} fill="url(#goldWaterGrad)" />
+                  <Line type="monotone" dataKey="wasted" name="Wasted (L)" stroke={palette.danger} strokeWidth={1.8} dot={{ r: 2.5 }} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -721,21 +746,21 @@ export function OverviewPage() {
                 <BarChart data={wasteDeptSeries} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                   <defs>
                     <linearGradient id="goldBarA" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={CHAMPAGNE} />
-                      <stop offset="100%" stopColor={GOLD} />
+                      <stop offset="0%" stopColor={palette.secondary} />
+                      <stop offset="100%" stopColor={palette.primary} />
                     </linearGradient>
                     <linearGradient id="goldBarB" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={GOLD} />
-                      <stop offset="100%" stopColor={BRONZE} />
+                      <stop offset="0%" stopColor={palette.primary} />
+                      <stop offset="100%" stopColor={palette.deep} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(212,175,55,0.12)" />
-                  <XAxis dataKey="dept" tick={{ fill: '#A8A396', fontSize: 10 }} />
-                  <YAxis tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
+                  <XAxis dataKey="dept" tick={{ fill: palette.axis, fontSize: 10 }} />
+                  <YAxis tick={{ fill: palette.axis, fontSize: 10 }} />
                   <Tooltip />
                   <Legend wrapperStyle={{ fontSize: '10.5px' }} />
                   <Bar dataKey="wet" name="Wet (kg)" fill="url(#goldBarA)" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="dry" name="Dry (kg)" fill={SLATE_GOLD} radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="dry" name="Dry (kg)" fill={palette.muted} radius={[6, 6, 0, 0]} />
                   <Bar dataKey="recyclable" name="Recycled (kg)" fill="url(#goldBarB)" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -762,19 +787,19 @@ export function OverviewPage() {
                 <BarChart data={weeklyActivity} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="weeklyGoldBar" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={CHAMPAGNE} />
-                      <stop offset="100%" stopColor={BRONZE} />
+                      <stop offset="0%" stopColor={palette.primary} />
+                      <stop offset="100%" stopColor={palette.deep} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(212,175,55,0.12)" />
-                  <XAxis dataKey="label" tick={{ fill: '#A8A396', fontSize: 10 }} />
-                  <YAxis allowDecimals={false} tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
+                  <XAxis dataKey="label" tick={{ fill: palette.axis, fontSize: 10 }} />
+                  <YAxis allowDecimals={false} tick={{ fill: palette.axis, fontSize: 10 }} />
                   <Tooltip />
                   <Legend wrapperStyle={{ fontSize: '10.5px' }} />
                   <Bar dataKey="electricity" name="Elec" stackId="a" fill="url(#weeklyGoldBar)" />
-                  <Bar dataKey="water" name="Water" stackId="a" fill={GOLD} />
-                  <Bar dataKey="waste" name="Waste" stackId="a" fill={SLATE_GOLD} />
-                  <Bar dataKey="actions" name="Tickets" stackId="a" fill="#6F6A5E" radius={[5, 5, 0, 0]} />
+                  <Bar dataKey="water" name="Water" stackId="a" fill={palette.secondary} />
+                  <Bar dataKey="waste" name="Waste" stackId="a" fill={palette.muted} />
+                  <Bar dataKey="actions" name="Tickets" stackId="a" fill={isPulse ? '#20D6A0' : '#6F6A5E'} radius={[5, 5, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -792,21 +817,25 @@ export function OverviewPage() {
               value={recyclingRate}
               label="Recycling Rate"
               sublabel={`${formatNumber(totalRecycledKg, 0)} kg diverted`}
+              palette={palette}
             />
             <GoldProgressRing
               value={avgTankLevel}
               label="Avg Tank Level"
               sublabel={`${tanks.length} tanks live`}
+              palette={palette}
             />
             <GoldProgressRing
               value={ticketResolutionRate}
               label="Ticket Closure"
               sublabel={`${resolvedCount}/${complaints.length} resolved`}
+              palette={palette}
             />
             <GoldProgressRing
               value={topEcoScore}
               label="Top Eco Score"
               sublabel={leaderboard[0]?.department_code || 'Backend'}
+              palette={palette}
             />
           </div>
         </SectionCard>
@@ -832,14 +861,14 @@ export function OverviewPage() {
                 <BarChart data={sustainabilitySeries} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                   <defs>
                     <linearGradient id="scoreGoldGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={CHAMPAGNE} />
-                      <stop offset="60%" stopColor={GOLD} />
-                      <stop offset="100%" stopColor={BRONZE} />
+                      <stop offset="0%" stopColor={palette.primary} />
+                      <stop offset="60%" stopColor={palette.secondary} />
+                      <stop offset="100%" stopColor={palette.deep} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(212,175,55,0.12)" />
-                  <XAxis dataKey="dept" tick={{ fill: '#A8A396', fontSize: 10 }} />
-                  <YAxis domain={[0, 100]} tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
+                  <XAxis dataKey="dept" tick={{ fill: palette.axis, fontSize: 10 }} />
+                  <YAxis domain={[0, 100]} tick={{ fill: palette.axis, fontSize: 10 }} />
                   <Tooltip />
                   <Bar dataKey="score" name="Eco Score" fill="url(#scoreGoldGrad)" radius={[8, 8, 0, 0]} />
                 </BarChart>

@@ -1212,3 +1212,337 @@ main [class~="bg-white"][class~="rounded-2xl"][class~="border"]:hover {
     border: none !important;
   }
 }
+
+
+/* =========================================================================
+   Dual Theme Engine: Pulse Mode (Midnight Aura) vs Noir Mode (Black & Gold)
+   System Default removed. Only applies when html[data-theme] changes.
+   ========================================================================= */
+:root,
+html[data-theme="pulse"] {
+  --bg-canvas: #05090D;
+  --sidebar-bg: #080E14;
+  --bg-surface: #0B1720;
+  --bg-surface-elevated: #101E28;
+  --bg-surface-subtle: #101E28;
+  --bg-accent-soft: rgba(0, 229, 255, 0.11);
+  --bg-accent-soft-2: rgba(0, 184, 212, 0.18);
+  --accent: #00E5FF;
+  --accent-secondary: #00B8D4;
+  --accent-text: #7EEFFF;
+  --border-subtle: #1B2933;
+  --border-strong: #233847;
+  --border-accent: rgba(0, 229, 255, 0.45);
+  --text-primary: #F4F7FA;
+  --text-secondary: #C5D1DA;
+  --text-muted: #82929E;
+  --text-faint: #677A88;
+  --status-success: #20D6A0;
+  --status-warning: #FFB547;
+  --status-danger: #FF5C6C;
+  --chart-grid: rgba(0, 229, 255, 0.09);
+  --chart-axis: #82929E;
+  --chart-tooltip-bg: #0B1720;
+  --chart-tooltip-border: rgba(0, 229, 255, 0.4);
+  --accent-glow: rgba(0, 229, 255, 0.22);
+}
+
+html[data-theme="noir"] {
+  --bg-canvas: #080A0A;
+  --sidebar-bg: #0B0D0C;
+  --bg-surface: #111414;
+  --bg-surface-elevated: #171A19;
+  --bg-surface-subtle: #1A1D1B;
+  --bg-accent-soft: rgba(212, 175, 55, 0.12);
+  --bg-accent-soft-2: rgba(212, 175, 55, 0.19);
+  --accent: #D4AF37;
+  --accent-secondary: #F2DFA8;
+  --accent-text: #F2DFA8;
+  --border-subtle: rgba(212, 175, 55, 0.16);
+  --border-strong: rgba(212, 175, 55, 0.30);
+  --border-accent: rgba(212, 175, 55, 0.55);
+  --text-primary: #F8F6F0;
+  --text-secondary: #D4CFC0;
+  --text-muted: #9E9B90;
+  --text-faint: #7E7C73;
+  --status-success: #20D6A0;
+  --status-warning: #FFB547;
+  --status-danger: #FF5C6C;
+  --chart-grid: rgba(212, 175, 55, 0.12);
+  --chart-axis: #A8A396;
+  --chart-tooltip-bg: #111414;
+  --chart-tooltip-border: rgba(212, 175, 55, 0.36);
+  --accent-glow: rgba(212, 175, 55, 0.20);
+}
+
+/* Global canvas & backdrop across Pulse Mode */
+html[data-theme="pulse"],
+html[data-theme="pulse"] body,
+html[data-theme="pulse"] #root {
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(0, 229, 255, 0.085), transparent 44%),
+    radial-gradient(ellipse at 92% 16%, rgba(0, 184, 212, 0.065), transparent 38%),
+    #05090D !important;
+  color: #F4F7FA !important;
+}
+
+html[data-theme="pulse"] header {
+  background-color: rgba(8, 14, 20, 0.88) !important;
+  border-color: #1B2933 !important;
+  backdrop-filter: blur(20px) saturate(140%);
+}
+
+html[data-theme="pulse"] aside > div {
+  background: linear-gradient(180deg, #080E14 0%, #05090D 100%) !important;
+  border-color: #1B2933 !important;
+}
+
+/* Surface cards in Pulse Mode */
+html[data-theme="pulse"] [class~="bg-white"],
+html[data-theme="pulse"] [class~="bg-white/95"],
+html[data-theme="pulse"] [class~="bg-white/85"],
+html[data-theme="pulse"] [class~="bg-white/80"],
+html[data-theme="pulse"] .gold-glass-card {
+  background: linear-gradient(145deg, rgba(11, 23, 32, 0.92), rgba(8, 14, 20, 0.95)) !important;
+  border-color: #1B2933 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(0, 229, 255, 0.08),
+    0 12px 34px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-theme="pulse"] .gold-glass-card:hover,
+html[data-theme="pulse"] main [class~="bg-white"][class~="rounded-2xl"][class~="border"]:hover {
+  border-color: rgba(0, 229, 255, 0.42) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(0, 229, 255, 0.16),
+    0 16px 42px rgba(0, 0, 0, 0.55),
+    0 0 26px rgba(0, 229, 255, 0.12) !important;
+}
+
+/* Secondary cards / muted panels inside Pulse Mode */
+html[data-theme="pulse"] .bg-\[\#0B0B14\],
+html[data-theme="pulse"] .bg-\[\#151525\],
+html[data-theme="pulse"] .bg-\[\#1B1B30\],
+html[data-theme="pulse"] .bg-\[\#25253A\],
+html[data-theme="pulse"] .bg-black\/30,
+html[data-theme="pulse"] .bg-black\/35,
+html[data-theme="pulse"] .bg-black\/40 {
+  background-color: #101E28 !important;
+}
+
+html[data-theme="pulse"] .bg-\[\#0B0D0C\] {
+  background-color: #080E14 !important;
+}
+
+html[data-theme="pulse"] .bg-\[\#211A35\],
+html[data-theme="pulse"] .bg-\[\#211A35\]\/45,
+html[data-theme="pulse"] .bg-\[\#211A35\]\/60,
+html[data-theme="pulse"] .bg-\[\#211A35\]\/70,
+html[data-theme="pulse"] .bg-\[\#211A35\]\/85,
+html[data-theme="pulse"] .bg-\[\#2E1F4D\] {
+  background-color: rgba(0, 229, 255, 0.12) !important;
+}
+
+/* Remap gold utilities seamlessly to Midnight Aura Cyan when Pulse Mode is active */
+html[data-theme="pulse"] [class*="bg-[#D4AF37]"]:not([class*="/"]),
+html[data-theme="pulse"] [class*="bg-[#7C3AED]"]:not([class*="/"]),
+html[data-theme="pulse"] [class*="bg-[#6D28D9]"]:not([class*="/"]) {
+  background: linear-gradient(135deg, #00E5FF 0%, #00B8D4 100%) !important;
+  color: #05090D !important;
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.25) !important;
+}
+
+html[data-theme="pulse"] [class*="bg-[#D4AF37]/"] {
+  background-color: rgba(0, 229, 255, 0.12) !important;
+}
+
+html[data-theme="pulse"] [class*="border-[#D4AF37]"],
+html[data-theme="pulse"] [class*="border-[#7C3AED]"],
+html[data-theme="pulse"] [class*="border-[#A78BFA]"],
+html[data-theme="pulse"] [class*="border-[#2E1F4D]"] {
+  border-color: rgba(0, 229, 255, 0.34) !important;
+}
+
+html[data-theme="pulse"] [class*="border-[#29293E]"],
+html[data-theme="pulse"] [class*="border-[#34344A]"],
+html[data-theme="pulse"] [class*="border-[#25253A]"],
+html[data-theme="pulse"] [class*="border-[#47475D]"] {
+  border-color: #1B2933 !important;
+}
+
+html[data-theme="pulse"] [class*="text-[#D4AF37]"],
+html[data-theme="pulse"] [class*="text-[#F2DFA8]"],
+html[data-theme="pulse"] [class*="text-[#7C3AED]"],
+html[data-theme="pulse"] [class*="text-[#6D28D9]"],
+html[data-theme="pulse"] [class*="text-[#C4B5FD]"],
+html[data-theme="pulse"] [class*="text-[#A78BFA]"],
+html[data-theme="pulse"] [class*="text-[#2E1F4D]"] {
+  color: #00E5FF !important;
+}
+
+html[data-theme="pulse"] .text-\[\#F8F6F0\],
+html[data-theme="pulse"] .text-\[\#F8FAFC\] {
+  color: #F4F7FA !important;
+}
+
+html[data-theme="pulse"] .text-\[\#A8A396\],
+html[data-theme="pulse"] .text-\[\#9E9B90\],
+html[data-theme="pulse"] .text-\[\#94A3B8\],
+html[data-theme="pulse"] .text-\[\#8E8B80\],
+html[data-theme="pulse"] .text-\[\#7E7C73\] {
+  color: #82929E !important;
+}
+
+html[data-theme="pulse"] .text-\[\#D4CFC0\],
+html[data-theme="pulse"] .text-\[\#CBD5E1\] {
+  color: #C5D1DA !important;
+}
+
+html[data-theme="pulse"] .bg-\[\#D4AF37\].text-\[\#111414\],
+html[data-theme="pulse"] .bg-\[\#D4AF37\].text-\[\#111414\] *,
+html[data-theme="pulse"] .bg-\[\#7C3AED\].text-white,
+html[data-theme="pulse"] .bg-\[\#7C3AED\].text-white * {
+  color: #05090D !important;
+}
+
+/* Heading gradients match active theme */
+html[data-theme="pulse"] .login-gold-heading,
+html[data-theme="pulse"] .premium-heading {
+  background: linear-gradient(95deg, #F4F7FA 0%, #00E5FF 52%, #00B8D4 100%) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  color: transparent !important;
+}
+
+/* Primary gradient buttons in Pulse Mode */
+html[data-theme="pulse"] .glass-button--tinted {
+  border-color: rgba(0, 229, 255, 0.58) !important;
+  background: linear-gradient(135deg, #00B8D4 0%, #00E5FF 100%) !important;
+  color: #05090D !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 24px rgba(0, 229, 255, 0.25) !important;
+}
+
+html[data-theme="pulse"] .glass-button:hover:not(:disabled) {
+  border-color: rgba(0, 229, 255, 0.65) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 28px rgba(0, 229, 255, 0.18) !important;
+}
+
+/* Login & Welcome pages follow Midnight Aura in Pulse Mode */
+html[data-theme="pulse"] .login-luxury {
+  background: #05090D !important;
+  color: #F4F7FA !important;
+}
+
+html[data-theme="pulse"] .login-campus-art {
+  background:
+    radial-gradient(ellipse at 61% 53%, rgba(0, 229, 255, 0.14), transparent 45%),
+    radial-gradient(ellipse at 10% 10%, rgba(0, 184, 212, 0.10), transparent 34%),
+    linear-gradient(145deg, #05090D 6%, #080E14 54%, #0B1720 100%) !important;
+}
+
+html[data-theme="pulse"] .login-card {
+  border-color: rgba(0, 229, 255, 0.22) !important;
+  background: linear-gradient(145deg, rgba(11, 23, 32, 0.94), rgba(8, 14, 20, 0.96)) !important;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55), 0 0 36px rgba(0, 229, 255, 0.08) !important;
+}
+
+html[data-theme="pulse"] .login-role-card {
+  border-color: #1B2933 !important;
+  background: #101E28 !important;
+}
+
+html[data-theme="pulse"] .login-role-card:has(input:checked) {
+  border-color: #00E5FF !important;
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.14), rgba(0, 184, 212, 0.06)) !important;
+  box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.22), 0 0 24px rgba(0, 229, 255, 0.12) !important;
+}
+
+html[data-theme="pulse"] .login-enter-btn {
+  border-color: rgba(0, 229, 255, 0.72) !important;
+  background: linear-gradient(145deg, rgba(11, 23, 32, 0.90), rgba(5, 9, 13, 0.95)) !important;
+  color: #00E5FF !important;
+  box-shadow:
+    0 0 0 1px rgba(0, 229, 255, 0.18) inset,
+    0 10px 36px rgba(0, 0, 0, 0.55),
+    0 0 32px rgba(0, 229, 255, 0.24) !important;
+}
+
+/* Inputs, Recharts & Scrollbar in Pulse Mode */
+html[data-theme="pulse"] input:not([type="checkbox"]):not([type="range"]),
+html[data-theme="pulse"] select,
+html[data-theme="pulse"] textarea {
+  background-color: #080E14 !important;
+  border-color: #1B2933 !important;
+  color: #F4F7FA !important;
+}
+
+html[data-theme="pulse"] input::placeholder,
+html[data-theme="pulse"] textarea::placeholder {
+  color: #82929E !important;
+}
+
+html[data-theme="pulse"] .recharts-cartesian-grid line {
+  stroke: rgba(0, 229, 255, 0.09) !important;
+}
+
+html[data-theme="pulse"] .recharts-cartesian-axis-line {
+  stroke: #1B2933 !important;
+}
+
+html[data-theme="pulse"] .recharts-cartesian-axis-tick-value,
+html[data-theme="pulse"] .recharts-text {
+  fill: #82929E !important;
+}
+
+html[data-theme="pulse"] .recharts-default-tooltip {
+  background-color: #0B1720 !important;
+  border-color: rgba(0, 229, 255, 0.42) !important;
+  color: #F4F7FA !important;
+}
+
+html[data-theme="pulse"] ::-webkit-scrollbar-thumb,
+html[data-theme="pulse"] .sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(0, 229, 255, 0.26) !important;
+}
+
+/* Status color parity (Success #20D6A0, Warning #FFB547, Danger #FF5C6C) */
+html[data-theme="pulse"] .text-emerald-300,
+html[data-theme="pulse"] .text-emerald-400,
+html[data-theme="pulse"] .text-emerald-500 {
+  color: #20D6A0 !important;
+}
+
+html[data-theme="pulse"] .text-amber-300,
+html[data-theme="pulse"] .text-amber-400,
+html[data-theme="pulse"] .text-amber-700,
+html[data-theme="pulse"] .text-amber-800 {
+  color: #FFB547 !important;
+}
+
+html[data-theme="pulse"] .text-rose-300,
+html[data-theme="pulse"] .text-rose-400,
+html[data-theme="pulse"] .text-rose-700,
+html[data-theme="pulse"] .text-rose-800 {
+  color: #FF5C6C !important;
+}
+
+html[data-theme="pulse"] .from-\[\#D4AF37\],
+html[data-theme="pulse"] .via-\[\#D4AF37\],
+html[data-theme="pulse"] .to-\[\#A77C16\],
+html[data-theme="pulse"] .to-\[\#F2DFA8\] {
+  --tw-gradient-from: #00E5FF !important;
+  --tw-gradient-via: #00E5FF !important;
+  --tw-gradient-to: #00B8D4 !important;
+}
+
+html[data-theme="pulse"] .bg-gradient-to-br.from-\[\#D4AF37\].to-\[\#A77C16\] {
+  color: #05090D !important;
+}
+
+/* Active sidebar NavLink crisp text in Pulse Mode */
+html[data-theme="pulse"] aside nav a[aria-current="page"] {
+  border-color: rgba(0, 229, 255, 0.45) !important;
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.18), rgba(0, 184, 212, 0.05)) !important;
+  color: #F4F7FA !important;
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.14) !important;
+}

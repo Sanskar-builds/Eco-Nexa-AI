@@ -25,7 +25,6 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useTheme } from '../context/ThemeContext.jsx';
 import { canAccessRoute } from '../lib/roles.js';
 
 const COMMAND_ITEMS = [
@@ -60,7 +59,6 @@ export function CommandPalette({ open, onClose }) {
   const listRef = useRef(null);
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
 
   // Filter items strictly by logged-in role permissions + theme action
   const availableItems = useMemo(() => {
@@ -72,14 +70,14 @@ export function CommandPalette({ open, onClose }) {
       {
         id: 'action-theme',
         group: 'Preferences',
-        label: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
-        hint: 'Toggle interface theme',
-        icon: isDark ? Sun : Moon,
-        keywords: 'theme dark light mode appearance',
-        action: () => toggleTheme(),
+        label: 'Appearance (Pulse Mode / Noir Mode)',
+        hint: 'Preview and apply theme in Settings',
+        route: '/settings',
+        icon: Sparkles,
+        keywords: 'theme pulse mode noir mode midnight aura appearance settings',
       },
     ];
-  }, [user?.role, isDark, toggleTheme]);
+  }, [user?.role]);
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
