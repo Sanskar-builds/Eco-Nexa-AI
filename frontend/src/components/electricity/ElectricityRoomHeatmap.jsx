@@ -43,19 +43,61 @@ import { Badge } from '../ui/Badge.jsx';
 import { Modal } from '../ui/Modal.jsx';
 import { EmptyState } from '../ui/EmptyState.jsx';
 import { GlassDateReelField } from '../liquid-glass.jsx';
+import { Room3DCard, AnimatedKwhValue } from './Room3DCard.jsx';
 import { cn } from '../../lib/utils.js';
+
+function getRoomEnergyTheme(ratio) {
+  if (ratio >= 1.25) {
+    return {
+      borderColor: 'rgba(251, 113, 133, 0.56)',
+      barGradient: 'linear-gradient(90deg, #9F1239, #E11D48, #FB7185)',
+      accentText: '#FDA4AF',
+      dotClass: 'bg-rose-400 elec-alert-dot',
+      glow: '0 0 12px rgba(251, 113, 133, 0.34)',
+      statusLabel: 'Critical',
+    };
+  }
+  if (ratio >= 1.12) {
+    return {
+      borderColor: 'rgba(249, 115, 22, 0.48)',
+      barGradient: 'linear-gradient(90deg, #9A3412, #F97316, #FDBA74)',
+      accentText: '#FDBA74',
+      dotClass: 'bg-orange-400',
+      glow: '0 0 10px rgba(249, 115, 22, 0.28)',
+      statusLabel: 'High',
+    };
+  }
+  if (ratio >= 0.95) {
+    return {
+      borderColor: 'rgba(231, 191, 121, 0.44)',
+      barGradient: 'linear-gradient(90deg, #A16207, #D4AF37, #F2DFA8)',
+      accentText: '#F2DFA8',
+      dotClass: 'bg-amber-300',
+      glow: '0 0 10px rgba(212, 175, 55, 0.24)',
+      statusLabel: 'Elevated',
+    };
+  }
+  return {
+    borderColor: 'rgba(32, 214, 160, 0.36)',
+    barGradient: 'linear-gradient(90deg, #047857, #10B981, #5EEAD4)',
+    accentText: '#5CF2C4',
+    dotClass: 'bg-emerald-400',
+    glow: '0 0 10px rgba(32, 214, 160, 0.24)',
+    statusLabel: 'Normal',
+  };
+}
 
 function FanCountRow({ fans }) {
   const total = Number(fans?.total ?? 0);
   const on = Math.max(0, Math.min(total, Number(fans?.on ?? 0)));
   const off = Math.max(0, total - on);
   return (
-    <div className="mt-2.5 pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
-      <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/35 bg-emerald-500/12 px-2 py-0.5 text-[#20D6A0] tabular-nums">
+    <div className="mt-3 pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
+      <span className="elec-fan-badge--on inline-flex items-center gap-1 rounded-lg px-2 py-0.5 tabular-nums">
         <Fan className="w-3 h-3 shrink-0" aria-hidden="true" />
         Fans ON: {on}
       </span>
-      <span className="inline-flex items-center gap-1 rounded-lg border border-white/12 bg-black/35 px-2 py-0.5 text-[#94A3B8] tabular-nums">
+      <span className="elec-fan-badge--off inline-flex items-center gap-1 rounded-lg px-2 py-0.5 tabular-nums">
         Fans OFF: {off}
       </span>
     </div>
@@ -324,34 +366,53 @@ export function ElectricityRoomHeatmap() {
         </span>
       </div>
 
-      {/* High-Consumption Rooms Alert Strip */}
+      {/* Floating 3D High-Consumption Rooms Alert Strip */}
       {highRooms.length > 0 && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-3.5 space-y-2">
+        <div
+          className="relative overflow-hidden rounded-2xl border p-4 space-y-3 backdrop-blur-xl"
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(64, 12, 26, 0.72), rgba(20, 11, 20, 0.88))',
+            borderColor: 'rgba(251, 113, 133, 0.42)',
+            boxShadow:
+              '0 14px 30px rgba(0, 0, 0, 0.48), 0 0 22px rgba(251, 113, 133, 0.12), inset 0 1px 0 rgba(254, 205, 211, 0.16)',
+          }}
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-800">
-              <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 text-xs font-bold text-rose-100">
+              <span className="w-2 h-2 rounded-full bg-rose-400 elec-alert-dot shrink-0" aria-hidden="true" />
+              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-300" aria-hidden="true" />
               High-Consumption Hotspots ({highRooms.length})
             </span>
-            <span className="text-[11px] text-rose-300">Click any hotspot to inspect room consumption &amp; fan counts</span>
+            <span className="text-[11px] text-rose-200/80">
+              Click any floating alert to inspect room consumption &amp; fan counts
+            </span>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2.5">
             {highRooms.map((r) => {
               const ratio = viewMode === 'daily' ? r.daily_ratio : r.monthly_ratio;
               const pct = Math.round(ratio * 100);
               const val = viewMode === 'daily' ? r.daily_kwh : r.monthly_kwh;
+              const isCritical = ratio >= 1.25;
               return (
                 <button
                   key={r.id}
                   type="button"
                   onClick={() => setSelectedRoomId(r.id)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#F8FAFC] hover:border-rose-400 hover:shadow-sm transition-all"
+                  className={cn(
+                    'elec-hotspot-badge inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold text-[#FAF7F0] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300/70',
+                    isCritical && 'elec-hotspot-badge--critical'
+                  )}
                 >
-                  <span className="w-2 h-2 rounded-full bg-rose-500 animate-eco-pulse shrink-0" />
+                  <span className="w-2 h-2 rounded-full bg-rose-400 elec-alert-dot shrink-0" aria-hidden="true" />
                   <span>
                     {r.department_code} · {r.room_number}
                   </span>
-                  <span className="tabular-nums font-bold text-rose-700">
-                    {formatNumber(val, viewMode === 'daily' ? 1 : 0)} kWh ({pct}%)
+                  <span className="tabular-nums font-extrabold text-rose-200">
+                    {formatNumber(val, viewMode === 'daily' ? 1 : 0)} kWh
+                  </span>
+                  <span className="rounded-md bg-rose-500/25 border border-rose-300/35 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-rose-100">
+                    {pct}%
                   </span>
                 </button>
               );
@@ -403,61 +464,78 @@ export function ElectricityRoomHeatmap() {
                   </div>
                 </div>
 
-                {/* Responsive grid of room heatmap tiles */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {/* Responsive 3D stage grid of room heatmap glass panels */}
+                <div className="elec-3d-stage grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                   {dept.rooms.map((room) => {
                     const value = viewMode === 'daily' ? room.daily_kwh : room.monthly_kwh;
                     const baseline =
                       viewMode === 'daily' ? room.daily_baseline_kwh : room.monthly_baseline_kwh;
                     const ratio = viewMode === 'daily' ? room.daily_ratio : room.monthly_ratio;
                     const pct = Math.round(ratio * 100);
-                    const lvl = getIntensityLevel(ratio);
-                    const tileStyle = lvl.darkStyle;
+                    const energyTheme = getRoomEnergyTheme(ratio);
+                    const fillWidth = Math.max(8, Math.min(100, (ratio / 1.4) * 100));
 
                     return (
-                      <button
+                      <Room3DCard
                         key={room.id}
+                        as="button"
                         type="button"
+                        selected={selectedRoomId === room.id}
                         onClick={() => setSelectedRoomId(room.id)}
-                        style={tileStyle}
-                        className="group text-left rounded-2xl border p-3.5 transition-all hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(0,0,0,0.45),0_0_20px_rgba(0,229,255,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF]"
+                        style={{ borderColor: energyTheme.borderColor }}
+                        className="group text-left rounded-2xl border p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-xs font-extrabold tracking-tight truncate">
+                            <p className="text-xs font-extrabold tracking-tight text-[#FAF7F0] truncate">
                               {room.room_number}
                             </p>
-                            <p className="text-[10.5px] opacity-80 truncate">
+                            <p className="text-[10.5px] text-[#9EA6B2] truncate mt-0.5">
                               Floor {room.floor} · {room.room_type}
                             </p>
                           </div>
-                          {ratio >= 1.25 ? (
-                            <span
-                              className="w-2.5 h-2.5 rounded-full bg-rose-600 animate-eco-pulse shrink-0 mt-0.5"
-                              title="Critical consumption spike"
-                            />
-                          ) : (
-                            <span className="text-[10.5px] font-bold tabular-nums opacity-85 shrink-0">
-                              {pct}%
-                            </span>
-                          )}
+                          <span
+                            className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-black/45 px-2 py-0.5 text-[10px] font-bold tabular-nums shrink-0"
+                            style={{ color: energyTheme.accentText }}
+                          >
+                            <span className={cn('w-1.5 h-1.5 rounded-full shrink-0', energyTheme.dotClass)} aria-hidden="true" />
+                            {pct}%
+                          </span>
                         </div>
 
-                        <div className="mt-2.5 flex items-baseline gap-1">
-                          <span className="text-xl font-extrabold tabular-nums">
-                            {formatNumber(value, viewMode === 'daily' ? 1 : 0)}
-                          </span>
-                          <span className="text-[10.5px] font-semibold opacity-75">
+                        <div className="mt-3 flex items-baseline gap-1">
+                          <AnimatedKwhValue
+                            value={value}
+                            decimals={viewMode === 'daily' ? 1 : 0}
+                            className="text-[22px] font-extrabold tracking-tight text-white leading-none"
+                          />
+                          <span className="text-[10.5px] font-semibold text-[#C8CCD4]">
                             kWh/{viewMode === 'daily' ? 'day' : 'mo'}
                           </span>
                         </div>
-                        <p className="text-[10px] opacity-75 tabular-nums mt-0.5">
-                          Baseline: {formatNumber(baseline, viewMode === 'daily' ? 1 : 0)} kWh · {pct}%
+
+                        {/* 3D Luminous Energy-Flow Consumption Bar */}
+                        <div className="elec-energy-bar-track h-1.5 w-full mt-2.5">
+                          <div
+                            className="elec-energy-bar-fill"
+                            style={{
+                              width: `${fillWidth}%`,
+                              background: energyTheme.barGradient,
+                              boxShadow: energyTheme.glow,
+                            }}
+                          />
+                        </div>
+
+                        <p className="text-[10px] text-[#9BA3AE] tabular-nums mt-1.5 flex items-center justify-between gap-2">
+                          <span>Baseline: {formatNumber(baseline, viewMode === 'daily' ? 1 : 0)} kWh</span>
+                          <span style={{ color: energyTheme.accentText }} className="font-semibold">
+                            {energyTheme.statusLabel}
+                          </span>
                         </p>
 
-                        {/* Read-only Fan ON / OFF counts from monitoring data */}
+                        {/* Dimensional glass Fan ON / OFF counts */}
                         <FanCountRow fans={room.devices?.fans} />
-                      </button>
+                      </Room3DCard>
                     );
                   })}
                 </div>
@@ -560,8 +638,8 @@ export function ElectricityRoomHeatmap() {
             </div>
 
             {selectedRoom.alert_message && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3 text-xs text-rose-800 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <div className="rounded-xl border border-rose-400/45 bg-rose-950/60 p-3 text-xs text-rose-100 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-300" />
                 <span>{selectedRoom.alert_message}</span>
               </div>
             )}
