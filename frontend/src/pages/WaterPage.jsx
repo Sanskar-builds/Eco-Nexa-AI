@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
+import { GlassActionButton } from '../components/liquid-glass.jsx';
 import {
   Droplets,
   Plus,
@@ -211,6 +212,8 @@ export function WaterPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    const formElement = e.currentTarget?.tagName === 'FORM' ? e.currentTarget : e.currentTarget?.form;
+    if (formElement && !formElement.reportValidity()) return false;
     setSubmitting(true);
     try {
       await api.addWater({
@@ -224,8 +227,10 @@ export function WaterPage() {
       setModalOpen(false);
       setForm({ department_id: '1', tank_name: '', tank_level_percent: '75', liters_consumed: '', liters_wasted: '100' });
       triggerRefresh();
+      return true;
     } catch (err) {
       pushToast('Save Failed', err.message, 'danger');
+      return false;
     } finally {
       setSubmitting(false);
     }
@@ -609,9 +614,16 @@ export function WaterPage() {
             <button type="button" onClick={() => setModalOpen(false)} className={secondaryBtnClass}>
               Cancel
             </button>
-            <button type="submit" disabled={submitting} className={primaryBtnClass}>
-              {submitting ? 'Saving...' : 'Save Reading'}
-            </button>
+            <GlassActionButton
+              type="button"
+              disabled={submitting}
+              onAction={handleSubmit}
+              pendingLabel="Saving"
+              successLabel="Reading saved"
+              errorLabel="Save failed · Retry"
+              sweep={{ from: 'center' }}
+              className={primaryBtnClass}
+            >Save Reading</GlassActionButton>
           </div>
         </form>
       </Modal>

@@ -123,7 +123,7 @@ export function WelcomePage() {
     if (carouselPaused || reducedMotion) return undefined;
     const timer = window.setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 5500);
+    }, 4500);
     return () => window.clearInterval(timer);
   }, [carouselPaused, reducedMotion]);
 

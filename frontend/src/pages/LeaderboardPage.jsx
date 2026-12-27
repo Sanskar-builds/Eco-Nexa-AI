@@ -57,6 +57,7 @@ import {
 import { ChampionSpotlight } from '../components/leaderboard/ChampionSpotlight.jsx';
 import { CsitComparisonPanel } from '../components/leaderboard/CsitComparisonPanel.jsx';
 import { CertificatesRewardsPanel } from '../components/leaderboard/CertificatesRewardsPanel.jsx';
+import { GlassDateReelField, toLocalMonthString } from '../components/liquid-glass.jsx';
 import { cn } from '../lib/utils.js';
 
 const TABS = [
@@ -818,12 +819,32 @@ export function LeaderboardPage() {
             </FormField>
           </div>
           <FormField label="Month" required>
-            <input
-              type="month"
+            <GlassDateReelField
+              label="Ranking month"
+              mode="month"
               value={form.month}
-              onChange={(e) => setForm({ ...form, month: e.target.value })}
-              className={inputClass}
-              required
+              onChange={(val) => setForm({ ...form, month: val })}
+              presets={[
+                { label: 'This Month', value: toLocalMonthString(new Date()), variant: 'orange' },
+                {
+                  label: 'Last Month',
+                  value: (() => {
+                    const d = new Date();
+                    d.setMonth(d.getMonth() - 1);
+                    return toLocalMonthString(d);
+                  })(),
+                  variant: 'liquid',
+                },
+                {
+                  label: 'Next Month',
+                  value: (() => {
+                    const d = new Date();
+                    d.setMonth(d.getMonth() + 1);
+                    return toLocalMonthString(d);
+                  })(),
+                  variant: 'purple',
+                },
+              ]}
             />
           </FormField>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
+import { GlassActionButton } from '../components/liquid-glass.jsx';
 import {
   Zap,
   Plus,
@@ -32,6 +33,7 @@ import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
 import { ElectricityRoomHeatmap } from '../components/electricity/ElectricityRoomHeatmap.jsx';
+import { GlassDateReelField, toLocalMonthString } from '../components/liquid-glass.jsx';
 import { BASE_ROOM_SENSORS } from '../data/electricityHeatmapData.js';
 import {
   EmptyState,
@@ -241,6 +243,8 @@ export function ElectricityPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    const formElement = e.currentTarget?.tagName === 'FORM' ? e.currentTarget : e.currentTarget?.form;
+    if (formElement && !formElement.reportValidity()) return false;
     setSubmitting(true);
     try {
       await api.addElectricity({
@@ -254,8 +258,10 @@ export function ElectricityPage() {
       setModalOpen(false);
       setForm({ department_id: '1', room_number: '', month: '2026-12', kwh_used: '', baseline_kwh: '1800' });
       triggerRefresh();
+      return true;
     } catch (err) {
       pushToast('Save Failed', err.message, 'danger');
+      return false;
     } finally {
       setSubmitting(false);
     }
@@ -702,12 +708,32 @@ export function ElectricityPage() {
               />
             </FormField>
             <FormField label="Month" required>
-              <input
-                type="month"
+              <GlassDateReelField
+                label="Billing month"
+                mode="month"
                 value={form.month}
-                onChange={(e) => setForm({ ...form, month: e.target.value })}
-                className={inputClass}
-                required
+                onChange={(val) => setForm({ ...form, month: val })}
+                presets={[
+                  { label: 'This Month', value: toLocalMonthString(new Date()), variant: 'orange' },
+                  {
+                    label: 'Last Month',
+                    value: (() => {
+                      const d = new Date();
+                      d.setMonth(d.getMonth() - 1);
+                      return toLocalMonthString(d);
+                    })(),
+                    variant: 'liquid',
+                  },
+                  {
+                    label: 'Next Month',
+                    value: (() => {
+                      const d = new Date();
+                      d.setMonth(d.getMonth() + 1);
+                      return toLocalMonthString(d);
+                    })(),
+                    variant: 'purple',
+                  },
+                ]}
               />
             </FormField>
           </div>
@@ -741,9 +767,16 @@ export function ElectricityPage() {
             <button type="button" onClick={() => setModalOpen(false)} className={secondaryBtnClass}>
               Cancel
             </button>
-            <button type="submit" disabled={submitting} className={primaryBtnClass}>
-              {submitting ? 'Saving...' : 'Save Reading'}
-            </button>
+            <GlassActionButton
+              type="button"
+              disabled={submitting}
+              onAction={handleSubmit}
+              pendingLabel="Saving"
+              successLabel="Reading saved"
+              errorLabel="Save failed · Retry"
+              sweep={{ from: 'center' }}
+              className={primaryBtnClass}
+            >Save Reading</GlassActionButton>
           </div>
         </form>
       </Modal>

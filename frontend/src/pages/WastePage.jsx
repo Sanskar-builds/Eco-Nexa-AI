@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
+import { GlassActionButton } from '../components/liquid-glass.jsx';
 import {
   Recycle,
   Plus,
@@ -57,6 +58,7 @@ import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
 import { SmartBinCard } from '../components/waste/SmartBinCard.jsx';
+import { SchedulePickupModal } from '../components/waste/SchedulePickupModal.jsx';
 import {
   EmptyState,
   FormField,
@@ -117,6 +119,7 @@ export function WastePage() {
 
   // Log waste modal
   const [modalOpen, setModalOpen] = useState(false);
+  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     department_id: '1',
@@ -334,6 +337,8 @@ export function WastePage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    const formElement = e.currentTarget?.tagName === 'FORM' ? e.currentTarget : e.currentTarget?.form;
+    if (formElement && !formElement.reportValidity()) return false;
     setSubmitting(true);
     try {
       await api.addWaste({
@@ -347,8 +352,10 @@ export function WastePage() {
       setModalOpen(false);
       setForm({ department_id: '1', wet_waste_kg: '', dry_waste_kg: '', recyclable_kg: '', notes: '' });
       triggerRefresh();
+      return true;
     } catch (err) {
       pushToast('Save Failed', err.message, 'danger');
+      return false;
     } finally {
       setSubmitting(false);
     }
@@ -714,7 +721,19 @@ export function WastePage() {
             subtitle="Daily pickup rounds (Simulated)"
             icon={CalendarClock}
             iconTone="sky"
-            action={<Badge tone="amber">Simulated</Badge>}
+            action={
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setScheduleModalOpen(true)}
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--accent)]/45 bg-[var(--bg-accent-soft)] px-2.5 py-1 text-[10.5px] font-bold text-[var(--accent)] hover:brightness-110 transition cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" aria-hidden="true" />
+                  Schedule
+                </button>
+                <Badge tone="amber">Simulated</Badge>
+              </div>
+            }
           />
           <div className="space-y-2.5 flex-1 overflow-y-auto pr-0.5">
             {schedule.map((slot) => (
@@ -1013,10 +1032,32 @@ export function WastePage() {
 
           <div className="flex items-center justify-end gap-2.5 pt-2">
             <button type="button" onClick={() => setModalOpen(false)} className={secondaryBtnClass}>Cancel</button>
-            <button type="submit" disabled={submitting} className={primaryBtnClass}>{submitting ? 'Saving...' : 'Save Waste Log'}</button>
+            <GlassActionButton
+              type="button"
+              disabled={submitting}
+              onAction={handleSubmit}
+              pendingLabel="Saving"
+              successLabel="Waste log saved"
+              errorLabel="Save failed · Retry"
+              sweep={{ from: 'center' }}
+              className={primaryBtnClass}
+            >Save Waste Log</GlassActionButton>
           </div>
         </form>
       </Modal>
+
+      <SchedulePickupModal
+        open={scheduleModalOpen}
+        onClose={() => setScheduleModalOpen(false)}
+        onSchedule={(slot) => {
+          setSchedule((prev) => [slot, ...prev]);
+          pushToast(
+            'Pickup Scheduled (SIM)',
+            `${slot.route} scheduled for ${slot.time}.`,
+            'success'
+          );
+        }}
+      />
     </div>
   );
 }

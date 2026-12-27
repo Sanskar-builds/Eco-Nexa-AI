@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, Download, FileSpreadsheet, FileText, LoaderC
 import { api } from '../lib/api.js';
 import { canAccessRoute } from '../lib/roles.js';
 import { Modal } from './ui/Modal.jsx';
+import { GlassDateReelField, toLocalDateString } from './liquid-glass.jsx';
 import { inputClass, primaryBtnClass, secondaryBtnClass } from './ui/EmptyState.jsx';
 import { buildExportRows, createCsv, createExcelXml, createSummaryPdf, downloadBlob, exportResourcesFor } from '../lib/exports.js';
 
@@ -13,13 +14,22 @@ const RESOURCE_OPTIONS = [
 ];
 
 function todayInputDate() {
-  return new Date().toISOString().slice(0, 10);
+  return toLocalDateString(new Date());
+}
+
+function offsetDate(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return toLocalDateString(date);
+}
+
+function firstOfMonthDate() {
+  const date = new Date();
+  return toLocalDateString(new Date(date.getFullYear(), date.getMonth(), 1));
 }
 
 function defaultStartDate() {
-  const date = new Date();
-  date.setDate(date.getDate() - 29);
-  return date.toISOString().slice(0, 10);
+  return offsetDate(-29);
 }
 
 function cleanFilename(value) {
@@ -156,14 +166,40 @@ export function ExportDownloadModal({ open, onClose, departments = [], user }) {
               {departments.map((item) => <option key={item.id} value={item.id}>{item.code} — {item.name}</option>)}
             </select>
           </label>
-          <label className="block text-xs font-semibold text-[#E2E8F0]">
-            From date
-            <input type="date" value={startDate} max={endDate} onChange={(event) => setStartDate(event.target.value)} className={`${inputClass} mt-1.5`} disabled={busy} />
-          </label>
-          <label className="block text-xs font-semibold text-[#E2E8F0]">
-            To date
-            <input type="date" value={endDate} min={startDate} max={todayInputDate()} onChange={(event) => setEndDate(event.target.value)} className={`${inputClass} mt-1.5`} disabled={busy} />
-          </label>
+          <div className="block text-xs font-semibold text-[#E2E8F0]">
+            <span className="block mb-1.5">From date</span>
+            <GlassDateReelField
+              label="From date"
+              mode="date"
+              value={startDate}
+              max={endDate}
+              disabled={busy}
+              onChange={(val) => setStartDate(val)}
+              presets={[
+                { label: '7 days ago', value: offsetDate(-6), variant: 'orange' },
+                { label: '30 days ago', value: offsetDate(-29), variant: 'liquid' },
+                { label: '1st of month', value: firstOfMonthDate(), variant: 'purple' },
+              ]}
+            />
+          </div>
+          <div className="block text-xs font-semibold text-[#E2E8F0]">
+            <span className="block mb-1.5">To date</span>
+            <GlassDateReelField
+              label="To date"
+              mode="date"
+              align="right"
+              value={endDate}
+              min={startDate}
+              max={todayInputDate()}
+              disabled={busy}
+              onChange={(val) => setEndDate(val)}
+              presets={[
+                { label: 'Today', value: todayInputDate(), variant: 'orange' },
+                { label: 'Yesterday', value: offsetDate(-1), variant: 'liquid' },
+                { label: '7 days ago', value: offsetDate(-6), variant: 'purple' },
+              ]}
+            />
+          </div>
         </div>
 
         <div className="rounded-xl border border-[#34344A] bg-[#151525] p-3.5">

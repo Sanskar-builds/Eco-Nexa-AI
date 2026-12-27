@@ -543,7 +543,7 @@ export function Layout({ children }) {
               pendingLabel="Refreshing"
               successLabel="Updated"
               errorLabel="Retry refresh"
-              sweep={{ from: 'center', colors: ['#7d5b10', '#d4af37', '#f2dfa8', '#fff5d6'] }}
+              sweep={{ from: 'center' }}
               className="px-2 sm:px-2.5 py-2 text-xs font-semibold text-[#F2DFA8]"
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />

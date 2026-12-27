@@ -96,6 +96,7 @@ export function AiMonthlyReportPanel({
   const [selectedDeptMetric, setSelectedDeptMetric] = useState('electricity');
   const [selectedYear, selectedMonth] = String(month || '2026-12').split('-');
   const csvUrl = api.exportReportCsvUrl(month);
+  const fullReportUrl = api.fullReportUrl(month);
 
   const monthLabel =
     MONTH_OPTIONS.find((m) => m.value === selectedMonth)?.label || selectedMonth;
@@ -251,7 +252,7 @@ export function AiMonthlyReportPanel({
               Print Report
             </button>
             <a
-              href={`/api/ai/report/full?format=html&month=${encodeURIComponent(month)}`}
+              href={fullReportUrl}
               target="_blank"
               rel="noreferrer"
               className={primaryBtnClass}
