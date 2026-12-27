@@ -254,18 +254,12 @@ export function WelcomePage() {
 
         {/* Welcome-to-login transition; credentials and role checks stay on LoginPage. */}
         <div className="mt-9 w-full max-w-sm sm:mt-10">
-          <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[.34em] text-[#F2DFA8] sm:text-xs">
-            PLEASE WELCOME
-          </h2>
           <GlassSlideToConfirm
-            label="SLIDE TO ENTER"
-            pendingLabel="Opening dashboard access…"
-            confirmedLabel="Welcome"
-            errorLabel="Please try again"
+            label="Continue to admin sign-in"
+            displayLabel="✨ PLEASE WELCOME ✨"
             onConfirm={() => navigate('/login')}
             className="w-full"
           />
-          <p className="mt-2 text-[10px] tracking-wide text-white/45">Slide to continue to secure admin sign-in</p>
         </div>
       </section>
 

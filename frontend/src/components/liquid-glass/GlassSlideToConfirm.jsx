@@ -5,10 +5,8 @@ import { cn } from '../../lib/utils.js';
 
 /** Accessible glass slider with an async-safe, one-shot completion callback. */
 export function GlassSlideToConfirm({
-  label = 'Slide to confirm',
-  pendingLabel = 'Opening…',
-  confirmedLabel = 'Confirmed',
-  errorLabel = 'Try again',
+  label = 'Continue',
+  displayLabel,
   onConfirm,
   disabled = false,
   className,
@@ -47,21 +45,26 @@ export function GlassSlideToConfirm({
   };
 
   const confirmed = phase === 'success';
-  const visibleLabel = phase === 'pending' ? pendingLabel
-    : confirmed ? confirmedLabel
-      : phase === 'error' ? errorLabel : label;
+  const statusMessage = phase === 'pending' ? 'Opening the next screen.'
+    : confirmed ? 'The next screen opened.'
+      : phase === 'error' ? 'The transition failed. You can try again.' : '';
 
   return (
     <div className={cn('glass-slide relative isolate flex h-14 items-center overflow-hidden rounded-2xl border', phase === 'success' && 'glass-slide--success', disabled && 'opacity-55', className)}>
       <motion.span aria-hidden="true" className="glass-slide__fill pointer-events-none absolute inset-y-0 left-0" animate={{ width: `${value}%` }} transition={{ type: 'spring', stiffness: 420, damping: 36 }} />
       <motion.span
         aria-hidden="true"
-        className="glass-slide__thumb pointer-events-none absolute top-1/2 z-10 flex size-11 items-center justify-center rounded-xl"
+        className="glass-slide__thumb pointer-events-none absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-xl"
         animate={{ left: `clamp(4px, ${value}%, calc(100% - 48px))` }}
         transition={{ type: 'spring', stiffness: 520, damping: 38, mass: 0.6 }}
       >
         {confirmed ? <Check size={17} strokeWidth={2.5} /> : <ChevronRight size={17} strokeWidth={2.2} />}
       </motion.span>
+      {displayLabel && (
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center px-14 text-center font-serif text-[11px] font-semibold tracking-[.24em] text-[#F2DFA8] drop-shadow-[0_1px_8px_rgba(212,175,55,0.3)] sm:text-xs">
+          {displayLabel}
+        </span>
+      )}
       {phase === 'success' && (
         <motion.span
           aria-hidden="true"
@@ -71,13 +74,10 @@ export function GlassSlideToConfirm({
           transition={{ duration: 0.5, ease: 'easeOut' }}
         />
       )}
-      <span id={id} aria-live="polite" className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center gap-2 pl-12 pr-3 text-center text-[11px] font-bold tracking-[.22em] text-[var(--text-secondary)] sm:text-xs">
-        {confirmed ? <Check size={15} aria-hidden="true" /> : <ChevronRight size={15} aria-hidden="true" />}
-        {visibleLabel}
-      </span>
+      <span id={id} aria-live="polite" className="sr-only">{statusMessage}</span>
       <input
         aria-label={label}
-        aria-valuetext={confirmed ? confirmedLabel : phase === 'pending' ? pendingLabel : `${value}%`}
+        aria-valuetext={statusMessage || `${value}%`}
         aria-describedby={id}
         aria-valuenow={value}
         className="glass-slide__range absolute inset-0 z-20 m-0 h-full w-full cursor-ew-resize opacity-0 disabled:cursor-not-allowed"
