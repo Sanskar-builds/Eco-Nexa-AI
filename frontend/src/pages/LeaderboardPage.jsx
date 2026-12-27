@@ -105,6 +105,12 @@ export function LeaderboardPage() {
     action_bonus: '5',
   });
 
+  useEffect(() => {
+    if (isDepartmentMode && tab !== 'departments') {
+      setTab('departments');
+    }
+  }, [isDepartmentMode, tab]);
+
   const loadData = useCallback(() => {
     if (isDepartmentMode) {
       setLoading(departmentLoading);
@@ -285,7 +291,7 @@ export function LeaderboardPage() {
       <Card padding="p-4" className="no-print">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Leaderboard sections">
-            {TABS.map((t) => {
+            {TABS.filter((t) => !isDepartmentMode || t.id === 'departments').map((t) => {
               const Icon = t.icon;
               const active = tab === t.id;
               return (
@@ -310,6 +316,7 @@ export function LeaderboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {!isDepartmentMode && (
             <div
               className="inline-flex rounded-xl border border-[#34344A] bg-[#0B0B14] p-0.5"
               role="group"
@@ -340,6 +347,7 @@ export function LeaderboardPage() {
                 Weekly (Demo)
               </button>
             </div>
+            )}
 
             {!isWeeklyDemo && (
               <select

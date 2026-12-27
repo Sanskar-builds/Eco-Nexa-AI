@@ -636,9 +636,11 @@ export async function getDepartmentDashboardBundle({ department_id, week_start, 
       const energyScore = Math.max(40, Math.min(100, 100 - (d.kwh / Math.max(1, d.submissions)) / 60));
       const totalScore = +((recyclePct * 0.4 + waterEff * 0.3 + energyScore * 0.3)).toFixed(1);
       return {
+        id: d.department_id,
         department_id: d.department_id,
         department_name: d.department_name,
         department_code: d.department_code,
+        electricity_score: +energyScore.toFixed(1),
         energy_score: +energyScore.toFixed(1),
         water_score: +waterEff.toFixed(1),
         waste_score: +recyclePct.toFixed(1),

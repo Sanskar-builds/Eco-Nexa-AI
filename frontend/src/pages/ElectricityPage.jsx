@@ -214,17 +214,16 @@ export function ElectricityPage() {
         .map(([, val]) => val);
     }
 
-    // For Weekly & Daily views: derive day-wise breakdown from active department's rooms
-    // (Simulated sensor baseline when backend /api/electricity only stores monthly totals)
-    const deptRooms = BASE_ROOM_SENSORS.filter((r) => r.department_code === activeBranch);
+    // In Department Mode, use strictly submitted department records (no DummySensor BASE_ROOM_SENSORS)
+    const deptRooms = isDepartmentMode ? [] : BASE_ROOM_SENSORS.filter((r) => r.department_code === activeBranch);
     const baseDailyTotal =
       deptRooms.length > 0
         ? deptRooms.reduce((sum, r) => sum + Number(r.daily_kwh || 0), 0)
-        : activeBranchRecords.reduce((sum, r) => sum + Number(r.kwh_used || 0), 0) / 30;
+        : activeBranchRecords.reduce((sum, r) => sum + Number(r.kwh_used || 0), 0) / 7;
     const baseDailyRef =
       deptRooms.length > 0
         ? deptRooms.reduce((sum, r) => sum + Number(r.daily_baseline_kwh || 0), 0)
-        : activeBranchRecords.reduce((sum, r) => sum + Number(r.baseline_kwh || 0), 0) / 30;
+        : activeBranchRecords.reduce((sum, r) => sum + Number(r.baseline_kwh || 0), 0) / 7;
 
     if (timeView === 'weekly') {
       return WEEK_DAYS.map((day) => ({
@@ -349,8 +348,8 @@ export function ElectricityPage() {
         />
       </div>
 
-      {/* Live Backend Socket.IO Appliance Stream (electricity-live-data every 10s) */}
-      {liveElectricityRooms.length > 0 && (
+      {/* Live Backend Socket.IO Appliance Stream (electricity-live-data every 10s) — DummySensor mode only */}
+      {!isDepartmentMode && liveElectricityRooms.length > 0 && (
         <Card>
           <CardHeader
             title="Live Classroom Appliances (Socket.IO Stream)"

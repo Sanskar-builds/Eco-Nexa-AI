@@ -124,6 +124,35 @@ export function AiPage() {
   }, [reviewedMap]);
 
   const fetchSuggestions = useCallback(() => {
+    if (isDepartmentMode) {
+      setLoadingSuggestions(departmentLoading);
+      setSuggestionsError('');
+      const ov = departmentDashboard?.overview;
+      if (!departmentDashboard?.hasData || !ov) {
+        setSuggestionsData(null);
+        return;
+      }
+      const recs = [];
+      if ((ov.electricity?.unusual_alerts_count || 0) > 0) {
+        recs.push(`Review ${ov.electricity.unusual_alerts_count} high electricity submission(s) exceeding 2160 kWh.`);
+      }
+      if ((ov.water?.leakage_alerts_count || 0) > 0 || (ov.water?.total_liters_wasted || 0) > 0) {
+        recs.push(`Address ${ov.water.total_liters_wasted} L reported water wastage across submitted tanks.`);
+      }
+      if ((ov.waste?.recycling_rate_pct || 0) < 50) {
+        recs.push(`Boost department waste recycling rate (currently ${ov.waste.recycling_rate_pct}%) via wet/dry segregation.`);
+      }
+      if (recs.length === 0) {
+        recs.push('All submitted department metrics are within healthy sustainability thresholds.');
+      }
+      setSuggestionsData({
+        source: 'department-data-analysis',
+        recommendations: recs,
+        suggestions: recs,
+      });
+      return;
+    }
+
     setLoadingSuggestions(true);
     setSuggestionsError('');
     api
@@ -134,9 +163,31 @@ export function AiPage() {
         setSuggestionsError(err.message);
       })
       .finally(() => setLoadingSuggestions(false));
-  }, []);
+  }, [isDepartmentMode, departmentDashboard, departmentLoading]);
 
   const fetchWasteAnalysis = useCallback(() => {
+    if (isDepartmentMode) {
+      setLoadingWaste(departmentLoading);
+      setWasteError('');
+      const ws = departmentDashboard?.waste || [];
+      const ovW = departmentDashboard?.overview?.waste;
+      setWasteRecords(ws);
+      if (!departmentDashboard?.hasData || !ovW) {
+        setWasteAnalysis(null);
+        return;
+      }
+      setWasteAnalysis({
+        source: 'department-data-analysis',
+        summary: `Submitted department waste totals: ${ovW.total_wet_kg} kg wet, ${ovW.total_dry_kg} kg dry, ${ovW.total_recyclable_kg} kg recyclable (${ovW.recycling_rate_pct}% recycling rate).`,
+        recycling_rate_pct: ovW.recycling_rate_pct,
+        recommendations: [
+          `Compost ${ovW.total_wet_kg} kg organic wet waste from submitted departments.`,
+          `Increase recyclable recovery above ${ovW.total_recyclable_kg} kg.`,
+        ],
+      });
+      return;
+    }
+
     setLoadingWaste(true);
     setWasteError('');
     Promise.all([api.runWasteAnalysis({}), api.getWaste()])
@@ -149,9 +200,37 @@ export function AiPage() {
         setWasteError(err.message);
       })
       .finally(() => setLoadingWaste(false));
-  }, []);
+  }, [isDepartmentMode, departmentDashboard, departmentLoading]);
 
   const fetchReport = useCallback((targetMonth) => {
+    if (isDepartmentMode) {
+      setLoadingReport(departmentLoading);
+      setReportError('');
+      const ov = departmentDashboard?.overview;
+      if (!departmentDashboard?.hasData || !ov) {
+        setReport(null);
+        return;
+      }
+      setReport({
+        source: 'department-data-analysis',
+        month: targetMonth || 'Department Submissions',
+        comparison: {
+          electricity_kwh: ov.electricity.total_kwh,
+          water_liters: ov.water.total_liters_consumed,
+          water_wasted_liters: ov.water.total_liters_wasted,
+          wet_waste_kg: ov.waste.total_wet_kg,
+          dry_waste_kg: ov.waste.total_dry_kg,
+          recycling_rate_pct: ov.waste.recycling_rate_pct,
+        },
+        recommended_actions: [
+          `Total submitted electricity: ${ov.electricity.total_kwh} kWh`,
+          `Total submitted water: ${ov.water.total_liters_consumed} L (${ov.water.total_liters_wasted} L wasted)`,
+          `Total submitted waste recycling rate: ${ov.waste.recycling_rate_pct}%`,
+        ],
+      });
+      return;
+    }
+
     setLoadingReport(true);
     setReportError('');
     api
@@ -162,9 +241,44 @@ export function AiPage() {
         setReportError(err.message);
       })
       .finally(() => setLoadingReport(false));
-  }, []);
+  }, [isDepartmentMode, departmentDashboard, departmentLoading]);
 
   const fetchCombined = useCallback(() => {
+    if (isDepartmentMode) {
+      setLoadingCombined(departmentLoading);
+      setCombinedError('');
+      if (!departmentDashboard?.hasData) {
+        setCombinedAnalysis(null);
+        setElecRows([]);
+        setWaterRows([]);
+        setCombinedWasteRows([]);
+        setUnusualElecRows([]);
+        setClassroomAlertRows([]);
+        setWaterLeakRows([]);
+        return;
+      }
+      const ov = departmentDashboard.overview;
+      const eRows = departmentDashboard.electricity || [];
+      const wRows = departmentDashboard.water || [];
+      const wsRows = departmentDashboard.waste || [];
+      setElecRows(eRows);
+      setWaterRows(wRows);
+      setCombinedWasteRows(wsRows);
+      setUnusualElecRows(eRows.filter((r) => r.is_unusual));
+      setClassroomAlertRows([]);
+      setWaterLeakRows(wRows.filter((r) => r.leakage_detected));
+      setCombinedAnalysis({
+        source: 'department-data-analysis',
+        forecast_next_month: {
+          electricity_kwh_projected: +(ov.electricity.total_kwh * 0.95).toFixed(1),
+          water_liters_projected: +(ov.water.total_liters_consumed * 0.92).toFixed(1),
+          waste_recycling_rate_target_pct: Math.min(95, +(ov.waste.recycling_rate_pct + 5).toFixed(1)),
+        },
+        top_department: departmentDashboard.leaderboard?.[0]?.department_name || 'N/A',
+      });
+      return;
+    }
+
     setLoadingCombined(true);
     setCombinedError('');
     Promise.all([
@@ -190,7 +304,7 @@ export function AiPage() {
         setCombinedError(err.message);
       })
       .finally(() => setLoadingCombined(false));
-  }, []);
+  }, [isDepartmentMode, departmentDashboard, departmentLoading]);
 
   // Load core Command Center data immediately
   useEffect(() => {
@@ -292,7 +406,7 @@ export function AiPage() {
     setSending(true);
 
     try {
-      const res = await api.chatAi(trimmed);
+      const res = await api.chatAi(trimmed, 'auto', isDepartmentMode ? 'department' : 'demo');
       const replyNow = new Date().toISOString();
       const botMsg = {
         id: `a-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,

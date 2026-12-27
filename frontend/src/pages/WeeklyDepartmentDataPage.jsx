@@ -119,7 +119,7 @@ export function WeeklyDepartmentDataPage() {
   const loadRecords = async () => {
     setLoadingList(true);
     try {
-      const res = await api.getDepartmentData(isMainAdmin ? {} : { department_id: assignedDeptId });
+      const res = await api.getDepartmentData({});
       setRecords(res?.data || []);
     } catch (err) {
       setFormError(err.message || 'Failed to load department submissions.');
@@ -268,7 +268,7 @@ export function WeeklyDepartmentDataPage() {
       return;
     }
 
-    const targetDeptId = isMainAdmin ? Number(form.department_id) : assignedDeptId;
+    const targetDeptId = Number(form.department_id || assignedDeptId);
     const extra_details = {
       working_days: form.working_days !== '' ? Number(form.working_days) : undefined,
       estimated_occupancy: form.estimated_occupancy !== '' ? Number(form.estimated_occupancy) : undefined,
@@ -339,6 +339,7 @@ export function WeeklyDepartmentDataPage() {
       }
       setEditingId(null);
       setForm(makeEmptyForm(targetDeptId));
+      setDataSource('department');
       await Promise.all([loadRecords(), refreshDepartmentData()]);
     } catch (err) {
       setFormError(err.message || 'Failed to save weekly department record.');
@@ -385,7 +386,7 @@ export function WeeklyDepartmentDataPage() {
             </Badge>
           </div>
           <p className="text-xs text-[#94A3B8] mt-1">
-            Submit or update weekly electricity, water, and waste readings. Saved separately from Demo Data.
+            Submit or update weekly electricity, water, and waste readings. Saved separately from DummySensor Data.
           </p>
         </div>
 
@@ -417,8 +418,8 @@ export function WeeklyDepartmentDataPage() {
               </h3>
               <p className="text-[11px] text-[#94A3B8]">
                 {isMainAdmin
-                  ? 'Select target department and week range'
-                  : `Locked to your assigned department: ${assignedDept ? `${assignedDept.name} (${assignedDept.code})` : `Dept #${assignedDeptId}`}`}
+                  ? 'Select target department and week range (All Sections)'
+                  : `Select target department and week range (${roleCfg.shortLabel} Section Only)`}
               </p>
             </div>
           </div>
@@ -466,24 +467,18 @@ export function WeeklyDepartmentDataPage() {
                 <Building2 className="w-3.5 h-3.5 inline mr-1 text-emerald-400" />
                 Department
               </label>
-              {isMainAdmin ? (
-                <select
-                  value={form.department_id}
-                  disabled={Boolean(editingId)}
-                  onChange={(e) => setForm((p) => ({ ...p, department_id: e.target.value }))}
-                  className="w-full rounded-xl border border-[#34344A] bg-[#0B0B14] px-3 py-2.5 text-sm text-[#F8FAFC] disabled:opacity-60"
-                >
-                  {departments.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name} ({d.code})
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <div className="rounded-xl border border-[#34344A] bg-[#0B0B14]/70 px-3 py-2.5 text-sm text-[#F8FAFC] font-medium">
-                  {assignedDept ? `${assignedDept.name} (${assignedDept.code})` : `Department #${assignedDeptId}`}
-                </div>
-              )}
+              <select
+                value={form.department_id}
+                disabled={Boolean(editingId)}
+                onChange={(e) => setForm((p) => ({ ...p, department_id: e.target.value }))}
+                className="w-full rounded-xl border border-[#34344A] bg-[#0B0B14] px-3 py-2.5 text-sm text-[#F8FAFC] disabled:opacity-60"
+              >
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name} ({d.code})
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
@@ -962,6 +957,7 @@ export function WeeklyDepartmentDataPage() {
                   <th className="py-2.5 pr-3">Electricity</th>
                   <th className="py-2.5 pr-3">Water (Used / Wasted)</th>
                   <th className="py-2.5 pr-3">Waste (Wet / Dry / Recyc)</th>
+                  <th className="py-2.5 pr-3">Extra Details</th>
                   <th className="py-2.5 pr-3">Submitted By</th>
                   <th className="py-2.5 text-right">Action</th>
                 </tr>
@@ -987,6 +983,21 @@ export function WeeklyDepartmentDataPage() {
                       {rec.waste_wet_kg !== null && rec.waste_wet_kg !== undefined
                         ? `${rec.waste_wet_kg} / ${rec.waste_dry_kg ?? 0} / ${rec.waste_recyclable_kg ?? 0} kg`
                         : '—'}
+                    </td>
+                    <td className="py-3 pr-3 text-[11px] text-[#94A3B8]">
+                      {(() => {
+                        const ex = rec.extra_details || {};
+                        const parts = [];
+                        if (ex.working_days !== undefined) parts.push(`${ex.working_days}d`);
+                        if (ex.estimated_occupancy !== undefined) parts.push(`${ex.estimated_occupancy} ppl`);
+                        if (ex.meter_number) parts.push(ex.meter_number);
+                        if (ex.peak_load_kw !== undefined) parts.push(`${ex.peak_load_kw} kW peak`);
+                        if (ex.solar_offset_kwh !== undefined) parts.push(`${ex.solar_offset_kwh} kWh solar`);
+                        if (ex.recycled_water_liters !== undefined) parts.push(`${ex.recycled_water_liters} L reused`);
+                        if (ex.waste_ewaste_kg !== undefined) parts.push(`${ex.waste_ewaste_kg} kg e-waste`);
+                        if (ex.composted_kg !== undefined) parts.push(`${ex.composted_kg} kg compost`);
+                        return parts.length > 0 ? parts.join(' · ') : '—';
+                      })()}
                     </td>
                     <td className="py-3 pr-3 text-[#94A3B8]">
                       {rec.submitted_by_name || rec.submitted_by_email || 'Staff'}

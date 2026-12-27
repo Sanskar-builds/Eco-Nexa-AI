@@ -290,6 +290,21 @@ export function WastePage() {
   }, [records]);
 
   const periodSeries = useMemo(() => {
+    if (isDepartmentMode) {
+      return records.map((r, index) => ({
+        label: `${String(r.week_start || '').slice(5)}..${String(r.week_end || '').slice(5)}`,
+        wet: Number(r.wet_waste_kg || 0),
+        dry: Number(r.dry_waste_kg || 0),
+        recyclable: Number(r.recyclable_kg || 0),
+        ...(comparePeriod && index > 0
+          ? {
+              wetPrevious: Number(records[index - 1].wet_waste_kg || 0),
+              dryPrevious: Number(records[index - 1].dry_waste_kg || 0),
+              recyclablePrevious: Number(records[index - 1].recyclable_kg || 0),
+            }
+          : {}),
+      }));
+    }
     const source = WASTE_PERIOD_SERIES[period] || WASTE_PERIOD_SERIES.weekly;
     return source.map((point, index) => ({
       ...point,
@@ -301,7 +316,7 @@ export function WastePage() {
           }
         : {}),
     }));
-  }, [period, comparePeriod]);
+  }, [period, comparePeriod, isDepartmentMode, records]);
 
   const handleCollectBin = useCallback(
     (targetBin) => {
@@ -574,8 +589,8 @@ export function WastePage() {
         </div>
       )}
 
-      {/* Live Backend Socket.IO Smart Dustbins Stream (waste-live-data every 10s) */}
-      {liveBins.length > 0 && (
+      {/* Live Backend Socket.IO Smart Dustbins Stream (waste-live-data every 10s) — DummySensor mode only */}
+      {!isDepartmentMode && liveBins.length > 0 && (
         <Card>
           <CardHeader
             title="Live Backend Smart-Bin Stream (5 Dustbins)"
@@ -622,7 +637,8 @@ export function WastePage() {
         </Card>
       )}
 
-      {/* Animated Smart Bin Cards Section */}
+      {/* Animated Smart Bin Cards Section — DummySensor mode only */}
+      {!isDepartmentMode && (
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -660,6 +676,7 @@ export function WastePage() {
           </div>
         )}
       </div>
+      )}
 
       <ResourceTrendChart
         title="Recorded Waste Trend"
@@ -750,6 +767,7 @@ export function WastePage() {
           </BarChart>
         </ChartCard>
 
+        {!isDepartmentMode && (
         <Card className="xl:col-span-2 flex flex-col">
           <CardHeader
             title="Collection Schedule"
@@ -816,6 +834,7 @@ export function WastePage() {
             ))}
           </div>
         </Card>
+        )}
       </div>
 
       {/* Live Backend Charts & Recycling Opportunities */}

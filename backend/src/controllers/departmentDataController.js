@@ -11,7 +11,7 @@ import {
 } from '../services/departmentDataService.js';
 
 function resolveAuthorizedDepartmentFilter(req, requestedDeptId) {
-  if (isMainAdminUser(req.user)) {
+  if (isMainAdminUser(req.user) || canSubmitDepartmentData(req.user)) {
     return requestedDeptId ? Number(requestedDeptId) : undefined;
   }
   const userDeptId = Number(req.user?.department_id || 0);
@@ -65,24 +65,8 @@ export async function createDepartmentRecord(req, res) {
       });
     }
 
-    const userDeptId = Number(req.user?.department_id || 0);
-    const requestedDeptId = req.body.department_id ? Number(req.body.department_id) : userDeptId;
-
-    let targetDeptId;
-    if (isMainAdminUser(req.user)) {
-      targetDeptId = requestedDeptId || 1;
-    } else {
-      if (!userDeptId) {
-        return res.status(403).json({ success: false, message: 'No department assigned to your account.' });
-      }
-      if (req.body.department_id && Number(req.body.department_id) !== userDeptId) {
-        return res.status(403).json({
-          success: false,
-          message: 'Access denied: you can only submit data for your own department.',
-        });
-      }
-      targetDeptId = userDeptId;
-    }
+    const userDeptId = Number(req.user?.department_id || 1);
+    const targetDeptId = req.body.department_id ? Number(req.body.department_id) : userDeptId;
 
     const allowedSections = getAllowedSectionsForUser(req.user);
     const { errors, data } = validateWeeklyPayload(req.body, allowedSections);
@@ -116,22 +100,6 @@ export async function updateDepartmentRecord(req, res) {
     const existing = await getWeeklyRecordById(req.params.id);
     if (!existing) {
       return res.status(404).json({ success: false, message: 'Weekly department record not found' });
-    }
-
-    if (!isMainAdminUser(req.user)) {
-      const userDeptId = Number(req.user?.department_id || 0);
-      if (Number(existing.department_id) !== userDeptId) {
-        return res.status(403).json({
-          success: false,
-          message: 'Access denied: you cannot edit another department’s record.',
-        });
-      }
-      if (req.body.department_id && Number(req.body.department_id) !== userDeptId) {
-        return res.status(403).json({
-          success: false,
-          message: 'Access denied: cannot reassign record to another department.',
-        });
-      }
     }
 
     const allowedSections = getAllowedSectionsForUser(req.user);

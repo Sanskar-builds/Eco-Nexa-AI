@@ -21,7 +21,7 @@ export function DepartmentEmptyState({ section = 'this section' }) {
       <p className="text-sm text-[#94A3B8] mt-2 leading-relaxed">
         {departmentError
           ? departmentError
-          : `Department Data mode active hai, lekin abhi tak ${section} ke liye koi weekly department submission record nahi mila. Demo data ko yahan mix nahi kiya jata.`}
+          : `Department Data mode active hai, lekin abhi tak ${section} ke liye koi weekly department submission record nahi mila. DummySensor data ko yahan mix nahi kiya jata.`}
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         {canSubmit && (
@@ -39,7 +39,7 @@ export function DepartmentEmptyState({ section = 'this section' }) {
           className="inline-flex items-center gap-2 rounded-xl border border-[#34344A] bg-[#0B0B14] hover:bg-[#1B1B30] text-[#E2E8F0] px-4 py-2 text-xs font-semibold transition-colors"
         >
           <FlaskConical className="w-4 h-4 text-[#D4AF37]" />
-          Switch to Demo Data
+          Switch to DummySensor Data
         </button>
       </div>
     </Card>

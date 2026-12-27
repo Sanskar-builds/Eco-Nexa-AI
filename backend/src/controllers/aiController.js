@@ -32,11 +32,11 @@ export async function getMonthlyReport(req, res) {
 
 export async function postAiChat(req, res) {
   try {
-    const { message, language } = req.body;
+    const { message, language, source } = req.body;
     if (!message) {
       return res.status(400).json({ success: false, message: 'message is required' });
     }
-    const data = await chatWithEcoAi(message, language);
+    const data = await chatWithEcoAi(message, language, source);
     res.json({ success: true, ...data });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

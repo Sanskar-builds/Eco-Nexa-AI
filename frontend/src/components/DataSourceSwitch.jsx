@@ -12,7 +12,7 @@ export function DataSourceSwitch({ variant = 'inline', compact = false, classNam
         <button
           type="button"
           onClick={() => setDataSource(isDept ? 'demo' : 'department')}
-          title={isDept ? 'Active: Department Data (click for Demo Data)' : 'Active: Demo Data (click for Department Data)'}
+          title={isDept ? 'Active: Department Data (click for DummySensor Data)' : 'Active: DummySensor Data (click for Department Data)'}
           aria-label="Switch global data source"
           className={cn(
             'w-full flex items-center justify-center p-2.5 rounded-xl border transition-all',
@@ -41,7 +41,7 @@ export function DataSourceSwitch({ variant = 'inline', compact = false, classNam
                 : 'bg-[#D4AF37]/15 text-[#F2DFA8] border border-[#D4AF37]/30'
             )}
           >
-            {isDept ? 'Department' : 'Demo'}
+            {isDept ? 'Department' : 'DummySensor'}
           </span>
         </div>
         <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#0B0D0C] p-1 border border-white/10">
@@ -56,7 +56,7 @@ export function DataSourceSwitch({ variant = 'inline', compact = false, classNam
             )}
           >
             <FlaskConical className="w-3 h-3" />
-            Demo
+            DummySensor
           </button>
           <button
             type="button"
@@ -101,7 +101,7 @@ export function DataSourceSwitch({ variant = 'inline', compact = false, classNam
           )}
         >
           <FlaskConical className="w-3.5 h-3.5" />
-          Demo Data
+          DummySensor Data
         </button>
         <button
           type="button"

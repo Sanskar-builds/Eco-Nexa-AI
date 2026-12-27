@@ -225,7 +225,7 @@ export function WelcomePage() {
           </button>
 
           <Link
-            to="/"
+            to="/dashboard"
             className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-black/25 px-3.5 py-2 text-xs font-medium text-[#F2DFA8]/90 backdrop-blur-md transition-colors hover:border-[#D4AF37]/65 hover:text-[#FFF7DE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
