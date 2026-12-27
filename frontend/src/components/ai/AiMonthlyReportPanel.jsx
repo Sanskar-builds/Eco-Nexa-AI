@@ -163,15 +163,8 @@ export function AiMonthlyReportPanel({
   }, [electricityRows, waterRows, wasteRows]);
 
   const handleDownloadPdf = () => {
-    const prevTitle = document.title;
-    document.title = `Eco-Nexa-AI-Report-${month}`;
     onDownloadPdfToast?.();
-    setTimeout(() => {
-      window.print();
-      setTimeout(() => {
-        document.title = prevTitle;
-      }, 600);
-    }, 80);
+    window.open(`/api/ai/report/full?format=html&month=${encodeURIComponent(month)}&autoprint=1`, '_blank', 'noopener,noreferrer');
   };
 
   const handlePrint = () => {

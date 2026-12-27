@@ -5,6 +5,7 @@ import {
   updateComplaintStatus,
   getActionHistory,
 } from '../services/actionService.js';
+import { sendWhatsAppAlert, getWhatsAppAlertLogs } from '../services/whatsappService.js';
 import { seedStore } from '../data/seedStore.js';
 
 const QR_CATEGORIES = [
@@ -141,4 +142,26 @@ export async function submitQrComplaint(req, res) {
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
+}
+
+export async function triggerWhatsAppAlert(req, res) {
+  try {
+    const {
+      title = 'Manual Campus Sustainability Alert',
+      message = 'Unusual resource usage detected. Please inspect.',
+      location = 'Campus',
+      severity = 'HIGH',
+      to,
+    } = req.body || {};
+
+    const result = await sendWhatsAppAlert({ title, message, location, severity, to });
+    res.json({ success: result.status !== 'failed', data: result });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
+export function listWhatsAppAlerts(_req, res) {
+  const logs = getWhatsAppAlertLogs();
+  res.json({ success: true, count: logs.length, data: logs });
 }

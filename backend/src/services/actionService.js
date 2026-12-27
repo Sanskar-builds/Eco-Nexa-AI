@@ -1,5 +1,6 @@
 import { Complaint } from '../models/Complaint.js';
 import { Action } from '../models/Action.js';
+import { sendWhatsAppAlert } from './whatsappService.js';
 
 export async function listComplaints(filters) {
   return Complaint.findAll(filters);
@@ -90,5 +91,11 @@ export async function createAutoComplaintIfMissing({
     priority,
   });
   io?.emit('action:new_complaint', created);
+  sendWhatsAppAlert({
+    title,
+    message: description || title,
+    location,
+    severity: priority.toUpperCase(),
+  }).catch(() => {});
   return created;
 }

@@ -48,14 +48,26 @@ export function evaluateClassroomPower({ room_number, watts, timestamp, check_ti
   }
 
   if (powerWatts > 0) {
+    const dayIdx = checkDate.getDay();
+    const hh = String(checkDate.getHours()).padStart(2, '0');
+    const mm = String(checkDate.getMinutes()).padStart(2, '0');
+    const timeStr = `${hh}:${mm}`;
+    const isWeekend = dayIdx === 0 || dayIdx === 6;
+    const isLunch = !isWeekend && timeStr >= '12:00' && timeStr < '13:30';
+    const reason = isWeekend
+      ? 'College is OFF (Weekend)'
+      : isLunch
+        ? 'Lunch Break (12:00 PM - 1:30 PM)'
+        : 'Outside Class Hours (10:00 AM - 4:00 PM)';
+
     const alert = {
       id: seedStore.nextIds.classroomAlerts++,
       room_number,
       watts: powerWatts,
       is_scheduled: false,
       alert_triggered: true,
-      status: 'Alert: Unnecessary Power Consumption',
-      message: 'No scheduled class, but power is being consumed. Possible left-on fan/light/device.',
+      status: `Alert: ${reason}`,
+      message: `${reason}, but ${powerWatts}W power is being used in ${room_number}. Possible left-on fan/light/device.`,
       suggested_action: 'Please check and switch off unused devices.',
       timestamp: detectedAt,
     };

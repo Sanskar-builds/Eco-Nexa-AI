@@ -128,54 +128,108 @@ ${JSON.stringify({ overview, complaints, leaderboard })}
   }
 }
 
-function buildSmartChatFallback(message, isHindi, ctx) {
-  const q = message.toLowerCase();
+function detectChatStyle(message, language) {
+  if (/[\u0900-\u097F]/.test(message)) return 'hindi';
+  if (
+    /\b(kya|kitna|kitni|kaun|kaise|kahan|bijli|pani|kachra|batao|hai|hain|mein|me|kaunsa|sabse|bhai|yaar|haal|chal|raha|rahi|ho|karo|thik|theek|shukriya|dhanyavaad|namaste)\b/i.test(
+      message
+    )
+  ) {
+    return 'hinglish';
+  }
+  if (language === 'hi-IN') return 'hindi';
+  return 'english';
+}
+
+function buildSmartChatFallback(message, style, ctx) {
+  const q = message.toLowerCase().trim();
   const { overview, leaderboard, openComplaints, classroomAlerts, impactTotals } = ctx;
+
+  // Greetings & conversational small-talk (only answer greeting + ask what they want to know)
+  if (/^(hi|hello|hey|hii+|namaste|namaskar|kaise ho|kya haal|how are you|good morning|good evening)/i.test(q)) {
+    if (style === 'hinglish') {
+      return 'Hey! Main bilkul badhiya hoon. Batao, kya aapko aaj ki electricity, water, waste ya leaderboard ke baare me jaanna hai?';
+    }
+    if (style === 'hindi') {
+      return 'नमस्ते! मैं बिल्कुल ठीक हूँ। बताइए, क्या आपको बिजली, पानी, कचरा या लीडरबोर्ड के बारे में जानना है?';
+    }
+    return "Hey! I'm doing great. Would you like to know about today's electricity, water, waste, or the leaderboard?";
+  }
+
+  if (/\b(thank|thanks|shukriya|dhanyavaad|thnx|ty)\b/i.test(q)) {
+    if (style === 'hinglish') return 'Are welcome! Aur kisi cheez ke baare me jaanna ho toh batao.';
+    if (style === 'hindi') return 'आपका स्वागत है! क्या किसी और विषय के बारे में जानना है?';
+    return "You're welcome! Would you like to know about anything else?";
+  }
 
   if (/\b(rank|leaderboard|top|best|score|badge|department|विभाग|रैंक|लीडरबोर्ड)\b/i.test(q)) {
     const top = leaderboard[0];
-    const second = leaderboard[1];
-    return isHindi
-      ? `ग्रीन लीडरबोर्ड में ${top?.department_name} (${top?.department_code}) ${top?.total_eco_score} Eco Score और "${top?.badge}" बैज के साथ नंबर 1 पर है। दूसरे स्थान पर ${second?.department_code} (${second?.total_eco_score}) है।`
-      : `On the Green Leaderboard, ${top?.department_name} (${top?.department_code}) ranks #1 with an Eco Score of ${top?.total_eco_score} (${top?.badge}), followed by ${second?.department_code} at ${second?.total_eco_score}.`;
+    if (style === 'hinglish') {
+      return `Green Leaderboard me abhi ${top?.department_name} (${top?.department_code}) ${top?.total_eco_score} score ke saath #1 par hai. Kya aapko baaki departments ki ranking aur badges ke baare me bhi jaanna hai?`;
+    }
+    if (style === 'hindi') {
+      return `ग्रीन लीडरबोर्ड में अभी ${top?.department_name} (${top?.department_code}) ${top?.total_eco_score} स्कोर के साथ #1 पर है। क्या आपको बाकी विभागों की रैंकिंग के बारे में जानना है?`;
+    }
+    return `${top?.department_name} (${top?.department_code}) is currently #1 on the Green Leaderboard with a score of ${top?.total_eco_score}. Would you like to know about the other departments or rewards?`;
   }
 
   if (/\b(water|tank|leak|pani|पानी|लीकेज|टैंक)\b/i.test(q)) {
-    const leak = overview.water.alerts[0];
-    return isHindi
-      ? `कुल पानी की खपत ${overview.water.total_liters_consumed} लीटर है और ${overview.water.total_liters_wasted} लीटर पानी बर्बाद हुआ। ${leak ? `${leak.department_code} के ${leak.tank_name} में लीकेज अलर्ट है (${leak.liters_wasted} लीटर बर्बाद, टैंक लेवल ${leak.tank_level_percent}%)।` : 'अभी कोई सक्रिय लीकेज नहीं है।'}`
-      : `Total water consumed is ${overview.water.total_liters_consumed} L with ${overview.water.total_liters_wasted} L wasted. ${leak ? `Active leakage alert at ${leak.department_code} ${leak.tank_name} (${leak.liters_wasted} L wasted, tank at ${leak.tank_level_percent}%).` : 'No active leakages detected.'}`;
+    if (style === 'hinglish') {
+      return `Abhi tak campus me total ${overview.water.total_liters_consumed} L pani use hua hai. Kya aapko tank levels ya leakage alerts ke baare me bhi jaanna hai?`;
+    }
+    if (style === 'hindi') {
+      return `कैंपस में अभी तक कुल ${overview.water.total_liters_consumed} लीटर पानी खर्च हुआ है। क्या आपको टैंक लेवल या लीकेज अलर्ट के बारे में भी जानना है?`;
+    }
+    return `The campus has used ${overview.water.total_liters_consumed} L of water so far. Would you like to know about tank levels or active leakage alerts?`;
   }
 
   if (/\b(electric|power|kwh|fan|light|bijli|बिजली|पंखा|लाइट|स्पइक)\b/i.test(q)) {
-    const spike = overview.electricity.alerts[0];
-    return isHindi
-      ? `कुल बिजली खपत ${overview.electricity.total_kwh} kWh है और ${overview.electricity.unusual_alerts_count} असामान्य अलर्ट हैं। ${spike ? `${spike.department_code} के ${spike.room_number} में ${spike.kwh_used} kWh खपत दर्ज हुई है।` : ''} क्लासरूम शेड्यूल के बाहर ${classroomAlerts.length} पावर अलर्ट लॉग हैं।`
-      : `Total electricity usage is ${overview.electricity.total_kwh} kWh with ${overview.electricity.unusual_alerts_count} unusual alert(s). ${spike ? `Highest spike is in ${spike.department_code} ${spike.room_number} (${spike.kwh_used} kWh).` : ''} ${classroomAlerts.length} unscheduled classroom power alert(s) logged.`;
+    if (style === 'hinglish') {
+      return `Total electricity usage abhi ${overview.electricity.total_kwh} kWh hai. Kya aapko high-consumption alerts ya room-wise usage ke baare me jaanna hai?`;
+    }
+    if (style === 'hindi') {
+      return `कुल बिजली की खपत अभी ${overview.electricity.total_kwh} kWh है। क्या आपको असामान्य अलर्ट या रूम-वाइज खपत के बारे में जानना है?`;
+    }
+    return `Total electricity usage is ${overview.electricity.total_kwh} kWh right now. Would you like to know about unusual spikes or room-wise usage?`;
   }
 
   if (/\b(waste|bin|dustbin|wet|dry|recycl|kachra|कचरा|गीला|सूखा)\b/i.test(q)) {
-    return isHindi
-      ? `कैंपस में कुल ${overview.waste.total_wet_kg} किग्रा गीला कचरा और ${overview.waste.total_dry_kg} किग्रा सूखा कचरा दर्ज हुआ है। रीसाइक्लिंग दर ${overview.waste.recycling_rate_pct}% (${overview.waste.total_recyclable_kg} किग्रा रीसाइक्लेबल) है।`
-      : `Campus waste totals ${overview.waste.total_wet_kg} kg wet and ${overview.waste.total_dry_kg} kg dry waste, with a ${overview.waste.recycling_rate_pct}% recycling rate (${overview.waste.total_recyclable_kg} kg recyclable).`;
+    if (style === 'hinglish') {
+      return `Aaj ${overview.waste.total_wet_kg} kg geela aur ${overview.waste.total_dry_kg} kg sookha kachra record hua hai (${overview.waste.recycling_rate_pct}% recycling rate). Kya aapko recycling tips ya dustbin status ke baare me jaanna hai?`;
+    }
+    if (style === 'hindi') {
+      return `आज ${overview.waste.total_wet_kg} किग्रा गीला और ${overview.waste.total_dry_kg} किग्रा सूखा कचरा दर्ज हुआ है। क्या आपको रीसाइक्लिंग या डस्टबिन स्टेटस के बारे में जानना है?`;
+    }
+    return `Logged waste is ${overview.waste.total_wet_kg} kg wet and ${overview.waste.total_dry_kg} kg dry (${overview.waste.recycling_rate_pct}% recycled). Would you like to know about dustbin fill levels or recycling tips?`;
   }
 
   if (/\b(complaint|action|issue|pending|tap|maintenance|शिकायत|नल|पेंडिंग)\b/i.test(q)) {
-    const latest = openComplaints[0];
-    return isHindi
-      ? `अभी ${openComplaints.length} शिकायतें पेंडिंग या प्रोग्रेस में हैं। ${latest ? `ताज़ा शिकायत: "${latest.title}" (${latest.location}, स्थिति: ${latest.status})।` : 'सभी शिकायतें हल हो चुकी हैं।'}`
-      : `There are currently ${openComplaints.length} open complaints. ${latest ? `Latest: "${latest.title}" at ${latest.location} (${latest.status}).` : 'All complaints are resolved.'}`;
+    if (style === 'hinglish') {
+      return `Abhi ${openComplaints.length} complaints open hain. Kya aapko sabse latest complaint ya uske status ke baare me jaanna hai?`;
+    }
+    if (style === 'hindi') {
+      return `अभी ${openComplaints.length} शिकायतें खुली हैं। क्या आपको ताज़ा शिकायत के बारे में जानना है?`;
+    }
+    return `There are ${openComplaints.length} open complaints right now. Would you like to know the details of the latest complaint?`;
   }
 
   if (/\b(impact|save|saving|cost|co2|money|बचत|पैसे)\b/i.test(q)) {
-    return isHindi
-      ? `इम्पैक्ट कैलकुलेटर के अनुसार अनुमानित बिजली बचत ${impactTotals.estimated_kwh_saved} kWh, पानी बचत ${impactTotals.estimated_water_saved_liters} लीटर, और कुल आर्थिक बचत ₹${impactTotals.estimated_cost_savings_inr} (CO2 में ${impactTotals.co2_reduced_kg} किग्रा कमी) है।`
-      : `Impact Calculator shows ${impactTotals.estimated_kwh_saved} kWh electricity savings, ${impactTotals.estimated_water_saved_liters} L water savings, ₹${impactTotals.estimated_cost_savings_inr} cost savings, and ${impactTotals.co2_reduced_kg} kg CO2 reduced.`;
+    if (style === 'hinglish') {
+      return `Estimated total savings ₹${impactTotals.estimated_cost_savings_inr} hai. Kya aapko kWh, water aur CO2 savings ka breakdown bhi jaanna hai?`;
+    }
+    if (style === 'hindi') {
+      return `अनुमानित कुल बचत ₹${impactTotals.estimated_cost_savings_inr} है। क्या आपको बिजली, पानी और CO2 बचत की जानकारी चाहिए?`;
+    }
+    return `Estimated total cost savings stand at ₹${impactTotals.estimated_cost_savings_inr}. Would you like to know the kWh, water, and CO2 breakdown?`;
   }
 
-  return isHindi
-    ? `Pramsathi AI सारांश: कुल बिजली खपत ${overview.electricity.total_kwh} kWh (${overview.electricity.unusual_alerts_count} अलर्ट), पानी ${overview.water.total_liters_consumed} लीटर (${overview.water.leakage_alerts_count} लीकेज), रीसाइक्लिंग दर ${overview.waste.recycling_rate_pct}%, और पेंडिंग शिकायतें ${openComplaints.length} हैं।`
-    : `Pramsathi AI Summary: Electricity is ${overview.electricity.total_kwh} kWh (${overview.electricity.unusual_alerts_count} alert), water is ${overview.water.total_liters_consumed} L (${overview.water.leakage_alerts_count} leakage), recycling rate is ${overview.waste.recycling_rate_pct}%, and ${openComplaints.length} complaints are open.`;
+  if (style === 'hinglish') {
+    return 'Haan, main sun raha hoon! Kya aapko electricity, water, waste, complaints ya leaderboard me se kisi ek ke baare me jaanna hai?';
+  }
+  if (style === 'hindi') {
+    return 'जी, बताइए! क्या आपको बिजली, पानी, कचरा, शिकायतों या लीडरबोर्ड के बारे में जानना है?';
+  }
+  return "I'm listening! Would you like to know about electricity, water, waste, complaints, or the leaderboard?";
 }
 
 export async function chatWithEcoAi(message, language = 'auto') {
@@ -198,12 +252,8 @@ export async function chatWithEcoAi(message, language = 'auto') {
     impactTotals: impactData.totals,
   };
 
-  const isHindi =
-    language === 'hi-IN' ||
-    /[\u0900-\u097F]/.test(message) ||
-    /\b(kya|kitna|kitni|kaun|kaise|bijli|pani|kachra|batao|hai|mein|kaunsa|sabse)\b/i.test(message);
-
-  const fallbackReply = buildSmartChatFallback(message, isHindi, context);
+  const style = detectChatStyle(message, language);
+  const fallbackReply = buildSmartChatFallback(message, style, context);
 
   const ai = getClient();
   if (!ai) return { source: 'rule-based-fallback', reply: fallbackReply };
@@ -211,16 +261,19 @@ export async function chatWithEcoAi(message, language = 'auto') {
   try {
     const response = await ai.models.generateContent({
       model: MODEL,
-      contents: `You are Pramsathi AI, an accurate bilingual (Hindi & English) voice & chat assistant for EcoCampus AI.
+      contents: `You are Pramsathi AI, a warm, friendly human-like campus sustainability teammate.
 Rules:
-1. Answer ONLY using the exact numbers and facts in the Live Campus Data below. Do NOT guess or invent data.
-2. If the user asks in Hindi or Hinglish (or selected language is ${language}), reply in clear, natural Hindi (Devanagari). If in English, reply in English.
-3. Keep the answer concise (2-4 sentences) and plain text (no markdown asterisks) so it sounds natural when spoken aloud.
+1. Mirror the user's exact language and tone:
+   - If the user writes in Hinglish (Hindi words in English letters like "kya haal hai", "bijli kitni hai"), reply in natural, friendly Hinglish!
+   - If the user writes in Hindi (Devanagari), reply in natural conversational Hindi.
+   - If the user writes in English, reply in warm, conversational English.
+2. Answer ONLY what the user specifically asked in 1 concise, natural human sentence—do NOT dump extra unrequested stats.
+3. At the end, politely ask 1 short follow-up question in their language asking if they want to know related details (e.g. "Kya aapko iske alerts ke baare me bhi jaanna hai?"). No markdown asterisks or bullet lists.
 
 Live Campus Data:
 ${JSON.stringify(context)}
 
-User question: ${message}`,
+User message: ${message}`,
     });
     return { source: 'gemini-ai', reply: response.text };
   } catch (err) {

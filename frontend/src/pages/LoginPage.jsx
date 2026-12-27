@@ -30,7 +30,7 @@ const ROLE_DESCRIPTIONS = {
 };
 
 export function LoginPage() {
-  const { login, loginWithGoogle, loading, isDemoAuth } = useAuth();
+  const { login, loginWithGoogle, demoLoginAsRole, loading, isDemoAuth } = useAuth();
   const { pushToast } = useCampus();
   const navigate = useNavigate();
 

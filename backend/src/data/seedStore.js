@@ -10,15 +10,20 @@ export const seedStore = {
     actionHistory: 5,
     rankings: 5,
     users: 8,
-    schedules: 5,
+    schedules: 9,
     classroomAlerts: 2,
   },
 
   class_schedules: [
-    { id: 1, room_number: 'Lab-101', subject: 'Data Structures Lab', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start_time: '09:00', end_time: '12:00' },
-    { id: 2, room_number: 'Workshop-02', subject: 'Thermodynamics Practical', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start_time: '11:00', end_time: '13:00' },
-    { id: 3, room_number: 'VLSI-Lab', subject: 'Digital Electronics', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start_time: '14:00', end_time: '16:00' },
-    { id: 4, room_number: 'CAD-Hall', subject: 'AutoCAD Studio', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start_time: '10:00', end_time: '12:00' },
+    // College Open: Mon-Fri 10:00-16:00, Lunch Break: 12:00-13:30, Sat & Sun: College OFF
+    { id: 1, room_number: 'Lab-101', subject: 'CS Lab (Morning)', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start_time: '10:00', end_time: '12:00' },
+    { id: 2, room_number: 'Lab-101', subject: 'CS Lab (Afternoon)', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start_time: '13:30', end_time: '16:00' },
+    { id: 3, room_number: 'Workshop-02', subject: 'Mech Workshop (Morning)', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start_time: '10:00', end_time: '12:00' },
+    { id: 4, room_number: 'Workshop-02', subject: 'Mech Workshop (Afternoon)', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start_time: '13:30', end_time: '16:00' },
+    { id: 5, room_number: 'VLSI-Lab', subject: 'ECE VLSI Lab (Morning)', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start_time: '10:00', end_time: '12:00' },
+    { id: 6, room_number: 'VLSI-Lab', subject: 'ECE VLSI Lab (Afternoon)', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start_time: '13:30', end_time: '16:00' },
+    { id: 7, room_number: 'CAD-Hall', subject: 'Civil CAD Class (Morning)', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start_time: '10:00', end_time: '12:00' },
+    { id: 8, room_number: 'CAD-Hall', subject: 'Civil CAD Class (Afternoon)', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start_time: '13:30', end_time: '16:00' },
   ],
 
   classroom_alerts: [

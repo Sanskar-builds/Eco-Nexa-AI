@@ -2,6 +2,7 @@
  * EcoCampus AI — Smart Dustbin IoT Waste Simulator
  * Simulates 5 campus dustbins and broadcasts live fill/waste telemetry via Socket.IO.
  */
+import { createAutoComplaintIfMissing } from '../services/actionService.js';
 
 const DUSTBINS = [
   { dustbinId: 'BIN-01', name: 'CS Department Dustbin', location: 'Block A - CSE Ground Floor', type: 'mixed' },
@@ -61,6 +62,20 @@ export function startWasteSimulator(io) {
   const emitReadings = () => {
     const payload = DUSTBINS.map(generateDustbinReading);
     io.emit('waste-live-data', payload);
+
+    // Send an easy-English auto-complaint & WhatsApp alert once per full dustbin (>85%)
+    payload
+      .filter((bin) => bin.isFull)
+      .forEach((bin) => {
+        createAutoComplaintIfMissing({
+          location: bin.location,
+          title: `Dustbin Full: ${bin.name}`,
+          category: 'waste_overflow',
+          description: `${bin.name} at ${bin.location} is ${bin.fillLevel}% full (${bin.totalWaste} kg). Please empty it soon.`,
+          priority: 'high',
+          io,
+        }).catch(() => {});
+      });
   };
 
   // Emit once immediately on startup, then every 10 seconds

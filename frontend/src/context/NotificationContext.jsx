@@ -1,5 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import { useLocation } from 'react-router-dom';
 import { getSocket } from '../lib/socket.js';
+import { useAuth } from './AuthContext.jsx';
 import { DEMO_NOTIFICATIONS } from '../data/demoNotifications.js';
 
 const NotificationContext = createContext(null);
@@ -22,6 +24,8 @@ function loadStoredNotifications() {
 
 export function NotificationProvider({ children }) {
   const [notifications, setNotifications] = useState(loadStoredNotifications);
+  const { pathname } = useLocation();
+  const { user } = useAuth();
 
   useEffect(() => {
     try {
@@ -176,15 +180,33 @@ export function NotificationProvider({ children }) {
     setNotifications(DEMO_NOTIFICATIONS.map((n) => ({ ...n })));
   }, []);
 
+  const activeSectionCategory = useMemo(() => {
+    if (pathname.startsWith('/electricity')) return 'electricity';
+    if (pathname.startsWith('/water')) return 'water';
+    if (pathname.startsWith('/waste')) return 'waste';
+    if (pathname.startsWith('/actions')) return 'actions';
+    if (user?.role === 'electricity_admin') return 'electricity';
+    if (user?.role === 'water_admin') return 'water';
+    if (user?.role === 'waste_admin') return 'waste';
+    return null; // Main Admin / Overview shows all notifications
+  }, [pathname, user?.role]);
+
+  const visibleNotifications = useMemo(() => {
+    if (!activeSectionCategory) return notifications;
+    return notifications.filter((n) => n.category === activeSectionCategory);
+  }, [notifications, activeSectionCategory]);
+
   const unreadCount = useMemo(
-    () => notifications.filter((n) => !n.read).length,
-    [notifications]
+    () => visibleNotifications.filter((n) => !n.read).length,
+    [visibleNotifications]
   );
 
   return (
     <NotificationContext.Provider
       value={{
-        notifications,
+        notifications: visibleNotifications,
+        allNotifications: notifications,
+        activeSectionCategory,
         unreadCount,
         markAsRead,
         markAllAsRead,

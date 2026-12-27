@@ -196,14 +196,22 @@ export function ExportDownloadModal({ open, onClose, departments = [], user }) {
         )}
 
         <div className="flex flex-wrap justify-end gap-2 border-t border-[#25253A] pt-4">
+          <a
+            href="/api/ai/report/full?format=html&autoprint=1"
+            target="_blank"
+            rel="noreferrer"
+            className={primaryBtnClass}
+          >
+            <FileText className="h-4 w-4" aria-hidden="true" /> 11-Section Corporate Report (PDF)
+          </a>
           <button type="button" onClick={() => handleExport('csv')} disabled={busy} className={secondaryBtnClass}>
             <FileText className="h-4 w-4" aria-hidden="true" /> Download CSV
           </button>
           <button type="button" onClick={() => handleExport('excel')} disabled={busy} className={secondaryBtnClass}>
             <FileSpreadsheet className="h-4 w-4" aria-hidden="true" /> Excel
           </button>
-          <button type="button" onClick={() => handleExport('pdf')} disabled={busy} className={primaryBtnClass}>
-            <Download className="h-4 w-4" aria-hidden="true" /> Download PDF
+          <button type="button" onClick={() => handleExport('pdf')} disabled={busy} className={secondaryBtnClass}>
+            <Download className="h-4 w-4" aria-hidden="true" /> Table PDF
           </button>
         </div>
       </div>

@@ -111,10 +111,11 @@ export async function getFullCorporateReport(req, res) {
   try {
     const month = req.query.month || '2026-12';
     const format = (req.query.format || 'json').toLowerCase();
+    const autoprint = req.query.autoprint === '1';
     const report = await buildFullCorporateReport(month);
     if (format === 'html') {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return res.send(renderCorporateReportHtml(report));
+      return res.send(renderCorporateReportHtml(report, { autoprint }));
     }
     res.json({ success: true, data: report });
   } catch (err) {

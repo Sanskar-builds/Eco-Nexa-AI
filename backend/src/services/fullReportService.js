@@ -127,7 +127,7 @@ export async function buildFullCorporateReport(month = '2026-12') {
   };
 }
 
-export function renderCorporateReportHtml(report) {
+export function renderCorporateReportHtml(report, { autoprint = false } = {}) {
   const s = report.sections;
   const k = s.executive_summary.kpis;
   return `<!doctype html>
@@ -217,6 +217,7 @@ export function renderCorporateReportHtml(report) {
   <h2>11. Conclusion</h2>
   <p>By combining live IoT monitoring, timetable-aware energy alerts, automated complaint tracking, and Gemini AI insights, Eco-Nexa empowers the campus to cut energy waste, eliminate water leakages, and achieve measurable sustainability goals.</p>
 </div>
+${autoprint ? '<script>window.addEventListener("load", () => setTimeout(() => window.print(), 250));</script>' : ''}
 </body>
 </html>`;
 }

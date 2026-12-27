@@ -7,6 +7,8 @@ import {
   listActionHistory,
   getQrRoomTemplate,
   submitQrComplaint,
+  triggerWhatsAppAlert,
+  listWhatsAppAlerts,
 } from '../controllers/actionController.js';
 
 const router = Router();
@@ -28,5 +30,7 @@ router.patch('/complaints/:id/status', changeActionStatus);
 router.get('/history', listActionHistory);
 router.get('/qr/:room', getQrRoomTemplate);
 router.post('/qr/:room', submitQrComplaint);
+router.post('/whatsapp-alert', triggerWhatsAppAlert);
+router.get('/whatsapp-logs', listWhatsAppAlerts);
 
 export default router;
