@@ -35,6 +35,7 @@ export const ROLES = {
       '/leaderboard',
       '/actions',
       '/notifications',
+      '/settings',
     ],
     badgeTone: 'emerald',
     accentBg: 'bg-[#EEF9F0] text-[#1B4332] border-[#B7E4C7]',
@@ -51,7 +52,7 @@ export const ROLES = {
     demoEmail: 'electricity.admin@econexa.edu',
     demoName: 'Rohan Kulkarni',
     defaultRoute: '/electricity',
-    allowedRoutes: ['/electricity', '/ai', '/impact', '/carbon', '/actions', '/notifications'],
+    allowedRoutes: ['/electricity', '/ai', '/impact', '/carbon', '/actions', '/notifications', '/settings'],
     badgeTone: 'amber',
     accentBg: 'bg-amber-50 text-amber-800 border-amber-200',
     icon: Zap,
@@ -67,7 +68,7 @@ export const ROLES = {
     demoEmail: 'water.admin@econexa.edu',
     demoName: 'Meera Nair',
     defaultRoute: '/water',
-    allowedRoutes: ['/water', '/ai', '/impact', '/carbon', '/actions', '/notifications'],
+    allowedRoutes: ['/water', '/ai', '/impact', '/carbon', '/actions', '/notifications', '/settings'],
     badgeTone: 'sky',
     accentBg: 'bg-sky-50 text-sky-800 border-sky-200',
     icon: Droplets,
@@ -83,7 +84,7 @@ export const ROLES = {
     demoEmail: 'waste.admin@econexa.edu',
     demoName: 'Kabir Joshi',
     defaultRoute: '/waste',
-    allowedRoutes: ['/waste', '/leaderboard', '/ai', '/carbon', '/actions', '/notifications'],
+    allowedRoutes: ['/waste', '/leaderboard', '/ai', '/carbon', '/actions', '/notifications', '/settings'],
     badgeTone: 'emerald',
     accentBg: 'bg-[#EEF9F0] text-[#2D6A4F] border-[#B7E4C7]',
     icon: Recycle,
@@ -130,7 +131,8 @@ export function getRoleConfig(rawRole) {
 export function canAccessRoute(userRole, pathname) {
   if (!userRole) return true; // Guest preview allowed on public dashboard view
   const cfg = getRoleConfig(userRole);
-  return cfg.allowedRoutes.includes(pathname);
+  const cleanPath = String(pathname || '/').split('?')[0];
+  return cfg.allowedRoutes.includes(cleanPath);
 }
 
 /**

@@ -1,85 +1,201 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  Zap,
-  Droplets,
-  Recycle,
-  Award,
-  AlertTriangle,
   Activity,
+  AlertTriangle,
   ArrowRight,
-  Sparkles,
+  Award,
+  BarChart3,
   Building2,
-  Trash2,
+  CalendarClock,
+  CheckCircle2,
   ClipboardCheck,
+  Database,
+  Droplets,
+  FlaskConical,
+  Radio,
+  Recycle,
   RefreshCw,
+  Server,
   ServerOff,
-  Calculator,
-  Trophy,
-  Plus,
-  DoorOpen,
-  LayoutGrid,
-  SlidersHorizontal,
-  RotateCcw,
-  Check,
+  Sparkles,
+  Target,
+  Zap,
 } from 'lucide-react';
 import {
-  BarChart,
+  Area,
+  AreaChart,
   Bar,
-  PieChart,
-  Pie,
-  Cell,
-  XAxis,
-  YAxis,
-  Tooltip,
+  BarChart,
   CartesianGrid,
   Legend,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
 } from 'recharts';
 import { api } from '../lib/api.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import { useCampus } from '../context/CampusContext.jsx';
-import { useTheme } from '../context/ThemeContext.jsx';
-import { formatNumber, formatDateTime, labelizeCategory } from '../lib/format.js';
-import { SUB_ROLES } from '../lib/roles.js';
-import {
-  WIDGET_CATALOG,
-  DEFAULT_ACTIVE_WIDGETS,
-  cloneDefaultLayouts,
-  loadWidgetPreferences,
-  saveWidgetPreferences,
-  clearWidgetPreferences,
-  mergeBreakpointLayout,
-} from '../lib/dashboardWidgets.js';
-import { cn } from '../lib/utils.js';
-import { StatCard } from '../components/ui/StatCard.jsx';
-import { Card, CardHeader } from '../components/ui/Card.jsx';
-import { ChartCard, RESOURCE_CHART_COLORS } from '../components/ui/ChartCard.jsx';
-import { DataTable } from '../components/ui/DataTable.jsx';
-import { Badge, statusTone, priorityTone } from '../components/ui/Badge.jsx';
-import { LoadingState, EmptyState, secondaryBtnClass } from '../components/ui/EmptyState.jsx';
-import { SpotlightHero } from '../components/effects/SpotlightHero.jsx';
-import { StarBorder } from '../components/effects/StarBorder.jsx';
-import { DashboardWidgetGrid } from '../components/widgets/DashboardWidgetGrid.jsx';
-import { WidgetCatalogModal } from '../components/widgets/WidgetCatalogModal.jsx';
+import { formatDateTime, formatNumber } from '../lib/format.js';
+import { getRoleConfig } from '../lib/roles.js';
+import { Badge, priorityTone, statusTone } from '../components/ui/Badge.jsx';
+import { EmptyState, LoadingState } from '../components/ui/EmptyState.jsx';
 
-const WASTE_COLORS_LIGHT = ['#7C3AED', '#94A3B8', '#3B82F6'];
-const WASTE_COLORS_DARK = ['#8B5CF6', '#94A3B8', '#C4B5FD'];
+const GOLD = '#D4AF37';
+const CHAMPAGNE = '#F2DFA8';
+const BRONZE = '#A77C16';
+const SLATE_GOLD = '#8C836B';
 
-const QUICK_ACTIONS = [
-  { label: 'Log Electricity', to: '/electricity', icon: Zap, tone: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100' },
-  { label: 'Log Water', to: '/water', icon: Droplets, tone: 'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100' },
-  { label: 'Log Waste', to: '/waste', icon: Trash2, tone: 'bg-[#211A35] text-[#7C3AED] border-[#A78BFA] hover:bg-[#2E1F4D]' },
-  { label: 'Report Issue', to: '/actions', icon: Plus, tone: 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100' },
-  { label: 'Impact Calc', to: '/impact', icon: Calculator, tone: 'bg-violet-50 text-violet-800 border-violet-200 hover:bg-violet-100' },
-  { label: 'Leaderboard', to: '/leaderboard', icon: Trophy, tone: 'bg-[#0B0B14] text-[#CBD5E1] border-[#34344A] hover:bg-[#211A35]' },
-];
+function GoldProgressRing({ value = 0, label, sublabel, unit = '%', size = 104 }) {
+  const clamped = Math.max(0, Math.min(100, Number(value) || 0));
+  const stroke = 8;
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference - (clamped / 100) * circumference;
+  const gradId = `gold-ring-${label.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
+
+  return (
+    <div className="flex flex-col items-center text-center rounded-2xl border border-[#D4AF37]/15 bg-black/30 p-3.5 hover:border-[#D4AF37]/38 transition-colors">
+      <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
+        <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
+          <defs>
+            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={BRONZE} />
+              <stop offset="50%" stopColor={GOLD} />
+              <stop offset="100%" stopColor={CHAMPAGNE} />
+            </linearGradient>
+          </defs>
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke="rgba(212,175,55,0.14)"
+            strokeWidth={stroke}
+          />
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke={`url(#${gradId})`}
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={dashOffset}
+            style={{
+              transition: 'stroke-dashoffset 600ms cubic-bezier(0.16, 1, 0.3, 1)',
+              filter: 'drop-shadow(0 0 6px rgba(212,175,55,0.4))',
+            }}
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-lg font-extrabold text-[#F8F6F0] tabular-nums leading-none">
+            {formatNumber(clamped, 0)}
+            <span className="text-[11px] font-semibold text-[#F2DFA8]">{unit}</span>
+          </span>
+        </div>
+      </div>
+      <p className="mt-2.5 text-xs font-semibold text-[#F8F6F0] leading-tight">{label}</p>
+      {sublabel && <p className="mt-0.5 text-[10px] text-[#9E9B90] truncate max-w-full">{sublabel}</p>}
+    </div>
+  );
+}
+
+function GoldKpiCard({ label, value, unit, icon: Icon, sublabel, badge, badgeTone = 'gold', loading }) {
+  const badgeCls = {
+    gold: 'border-[#D4AF37]/35 bg-[#D4AF37]/12 text-[#F2DFA8]',
+    danger: 'border-rose-400/40 bg-rose-500/15 text-rose-300',
+    muted: 'border-white/15 bg-white/5 text-[#D4CFC0]',
+  }[badgeTone] || 'border-[#D4AF37]/35 bg-[#D4AF37]/12 text-[#F2DFA8]';
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+      className="gold-glass-card relative overflow-hidden rounded-2xl p-5"
+    >
+      <span
+        className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#D4AF37]/80 to-transparent"
+        aria-hidden="true"
+      />
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-medium uppercase tracking-[0.07em] text-[#A8A396] leading-snug">
+            {label}
+          </p>
+          {loading ? (
+            <div className="mt-3 h-8 w-28 rounded-lg bg-[#D4AF37]/10 animate-pulse" />
+          ) : (
+            <div className="mt-2.5 flex items-baseline gap-1.5 flex-wrap">
+              <span className="text-[28px] font-extrabold tracking-tight text-[#F8F6F0] tabular-nums leading-none">
+                {value}
+              </span>
+              {unit && <span className="text-xs font-semibold text-[#D4AF37]">{unit}</span>}
+            </div>
+          )}
+        </div>
+        <span className="w-11 h-11 rounded-xl border border-[#D4AF37]/35 bg-gradient-to-br from-[#D4AF37]/18 to-[#D4AF37]/5 text-[#F2DFA8] flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(212,175,55,0.12)]">
+          <Icon className="w-5 h-5" aria-hidden="true" />
+        </span>
+      </div>
+      <div className="mt-4 pt-3 border-t border-[#D4AF37]/12 flex items-center justify-between gap-2 flex-wrap">
+        <span className="text-[11px] text-[#9E9B90] truncate">{sublabel}</span>
+        {badge && (
+          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10.5px] font-semibold whitespace-nowrap ${badgeCls}`}>
+            {badge}
+          </span>
+        )}
+      </div>
+    </motion.div>
+  );
+}
+
+function SectionCard({ title, subtitle, icon: Icon, action, children, className = '' }) {
+  return (
+    <div className={`gold-glass-card rounded-2xl p-5 min-w-0 max-w-full ${className}`}>
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div className="flex items-center gap-3 min-w-0">
+          {Icon && (
+            <span className="w-9 h-9 rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/10 text-[#F2DFA8] flex items-center justify-center shrink-0">
+              <Icon className="w-4 h-4" aria-hidden="true" />
+            </span>
+          )}
+          <div className="min-w-0">
+            <h3 className="text-[14.5px] font-bold text-[#F8F6F0] tracking-tight truncate">{title}</h3>
+            {subtitle && <p className="text-[11px] text-[#9E9B90] mt-0.5 truncate">{subtitle}</p>}
+          </div>
+        </div>
+        {action && <div className="shrink-0">{action}</div>}
+      </div>
+      {children}
+    </div>
+  );
+}
 
 export function OverviewPage() {
-  const { overview, departments, refreshTick, liveEvents, pushToast } = useCampus();
-  const { isDark } = useTheme();
-  const wasteColors = isDark ? WASTE_COLORS_DARK : WASTE_COLORS_LIGHT;
-  const navigate = useNavigate();
+  const { user } = useAuth();
+  const {
+    health,
+    departments,
+    overview,
+    backendOnline,
+    socketConnected,
+    lastStreamAt,
+    liveEvents,
+    refreshTick,
+    triggerRefresh,
+  } = useCampus();
 
+  const roleCfg = user ? getRoleConfig(user.role) : null;
+  const isMainAdmin = !user || user.role === 'main_admin';
+  const showSimulatedTag = health?.database !== 'mysql';
+
+  const [now, setNow] = useState(() => new Date());
   const [electricity, setElectricity] = useState([]);
   const [water, setWater] = useState([]);
   const [waste, setWaste] = useState([]);
@@ -90,10 +206,10 @@ export function OverviewPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Customizable Dashboard Widgets state (persisted locally)
-  const [widgetPrefs, setWidgetPrefs] = useState(() => loadWidgetPreferences());
-  const [editingWidgets, setEditingWidgets] = useState(false);
-  const [catalogOpen, setCatalogOpen] = useState(false);
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 30000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const loadAll = useCallback(() => {
     setLoading(true);
@@ -124,164 +240,183 @@ export function OverviewPage() {
     loadAll();
   }, [loadAll, refreshTick]);
 
-  // Filter full saved layouts to only currently visible widgets
-  const activeSet = useMemo(() => new Set(widgetPrefs.activeIds), [widgetPrefs.activeIds]);
+  // Role-aware data access indicator
+  const canSeeElectricity = isMainAdmin || user?.role === 'electricity_admin';
+  const canSeeWater = isMainAdmin || user?.role === 'water_admin';
+  const canSeeWaste = isMainAdmin || user?.role === 'waste_admin';
 
-  const visibleLayouts = useMemo(() => {
-    const filtered = {};
-    Object.keys(widgetPrefs.layouts).forEach((bp) => {
-      filtered[bp] = (widgetPrefs.layouts[bp] || []).filter((it) => activeSet.has(it.i));
-    });
-    return filtered;
-  }, [widgetPrefs.layouts, activeSet]);
+  // Real aggregated totals from backend
+  const totalKwh = Number(overview?.electricity?.total_kwh || 0);
+  const elecAlertsCount = Number(overview?.electricity?.unusual_alerts_count || 0);
+  const totalWaterL = Number(overview?.water?.total_liters_consumed || 0);
+  const totalWaterWastedL = Number(overview?.water?.total_liters_wasted || 0);
+  const waterLeakCount = Number(overview?.water?.leakage_alerts_count || 0);
+  const totalWetKg = Number(overview?.waste?.total_wet_kg || 0);
+  const totalDryKg = Number(overview?.waste?.total_dry_kg || 0);
+  const totalRecycledKg = Number(overview?.waste?.total_recyclable_kg || 0);
+  const totalWasteKg = totalWetKg + totalDryKg;
 
-  const persistBreakpointUpdate = useCallback((bp, updatedLayout) => {
-    setWidgetPrefs((prev) => {
-      const next = {
-        ...prev,
-        layouts: mergeBreakpointLayout(prev.layouts, bp, updatedLayout),
-      };
-      saveWidgetPreferences(next);
-      return next;
-    });
-  }, []);
+  const avgEcoScore = useMemo(() => {
+    if (!leaderboard.length) return null;
+    const sum = leaderboard.reduce((acc, r) => acc + Number(r.total_eco_score || 0), 0);
+    return +(sum / leaderboard.length).toFixed(1);
+  }, [leaderboard]);
 
-  const handleToggleWidget = useCallback(
-    (id) => {
-      const meta = WIDGET_CATALOG.find((w) => w.id === id);
-      setWidgetPrefs((prev) => {
-        const exists = prev.activeIds.includes(id);
-        const nextActiveIds = exists
-          ? prev.activeIds.filter((item) => item !== id)
-          : [...prev.activeIds, id];
-        const next = { ...prev, activeIds: nextActiveIds };
-        saveWidgetPreferences(next);
-        if (meta) {
-          pushToast(
-            exists ? 'Widget Hidden' : 'Widget Added',
-            `${meta.title} ${exists ? 'removed from' : 'added to'} your dashboard.`,
-            'info'
-          );
-        }
-        return next;
-      });
-    },
-    [pushToast]
-  );
+  // Gold circular ring percentages (strictly derived from real backend data)
+  const recyclingRate = useMemo(() => {
+    const denom = totalWasteKg + totalRecycledKg;
+    return denom > 0 ? Math.min(100, (totalRecycledKg / denom) * 100) : 0;
+  }, [totalWasteKg, totalRecycledKg]);
 
-  const handleRemoveWidget = useCallback(
-    (id) => {
-      const meta = WIDGET_CATALOG.find((w) => w.id === id);
-      setWidgetPrefs((prev) => {
-        if (!prev.activeIds.includes(id)) return prev;
-        const next = {
-          ...prev,
-          activeIds: prev.activeIds.filter((item) => item !== id),
-        };
-        saveWidgetPreferences(next);
-        if (meta) {
-          pushToast('Widget Hidden', `Re-add "${meta.title}" anytime from Widgets.`, 'info');
-        }
-        return next;
-      });
-    },
-    [pushToast]
-  );
+  const avgTankLevel = useMemo(() => {
+    if (!tanks.length) return 0;
+    const sum = tanks.reduce((acc, t) => acc + Number(t.tank_level_percent || 0), 0);
+    return Math.min(100, sum / tanks.length);
+  }, [tanks]);
 
-  const handleResetLayout = useCallback(() => {
-    clearWidgetPreferences();
-    setWidgetPrefs({
-      activeIds: [...DEFAULT_ACTIVE_WIDGETS],
-      layouts: cloneDefaultLayouts(),
-    });
-    pushToast('Layout Reset', 'Restored all 8 default dashboard widgets and positions.', 'success');
-  }, [pushToast]);
+  const resolvedCount = complaints.filter((c) => c.status === 'Resolved').length;
+  const openComplaints = complaints.filter((c) => c.status !== 'Resolved');
+  const ticketResolutionRate = complaints.length > 0 ? (resolvedCount / complaints.length) * 100 : 0;
+  const topEcoScore = leaderboard.length > 0 ? Number(leaderboard[0]?.total_eco_score || 0) : 0;
 
-  // Real department-wise resource aggregation
-  const deptBreakdown = useMemo(() => {
+  // Chart 1: Electricity Consumption Graph (actual vs baseline by room/reading)
+  const elecSeries = useMemo(() => {
+    return electricity.slice(0, 8).map((r) => ({
+      name: `${r.department_code || ''} ${r.room_number || ''}`.trim() || r.record_date,
+      actual: Number(r.kwh_used || 0),
+      baseline: Number(r.baseline_kwh || 0),
+    }));
+  }, [electricity]);
+
+  // Chart 2: Water Usage Graph (by tank / record)
+  const waterSeries = useMemo(() => {
+    return water.slice(0, 8).map((r) => ({
+      name: r.tank_name || r.record_date || `#${r.id}`,
+      liters: Number(r.liters_consumed || 0),
+      wasted: Number(r.liters_wasted || 0),
+    }));
+  }, [water]);
+
+  // Chart 3: Waste Management Graph (grouped by department from live records)
+  const wasteDeptSeries = useMemo(() => {
     const map = new Map();
     departments.forEach((d) => {
-      map.set(d.id, {
-        code: d.code,
-        name: d.name,
-        electricity: 0,
-        water: 0,
-        waterScaled: 0,
-        waste: 0,
-      });
-    });
-    electricity.forEach((r) => {
-      const entry = map.get(Number(r.department_id));
-      if (entry) entry.electricity = +(entry.electricity + Number(r.kwh_used || 0)).toFixed(1);
-    });
-    water.forEach((r) => {
-      const entry = map.get(Number(r.department_id));
-      if (entry) {
-        entry.water = +(entry.water + Number(r.liters_consumed || 0)).toFixed(1);
-        entry.waterScaled = Math.round(entry.water / 10);
-      }
+      map.set(d.id, { dept: d.code, wet: 0, dry: 0, recyclable: 0 });
     });
     waste.forEach((r) => {
       const entry = map.get(Number(r.department_id));
-      if (entry) {
-        entry.waste = +(
-          entry.waste +
-          Number(r.wet_waste_kg || 0) +
-          Number(r.dry_waste_kg || 0)
-        ).toFixed(1);
-      }
+      if (!entry) return;
+      entry.wet = +(entry.wet + Number(r.wet_waste_kg || 0)).toFixed(1);
+      entry.dry = +(entry.dry + Number(r.dry_waste_kg || 0)).toFixed(1);
+      entry.recyclable = +(entry.recyclable + Number(r.recyclable_kg || 0)).toFixed(1);
     });
     return Array.from(map.values());
-  }, [departments, electricity, water, waste]);
+  }, [departments, waste]);
 
-  const roomElectricityChart = useMemo(
-    () =>
-      electricity.slice(0, 6).map((r) => ({
-        room: `${r.department_code} ${r.room_number}`,
-        actual: Number(r.kwh_used),
-        baseline: Number(r.baseline_kwh),
-        unusual: Boolean(r.is_unusual),
-      })),
-    [electricity]
-  );
+  // Chart 4: Weekly Activity Bar Chart (real counts by record date from backend!)
+  const weeklyActivity = useMemo(() => {
+    const map = new Map();
+    const bump = (rawDate, key) => {
+      if (!rawDate) return;
+      const day = String(rawDate).slice(0, 10);
+      if (!map.has(day)) {
+        const dt = new Date(`${day}T00:00:00`);
+        const label = Number.isNaN(dt.getTime())
+          ? day.slice(5)
+          : dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+        map.set(day, { date: day, label, electricity: 0, water: 0, waste: 0, actions: 0 });
+      }
+      map.get(day)[key] += 1;
+    };
+    electricity.forEach((r) => bump(r.record_date || r.created_at, 'electricity'));
+    water.forEach((r) => bump(r.record_date || r.created_at, 'water'));
+    waste.forEach((r) => bump(r.record_date || r.created_at, 'waste'));
+    complaints.forEach((c) => bump(c.created_at, 'actions'));
+    return Array.from(map.values())
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(-7);
+  }, [electricity, water, waste, complaints]);
 
-  const wastePie = useMemo(() => {
-    if (!overview?.waste) return [];
-    return [
-      { name: 'Wet Waste', value: Number(overview.waste.total_wet_kg || 0) },
-      { name: 'Dry Waste', value: Number(overview.waste.total_dry_kg || 0) },
-      { name: 'Recyclable', value: Number(overview.waste.total_recyclable_kg || 0) },
-    ].filter((d) => d.value > 0);
-  }, [overview]);
+  // Chart 5: Sustainability Performance Chart (backend leaderboard scores)
+  const sustainabilitySeries = useMemo(() => {
+    return leaderboard.slice(0, 6).map((row) => ({
+      dept: row.department_code || row.department_name?.slice(0, 6) || `D${row.id}`,
+      score: Number(row.total_eco_score || 0),
+      electricity: Number(row.electricity_score || 0),
+      water: Number(row.water_score || 0),
+      waste: Number(row.waste_score || 0),
+    }));
+  }, [leaderboard]);
 
-  const totalWasteKg = useMemo(
-    () =>
-      Number(overview?.waste?.total_wet_kg || 0) +
-      Number(overview?.waste?.total_dry_kg || 0),
-    [overview]
-  );
+  // Department-wise performance table
+  const deptPerformance = useMemo(() => {
+    const map = new Map();
+    departments.forEach((d) => {
+      map.set(d.id, {
+        id: d.id,
+        code: d.code,
+        name: d.name,
+        kwh: 0,
+        liters: 0,
+        wasteKg: 0,
+        score: null,
+      });
+    });
+    electricity.forEach((r) => {
+      const e = map.get(Number(r.department_id));
+      if (e) e.kwh = +(e.kwh + Number(r.kwh_used || 0)).toFixed(1);
+    });
+    water.forEach((r) => {
+      const e = map.get(Number(r.department_id));
+      if (e) e.liters = +(e.liters + Number(r.liters_consumed || 0)).toFixed(1);
+    });
+    waste.forEach((r) => {
+      const e = map.get(Number(r.department_id));
+      if (e) e.wasteKg = +(e.wasteKg + Number(r.wet_waste_kg || 0) + Number(r.dry_waste_kg || 0)).toFixed(1);
+    });
+    leaderboard.forEach((l) => {
+      const match = Array.from(map.values()).find(
+        (d) =>
+          Number(d.id) === Number(l.department_id) ||
+          d.code === l.department_code ||
+          d.name === l.department_name
+      );
+      if (match) match.score = Number(l.total_eco_score || 0);
+    });
+    return Array.from(map.values());
+  }, [departments, electricity, water, waste, leaderboard]);
 
-  const topScore = leaderboard.length > 0 ? leaderboard[0]?.total_eco_score : null;
-  const openComplaints = complaints.filter((c) => c.status !== 'Resolved');
+  // Recent Alerts (strictly from real backend overview)
+  const recentAlerts = useMemo(() => {
+    const list = [];
+    if (canSeeElectricity) {
+      (overview?.electricity?.alerts || []).forEach((a) => {
+        list.push({
+          id: `e-${a.id}`,
+          kind: 'Electricity',
+          severity: 'Warning',
+          title: `${a.department_code || 'Dept'} · ${a.room_number}`,
+          detail: a.alert_message || `High usage: ${formatNumber(a.kwh_used)} kWh`,
+          to: '/electricity',
+        });
+      });
+    }
+    if (canSeeWater) {
+      (overview?.water?.alerts || []).forEach((w) => {
+        list.push({
+          id: `w-${w.id}`,
+          kind: 'Water',
+          severity: 'Critical',
+          title: `${w.department_code || 'Dept'} · ${w.tank_name}`,
+          detail: `Leakage detected — ${formatNumber(w.liters_wasted)} L wasted (${w.tank_level_percent}% tank)`,
+          to: '/water',
+        });
+      });
+    }
+    return list.slice(0, 5);
+  }, [overview, canSeeElectricity, canSeeWater]);
 
-  const activeAlerts = [
-    ...(overview?.electricity?.alerts || []).map((a) => ({
-      id: `e-${a.id}`,
-      type: 'electricity',
-      title: `${a.department_code || 'Dept'} · ${a.room_number}`,
-      detail: a.alert_message || `High usage: ${formatNumber(a.kwh_used)} kWh`,
-      to: '/electricity',
-    })),
-    ...(overview?.water?.alerts || []).map((w) => ({
-      id: `w-${w.id}`,
-      type: 'water',
-      title: `${w.department_code || 'Dept'} · ${w.tank_name}`,
-      detail: `Leakage detected — ${formatNumber(w.liters_wasted)} L wasted (${w.tank_level_percent}% tank)`,
-      to: '/water',
-    })),
-  ];
-
-  // Unified Recent Activities combining live Socket.IO events + backend action audit history
+  // Recent Activities (Socket.IO live events + backend action audit history)
   const recentActivities = useMemo(() => {
     const liveMapped = liveEvents.slice(0, 3).map((ev) => ({
       id: `live-${ev.id}`,
@@ -302,638 +437,662 @@ export function OverviewPage() {
     return [...liveMapped, ...historyMapped].slice(0, 6);
   }, [liveEvents, actionHistory]);
 
-  const renderWidgetContent = (id) => {
-    switch (id) {
-      case 'dept-resources':
-        return (
-          <ChartCard
-            fillHeight
-            title="Department-wise Resource Usage"
-            subtitle="Electricity (kWh) vs Water (×10 L scaled)"
-            icon={Building2}
-            iconTone="emerald"
-            loading={loading}
-            isEmpty={deptBreakdown.length === 0}
-            emptyTitle="No department data"
-            emptyDescription="Add department records in the backend to view this chart."
-          >
-            <BarChart data={deptBreakdown} barGap={6} accessibilityLayer>
-              <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-              <XAxis dataKey="code" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-              <YAxis tick={{ fill: '#94A3B8', fontSize: 11.5 }} axisLine={false} tickLine={false} />
-              <Tooltip
-                contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }}
-                formatter={(v, name) =>
-                  name === 'Water (×10 L)'
-                    ? [`${formatNumber(v * 10)} L`, 'Water']
-                    : [`${formatNumber(v)} kWh`, 'Electricity']
-                }
-              />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="electricity" name="Electricity (kWh)" fill={RESOURCE_CHART_COLORS.electricity} radius={[6, 6, 0, 0]} maxBarSize={38} />
-              <Bar dataKey="waterScaled" name="Water (×10 L)" fill={RESOURCE_CHART_COLORS.water} radius={[6, 6, 0, 0]} maxBarSize={38} />
-            </BarChart>
-          </ChartCard>
-        );
+  // Sustainability Goals (transparent targets vs real backend progress)
+  const goals = [
+    {
+      title: 'Waste Diversion & Recycling',
+      actual: recyclingRate,
+      target: 60,
+      note: `${formatNumber(totalRecycledKg, 1)} kg recycled of ${formatNumber(totalWasteKg + totalRecycledKg, 1)} kg logged`,
+    },
+    {
+      title: 'Maintenance Ticket Closure',
+      actual: ticketResolutionRate,
+      target: 85,
+      note: `${resolvedCount} of ${complaints.length} complaints resolved`,
+    },
+    {
+      title: 'Water Tank Reserve Health',
+      actual: avgTankLevel,
+      target: 75,
+      note: `${tanks.length} monitored tank${tanks.length === 1 ? '' : 's'} average level`,
+    },
+    {
+      title: 'Campus Eco Score Benchmark',
+      actual: avgEcoScore ?? 0,
+      target: 80,
+      note: avgEcoScore !== null ? `Average backend score: ${formatNumber(avgEcoScore, 1)} / 100` : 'Awaiting backend rankings',
+    },
+  ];
 
-      case 'waste-composition':
-        return (
-          <ChartCard
-            fillHeight
-            title="Waste Composition"
-            subtitle="Wet, dry & recyclable (kg)"
-            icon={Recycle}
-            iconTone="emerald"
-            loading={loading}
-            isEmpty={wastePie.length === 0}
-            emptyTitle="No waste logs"
-            emptyDescription="Add waste entries to view proportions."
-            footer={
-              <div className="grid grid-cols-3 gap-1.5">
-                {wastePie.map((item, i) => (
-                  <div key={item.name} className="rounded-xl bg-[#1B1B30] px-1.5 py-2 text-center border border-[#29293E]">
-                    <div className="flex items-center justify-center gap-1 mb-0.5">
-                      <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: wasteColors[i % wasteColors.length] }} />
-                      <span className="text-[10px] font-medium text-[#94A3B8] whitespace-nowrap">
-                        {item.name === 'Recyclable' ? 'Recycled' : item.name.replace(' Waste', '')}
-                      </span>
-                    </div>
-                    <p className="text-xs font-bold text-[#F8FAFC] tabular-nums">{formatNumber(item.value, 1)} kg</p>
-                  </div>
-                ))}
-              </div>
-            }
-          >
-            <PieChart accessibilityLayer>
-              <Pie data={wastePie} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius="52%" outerRadius="78%" paddingAngle={3}>
-                {wastePie.map((_, i) => (
-                  <Cell key={i} fill={wasteColors[i % wasteColors.length]} />
-                ))}
-              </Pie>
-              <Tooltip formatter={(v) => [`${formatNumber(v, 1)} kg`, 'Weight']} />
-            </PieChart>
-          </ChartCard>
-        );
+  const dateLabel = now.toLocaleDateString('en-IN', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
+  const timeLabel = now.toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
-      case 'room-electricity':
-        return (
-          <ChartCard
-            fillHeight
-            title="Room Electricity vs Baseline"
-            subtitle="Spikes above baseline across monitored labs"
-            icon={DoorOpen}
-            iconTone="amber"
-            loading={loading}
-            isEmpty={roomElectricityChart.length === 0}
-            emptyTitle="No room readings"
-            emptyDescription="Log meter readings on Electricity page."
-          >
-            <BarChart data={roomElectricityChart} barGap={4} accessibilityLayer>
-              <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
-              <XAxis dataKey="room" tick={{ fill: '#94A3B8', fontSize: 10.5 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
-              <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="baseline" name="Baseline (kWh)" fill="#47475D" radius={[5, 5, 0, 0]} maxBarSize={26} />
-              <Bar dataKey="actual" name="Actual (kWh)" fill="#D97706" radius={[5, 5, 0, 0]} maxBarSize={26}>
-                {roomElectricityChart.map((entry, idx) => (
-                  <Cell key={idx} fill={entry.unusual ? '#DC2626' : '#D97706'} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ChartCard>
-        );
-
-      case 'water-tanks':
-        return (
-          <Card className="h-full flex flex-col min-h-0">
-            <CardHeader
-              title="Water Tank Snapshot"
-              subtitle="Latest levels from GET /api/water/tanks"
-              icon={Droplets}
-              iconTone="sky"
-              action={<Link to="/water" className="text-xs font-semibold text-[#7C3AED] hover:underline">View all</Link>}
-            />
-            {tanks.length === 0 ? (
-              <EmptyState icon={Droplets} title="No tanks available" description="Log a water tank reading to view levels." />
-            ) : (
-              <div className="space-y-4 overflow-y-auto flex-1 min-h-0 pr-1">
-                {tanks.slice(0, 5).map((t) => {
-                  const pct = Math.max(0, Math.min(100, Number(t.tank_level_percent || 0)));
-                  return (
-                    <div key={t.tank_name} className="space-y-1.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-[#F8FAFC] truncate">
-                          {t.tank_name} <span className="text-[#94A3B8] font-normal">· {t.department_code}</span>
-                        </span>
-                        <div className="flex items-center gap-2 shrink-0">
-                          {t.leakage_detected && <Badge tone="rose" className="!py-0 !px-1.5 !text-[10px]">Leak</Badge>}
-                          <span className="font-bold tabular-nums text-[#F8FAFC]">{pct}%</span>
-                        </div>
-                      </div>
-                      <div className="h-2.5 rounded-full bg-[#25253A] overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all duration-500 ${t.leakage_detected ? 'bg-rose-500' : pct < 45 ? 'bg-amber-500' : 'bg-[#7C3AED]'}`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </Card>
-        );
-
-      case 'active-alerts':
-        return (
-          <Card className="h-full flex flex-col min-h-0">
-            <CardHeader
-              title="Active Anomalies & Alerts"
-              subtitle="Priority electricity spikes & water leakages"
-              icon={AlertTriangle}
-              iconTone="rose"
-              action={<Link to="/ai" className="text-xs font-semibold text-[#7C3AED] hover:underline">AI Analysis</Link>}
-            />
-            {activeAlerts.length === 0 ? (
-              <EmptyState icon={Sparkles} title="All systems nominal" description="No active spikes or leakage alerts reported." />
-            ) : (
-              <div className="space-y-2.5 overflow-y-auto flex-1 min-h-0 pr-1">
-                {activeAlerts.map((a) => (
-                  <Link
-                    key={a.id}
-                    to={a.to}
-                    className={`block rounded-xl border p-3.5 transition-colors ${
-                      a.type === 'water'
-                        ? 'bg-rose-50/70 border-rose-200 hover:bg-rose-50'
-                        : 'bg-amber-50/70 border-amber-200 hover:bg-amber-50'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-xs font-bold text-[#F8FAFC] truncate">{a.title}</span>
-                      <Badge tone={a.type === 'water' ? 'rose' : 'amber'}>{a.type === 'water' ? 'Leakage' : 'Spike'}</Badge>
-                    </div>
-                    <p className="text-xs text-[#94A3B8]">{a.detail}</p>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </Card>
-        );
-
-      case 'recent-activities':
-        return (
-          <Card className="h-full flex flex-col min-h-0">
-            <CardHeader
-              title="Recent Activities"
-              subtitle="Audit history & live Socket.IO events"
-              icon={Activity}
-              iconTone="emerald"
-              action={<Link to="/actions" className="text-xs font-semibold text-[#7C3AED] hover:underline">All logs</Link>}
-            />
-            {recentActivities.length === 0 ? (
-              <EmptyState icon={Activity} title="No activity yet" description="Actions and live sensor events appear here." />
-            ) : (
-              <div className="overflow-y-auto flex-1 min-h-0 pr-1">
-                <ol className="relative border-l-2 border-[#2E1F4D] ml-2 space-y-3.5 pl-5">
-                  {recentActivities.map((act) => (
-                    <li key={act.id} className="relative">
-                      <span
-                        className={`absolute -left-[25px] top-1.5 w-3 h-3 rounded-full ring-4 ring-white ${
-                          act.isLive ? 'bg-[#3B82F6]' : 'bg-[#7C3AED]'
-                        }`}
-                      />
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="text-xs font-bold text-[#F8FAFC] truncate">{act.title}</span>
-                          {act.isLive && (
-                            <Badge tone="emerald" className="!py-0 !px-1.5 !text-[10px]">Live</Badge>
-                          )}
-                        </div>
-                        <span className="text-[10.5px] text-[#94A3B8] tabular-nums shrink-0">
-                          {formatDateTime(act.at).split(',')[1]?.trim()}
-                        </span>
-                      </div>
-                      <p className="text-xs text-[#94A3B8] mt-0.5 leading-snug">
-                        {act.detail} <span className="text-[#94A3B8]">· {act.actor}</span>
-                      </p>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
-          </Card>
-        );
-
-      case 'recent-complaints':
-        return (
-          <DataTable
-            fillHeight
-            title="Recent Campus Complaints"
-            subtitle="Live from GET /api/actions/complaints"
-            icon={ClipboardCheck}
-            iconTone="emerald"
-            action={<Link to="/actions" className="text-xs font-semibold text-[#7C3AED] hover:underline inline-flex items-center gap-1">Manage All <ArrowRight className="w-3.5 h-3.5" /></Link>}
-            rows={complaints.slice(0, 6)}
-            loading={loading}
-            emptyTitle="No complaints found"
-            emptyDescription="Submit a complaint under Actions & Issues."
-            columns={[
-              { key: 'title', header: 'Issue', render: (c) => (<><p className="font-semibold text-[#F8FAFC] text-[13px]">{c.title}</p><p className="text-[11px] text-[#94A3B8]">{c.location}</p></>) },
-              { key: 'category', header: 'Category', cellClassName: 'text-xs text-[#94A3B8] whitespace-nowrap', render: (c) => labelizeCategory(c.category) },
-              { key: 'priority', header: 'Priority', render: (c) => <Badge tone={priorityTone(c.priority)} className="capitalize">{c.priority}</Badge> },
-              { key: 'status', header: 'Status', render: (c) => <Badge tone={statusTone(c.status)} dot>{c.status}</Badge> },
-            ]}
-          />
-        );
-
-      case 'top-performer':
-        return (
-          <Card className="h-full bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#7C3AED] !border-[#7C3AED] text-white flex flex-col justify-between overflow-hidden">
-            <div className="min-h-0 overflow-y-auto">
-              <div className="flex items-center justify-between gap-2 mb-4">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2E1F4D]/15 border border-[#A78BFA]/25 text-[#2E1F4D] text-[11px] font-semibold">
-                  <Trophy className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">Top Green Performer</span>
-                </span>
-                <Link to="/leaderboard" className="text-xs font-semibold text-[#2E1F4D] hover:text-white inline-flex items-center gap-1 shrink-0">
-                  Rankings <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-              {leaderboard[0] ? (
-                <>
-                  <p className="text-lg font-bold tracking-tight text-white">{leaderboard[0].department_name}</p>
-                  <p className="text-xs text-[#2E1F4D]/75 mt-0.5">{leaderboard[0].class_or_room} · {leaderboard[0].badge}</p>
-                  <div className="mt-4 flex items-baseline gap-2">
-                    <span className="text-4xl font-extrabold tabular-nums text-[#2E1F4D]">{formatNumber(leaderboard[0].total_eco_score, 1)}</span>
-                    <span className="text-xs text-[#2E1F4D]/70">/ 100 Score</span>
-                  </div>
-                  <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded-xl bg-white/10 border border-white/10 py-2">
-                      <p className="text-[10px] text-[#2E1F4D]/70">Elec</p>
-                      <p className="text-sm font-bold tabular-nums">{leaderboard[0].electricity_score}</p>
-                    </div>
-                    <div className="rounded-xl bg-white/10 border border-white/10 py-2">
-                      <p className="text-[10px] text-[#2E1F4D]/70">Water</p>
-                      <p className="text-sm font-bold tabular-nums">{leaderboard[0].water_score}</p>
-                    </div>
-                    <div className="rounded-xl bg-white/10 border border-white/10 py-2">
-                      <p className="text-[10px] text-[#2E1F4D]/70">Waste</p>
-                      <p className="text-sm font-bold tabular-nums">{leaderboard[0].waste_score}</p>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <p className="text-sm text-[#2E1F4D]/75">No leaderboard data yet.</p>
-              )}
-            </div>
-            <p className="mt-4 pt-3 border-t border-white/10 text-[11.5px] text-[#2E1F4D]/75 truncate shrink-0">
-              {leaderboard[0]?.reward_title || 'Monthly Green Trophy'}
-            </p>
-          </Card>
-        );
-
-      default:
-        return null;
-    }
-  };
-
-  if (loading && !overview) {
-    return <LoadingState label="Loading Eco-Nexa AI Command Center..." />;
+  if (error) {
+    return (
+      <div className="gold-glass-card rounded-2xl p-8">
+        <EmptyState
+          icon={ServerOff}
+          title="Could not load dashboard metrics"
+          description={error}
+          action={
+            <button
+              type="button"
+              onClick={loadAll}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#D4AF37]/45 bg-[#D4AF37]/15 px-4 py-2 text-xs font-semibold text-[#F2DFA8] hover:bg-[#D4AF37]/25"
+            >
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+              Retry
+            </button>
+          }
+        />
+      </div>
+    );
   }
 
-  const activeCatalogItems = WIDGET_CATALOG.filter((w) => activeSet.has(w.id));
-
   return (
-    <div className="space-y-6">
-      {/* Unified Executive Hero */}
-      <SpotlightHero className="p-6 sm:p-7">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-          <div className="max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2E1F4D]/15 border border-[#A78BFA]/30 text-[#2E1F4D] text-[11px] font-semibold">
-                <Sparkles className="w-3.5 h-3.5" />
-                Eco-Nexa AI · Enterprise Admin Panel
+    <div className="space-y-6 min-w-0 max-w-full overflow-x-clip">
+      {/* Top Hero Greeting Section */}
+      <div className="gold-glass-card relative overflow-hidden rounded-3xl p-5 sm:p-6">
+        <div
+          className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#D4AF37]/10 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/12 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#F2DFA8]">
+                <Sparkles className="w-3 h-3 text-[#D4AF37]" aria-hidden="true" />
+                Good Morning, Admin
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#3B82F6]/25 border border-[#C4B5FD]/40 text-[#2E1F4D] text-[11px] font-semibold">
-                Live Backend Connected
-              </span>
+              {showSimulatedTag ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                  <FlaskConical className="w-3 h-3" aria-hidden="true" />
+                  Simulated Demo Data
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F2DFA8]">
+                  <Radio className="w-3 h-3" aria-hidden="true" />
+                  Live Backend
+                </span>
+              )}
+              {roleCfg && !isMainAdmin && (
+                <span className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[10px] font-semibold text-[#D4CFC0]">
+                  Scope: {roleCfg.label}
+                </span>
+              )}
             </div>
-            <h2 className="premium-heading text-2xl sm:text-[30px] font-extrabold tracking-tight text-white leading-tight">
-              Your entire campus sustainability command center.
+
+            <h2 className="login-gold-heading text-2xl font-extrabold tracking-tight sm:text-3xl">
+              EcoCampus AI Dashboard
             </h2>
-            <p className="text-sm text-[#2E1F4D]/80 mt-2 leading-relaxed">
-              Electricity, water, waste, rankings, alerts, live activities &amp; quick actions — unified in one customizable AI workspace.
+            <p className="text-xs text-[#A8A396] max-w-2xl">
+              Real-time campus sustainability command view powered by backend REST APIs and live Socket.IO telemetry streams.
             </p>
           </div>
+
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <StarBorder
-              onClick={() => navigate('/ai')}
-              color="#2E1F4D"
-              trailColor="#3B82F6"
-              backgroundColor="#5B21B6"
-              textColor="#FFFFFF"
-              borderColor="rgba(196,181,253,0.28)"
-              duration={4}
-              stars={2}
-              trailLength={0.3}
-              thickness={1.5}
-              radius={12}
-              glow={0.75}
-              sparkle
-              hover="lap"
-              clickPulse
-              className="px-5 py-2.5 text-sm font-bold shadow-lg shadow-black/15"
+            <div className="rounded-2xl border border-[#D4AF37]/20 bg-black/40 px-4 py-2.5 text-right">
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#F2DFA8] tabular-nums">
+                <CalendarClock className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
+                {timeLabel}
+              </p>
+              <p className="text-[10.5px] text-[#9E9B90] mt-0.5">{dateLabel}</p>
+            </div>
+
+            <button
+              type="button"
+              onClick={triggerRefresh}
+              className="inline-flex items-center gap-2 rounded-2xl border border-[#D4AF37]/50 bg-gradient-to-br from-[#D4AF37] to-[#A77C16] px-4 py-3 text-xs font-bold text-[#111414] shadow-[0_0_24px_rgba(212,175,55,0.22)] hover:brightness-105 transition"
             >
-              <Sparkles className="w-4 h-4 text-[#C4B5FD]" />
-              Open AI Assistant
-            </StarBorder>
-            <Link
-              to="/impact"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#A78BFA]/35 bg-white/10 hover:bg-white/18 px-4 py-2.5 text-sm font-semibold text-white transition-colors"
-            >
-              Impact Calculator
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+              Refresh Live
+            </button>
           </div>
         </div>
-      </SpotlightHero>
-
-      {/* Quick Action Buttons Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-        {QUICK_ACTIONS.map((qa, i) => {
-          const Icon = qa.icon;
-          return (
-            <motion.div
-              key={qa.label}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, delay: i * 0.04 }}
-            >
-              <Link
-                to={qa.to}
-                className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold shadow-[0_1px_2px_rgba(124,58,237,0.03)] transition-all ${qa.tone}`}
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{qa.label}</span>
-              </Link>
-            </motion.div>
-          );
-        })}
       </div>
 
-      {error && (
-        <Card>
-          <EmptyState
-            icon={ServerOff}
-            title="Could not reach backend API"
-            description={error}
-            action={
-              <button type="button" onClick={loadAll} className={secondaryBtnClass}>
-                <RefreshCw className="w-3.5 h-3.5" /> Retry
-              </button>
-            }
-          />
-        </Card>
-      )}
-
-      {/* Staggered Animated KPI Strip */}
+      {/* 4 Overview KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatCard
-          delay={0}
-          label="Total Electricity Consumption"
-          value={formatNumber(overview?.electricity?.total_kwh || 0)}
-          unit="kWh"
+        <GoldKpiCard
+          label="Total Electricity"
+          value={canSeeElectricity ? formatNumber(totalKwh, 1) : 'Restricted'}
+          unit={canSeeElectricity ? 'kWh' : ''}
           icon={Zap}
-          tone="amber"
-          sublabel={`${electricity.length} backend readings`}
-          badge={
-            (overview?.electricity?.unusual_alerts_count || 0) > 0
-              ? `${overview.electricity.unusual_alerts_count} spike alert`
-              : 'Normal'
-          }
-          badgeTone={(overview?.electricity?.unusual_alerts_count || 0) > 0 ? 'warning' : 'success'}
           loading={loading}
+          sublabel={canSeeElectricity ? `${electricity.length} backend meter records` : 'Outside assigned role'}
+          badge={
+            canSeeElectricity
+              ? elecAlertsCount > 0
+                ? `${elecAlertsCount} spike${elecAlertsCount > 1 ? 's' : ''}`
+                : 'Normal'
+              : 'Locked'
+          }
+          badgeTone={canSeeElectricity && elecAlertsCount > 0 ? 'gold' : 'muted'}
         />
-        <StatCard
-          delay={0.06}
-          label="Total Water Consumption"
-          value={formatNumber(overview?.water?.total_liters_consumed || 0)}
-          unit="L"
+
+        <GoldKpiCard
+          label="Total Water"
+          value={canSeeWater ? formatNumber(totalWaterL, 0) : 'Restricted'}
+          unit={canSeeWater ? 'L' : ''}
           icon={Droplets}
-          tone="sky"
-          sublabel={`${formatNumber(overview?.water?.total_liters_wasted || 0)} L wasted`}
+          loading={loading}
+          sublabel={canSeeWater ? `${formatNumber(totalWaterWastedL, 0)} L wasted · ${tanks.length} tanks` : 'Outside assigned role'}
           badge={
-            (overview?.water?.leakage_alerts_count || 0) > 0
-              ? `${overview.water.leakage_alerts_count} leakage`
-              : 'No leaks'
+            canSeeWater
+              ? waterLeakCount > 0
+                ? `${waterLeakCount} leakage`
+                : 'Healthy'
+              : 'Locked'
           }
-          badgeTone={(overview?.water?.leakage_alerts_count || 0) > 0 ? 'danger' : 'success'}
-          loading={loading}
+          badgeTone={canSeeWater && waterLeakCount > 0 ? 'danger' : 'gold'}
         />
-        <StatCard
-          delay={0.12}
-          label="Total Waste Generated"
-          value={formatNumber(totalWasteKg, 1)}
-          unit="kg"
-          icon={Trash2}
-          tone="emerald"
-          sublabel={`${formatNumber(overview?.waste?.recycling_rate_pct || 0, 1)}% recycling rate`}
-          badge={`${formatNumber(overview?.waste?.total_recyclable_kg || 0, 1)} kg recycled`}
-          badgeTone="success"
+
+        <GoldKpiCard
+          label="Total Waste"
+          value={canSeeWaste ? formatNumber(totalWasteKg, 1) : 'Restricted'}
+          unit={canSeeWaste ? 'kg' : ''}
+          icon={Recycle}
           loading={loading}
+          sublabel={
+            canSeeWaste
+              ? `Wet ${formatNumber(totalWetKg, 1)} · Dry ${formatNumber(totalDryKg, 1)} kg`
+              : 'Outside assigned role'
+          }
+          badge={canSeeWaste ? `${formatNumber(totalRecycledKg, 1)} kg recycled` : 'Locked'}
+          badgeTone="gold"
         />
-        <StatCard
-          delay={0.18}
-          label="Top Green Score"
-          value={topScore !== null ? formatNumber(topScore, 1) : '—'}
-          unit={topScore !== null ? '/ 100' : ''}
+
+        <GoldKpiCard
+          label="Sustainability Score"
+          value={avgEcoScore !== null ? formatNumber(avgEcoScore, 1) : '—'}
+          unit="/ 100"
           icon={Award}
-          tone="violet"
-          sublabel={`${openComplaints.length} open / ${complaints.length} complaints`}
-          badge={leaderboard[0]?.department_code || 'Backend'}
-          badgeTone="success"
           loading={loading}
+          sublabel={
+            leaderboard.length > 0
+              ? `Avg across ${leaderboard.length} ranked dept${leaderboard.length > 1 ? 's' : ''}`
+              : 'No backend ranking rows'
+          }
+          badge={leaderboard[0]?.department_code ? `Lead: ${leaderboard[0].department_code}` : 'Backend'}
+          badgeTone="gold"
         />
       </div>
 
-      {/* Department Admin Workspaces (under Main Admin) */}
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-sm font-bold text-[#F8FAFC]">Department Admin Workspaces</h3>
-            <p className="text-xs text-[#94A3B8]">Sub-admins directly under Main Admin</p>
+      {/* Primary Charts Row: Electricity, Water & Waste (All Gold Palette) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <SectionCard
+          title="Electricity Consumption Graph"
+          subtitle="Actual kWh vs baseline from /api/electricity"
+          icon={Zap}
+          action={
+            <Link to="/electricity" className="text-[11px] font-semibold text-[#F2DFA8] hover:text-white inline-flex items-center gap-1">
+              Details <ArrowRight className="w-3 h-3" aria-hidden="true" />
+            </Link>
+          }
+        >
+          {loading ? (
+            <LoadingState label="Loading electricity..." />
+          ) : !canSeeElectricity || elecSeries.length === 0 ? (
+            <EmptyState icon={Zap} title="No electricity series" description="No readings accessible for your role." />
+          ) : (
+            <div className="h-[240px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={elecSeries} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="goldElecGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={GOLD} stopOpacity={0.42} />
+                      <stop offset="95%" stopColor={GOLD} stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(212,175,55,0.12)" />
+                  <XAxis dataKey="name" tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <YAxis tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <Tooltip />
+                  <Area type="monotone" dataKey="actual" name="Actual kWh" stroke={GOLD} strokeWidth={2.2} fill="url(#goldElecGrad)" />
+                  <Line type="monotone" dataKey="baseline" name="Baseline kWh" stroke={CHAMPAGNE} strokeDasharray="4 4" strokeWidth={1.6} dot={false} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </SectionCard>
+
+        <SectionCard
+          title="Water Usage Graph"
+          subtitle="Consumed & wasted litres from /api/water"
+          icon={Droplets}
+          action={
+            <Link to="/water" className="text-[11px] font-semibold text-[#F2DFA8] hover:text-white inline-flex items-center gap-1">
+              Details <ArrowRight className="w-3 h-3" aria-hidden="true" />
+            </Link>
+          }
+        >
+          {loading ? (
+            <LoadingState label="Loading water usage..." />
+          ) : !canSeeWater || waterSeries.length === 0 ? (
+            <EmptyState icon={Droplets} title="No water series" description="No readings accessible for your role." />
+          ) : (
+            <div className="h-[240px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={waterSeries} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="goldWaterGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={CHAMPAGNE} stopOpacity={0.38} />
+                      <stop offset="95%" stopColor={CHAMPAGNE} stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(212,175,55,0.12)" />
+                  <XAxis dataKey="name" tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <YAxis tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <Tooltip />
+                  <Area type="monotone" dataKey="liters" name="Consumed (L)" stroke={CHAMPAGNE} strokeWidth={2.2} fill="url(#goldWaterGrad)" />
+                  <Line type="monotone" dataKey="wasted" name="Wasted (L)" stroke="#FB7185" strokeWidth={1.8} dot={{ r: 2.5 }} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </SectionCard>
+
+        <SectionCard
+          title="Waste Management Graph"
+          subtitle="Wet, dry & recyclable kg from /api/waste"
+          icon={Recycle}
+          action={
+            <Link to="/waste" className="text-[11px] font-semibold text-[#F2DFA8] hover:text-white inline-flex items-center gap-1">
+              Details <ArrowRight className="w-3 h-3" aria-hidden="true" />
+            </Link>
+          }
+        >
+          {loading ? (
+            <LoadingState label="Loading waste data..." />
+          ) : !canSeeWaste || wasteDeptSeries.length === 0 ? (
+            <EmptyState icon={Recycle} title="No waste series" description="No readings accessible for your role." />
+          ) : (
+            <div className="h-[240px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={wasteDeptSeries} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="goldBarA" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={CHAMPAGNE} />
+                      <stop offset="100%" stopColor={GOLD} />
+                    </linearGradient>
+                    <linearGradient id="goldBarB" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={GOLD} />
+                      <stop offset="100%" stopColor={BRONZE} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(212,175,55,0.12)" />
+                  <XAxis dataKey="dept" tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <YAxis tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <Tooltip />
+                  <Legend wrapperStyle={{ fontSize: '10.5px' }} />
+                  <Bar dataKey="wet" name="Wet (kg)" fill="url(#goldBarA)" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="dry" name="Dry (kg)" fill={SLATE_GOLD} radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="recyclable" name="Recycled (kg)" fill="url(#goldBarB)" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </SectionCard>
+      </div>
+
+      {/* Row 2: Weekly Activity Bar Chart + Circular Progress Rings + Sustainability Performance */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <SectionCard
+          title="Weekly Activity Bar Chart"
+          subtitle="Backend telemetry & ticket records grouped by date"
+          icon={BarChart3}
+          className="xl:col-span-4"
+        >
+          {loading ? (
+            <LoadingState label="Loading activity..." />
+          ) : weeklyActivity.length === 0 ? (
+            <EmptyState icon={BarChart3} title="No dated activity yet" description="Submit readings to populate daily bars." />
+          ) : (
+            <div className="h-[250px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={weeklyActivity} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="weeklyGoldBar" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={CHAMPAGNE} />
+                      <stop offset="100%" stopColor={BRONZE} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(212,175,55,0.12)" />
+                  <XAxis dataKey="label" tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <YAxis allowDecimals={false} tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <Tooltip />
+                  <Legend wrapperStyle={{ fontSize: '10.5px' }} />
+                  <Bar dataKey="electricity" name="Elec" stackId="a" fill="url(#weeklyGoldBar)" />
+                  <Bar dataKey="water" name="Water" stackId="a" fill={GOLD} />
+                  <Bar dataKey="waste" name="Waste" stackId="a" fill={SLATE_GOLD} />
+                  <Bar dataKey="actions" name="Tickets" stackId="a" fill="#6F6A5E" radius={[5, 5, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </SectionCard>
+
+        <SectionCard
+          title="Circular Progress Indicators"
+          subtitle="Derived directly from live backend ratios"
+          icon={Target}
+          className="xl:col-span-4"
+        >
+          <div className="grid grid-cols-2 gap-3">
+            <GoldProgressRing
+              value={recyclingRate}
+              label="Recycling Rate"
+              sublabel={`${formatNumber(totalRecycledKg, 0)} kg diverted`}
+            />
+            <GoldProgressRing
+              value={avgTankLevel}
+              label="Avg Tank Level"
+              sublabel={`${tanks.length} tanks live`}
+            />
+            <GoldProgressRing
+              value={ticketResolutionRate}
+              label="Ticket Closure"
+              sublabel={`${resolvedCount}/${complaints.length} resolved`}
+            />
+            <GoldProgressRing
+              value={topEcoScore}
+              label="Top Eco Score"
+              sublabel={leaderboard[0]?.department_code || 'Backend'}
+            />
           </div>
-          <Link to="/login" className="text-xs font-semibold text-[#7C3AED] hover:underline inline-flex items-center gap-1">
-            Switch Role <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {SUB_ROLES.map((role) => {
-            const Icon = role.icon;
-            const alertCount =
-              role.id === 'electricity_admin'
-                ? overview?.electricity?.unusual_alerts_count || 0
-                : role.id === 'water_admin'
-                ? overview?.water?.leakage_alerts_count || 0
-                : 0;
-            const statText =
-              role.id === 'electricity_admin'
-                ? `${formatNumber(overview?.electricity?.total_kwh || 0)} kWh`
-                : role.id === 'water_admin'
-                ? `${formatNumber(overview?.water?.total_liters_consumed || 0)} L`
-                : `${formatNumber(totalWasteKg, 1)} kg`;
-            return (
-              <Link
-                key={role.id}
-                to={role.defaultRoute}
-                className="group bg-white rounded-2xl border border-[#29293E] p-4 shadow-[0_1px_2px_rgba(124,58,237,0.04)] hover:border-[#7C3AED] hover:shadow-[0_6px_18px_rgba(124,58,237,0.08)] transition-all flex items-start justify-between gap-3"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${role.accentBg}`}>
-                    <Icon className="w-4 h-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-[13.5px] font-bold text-[#F8FAFC] truncate">{role.label}</p>
-                    <p className="text-xs text-[#94A3B8] tabular-nums">{statText}</p>
+        </SectionCard>
+
+        <SectionCard
+          title="Sustainability Performance"
+          subtitle="Department Eco Scores from /api/leaderboard"
+          icon={Award}
+          className="xl:col-span-4"
+          action={
+            <Link to="/leaderboard" className="text-[11px] font-semibold text-[#F2DFA8] hover:text-white inline-flex items-center gap-1">
+              Rankings <ArrowRight className="w-3 h-3" aria-hidden="true" />
+            </Link>
+          }
+        >
+          {loading ? (
+            <LoadingState label="Loading scores..." />
+          ) : sustainabilitySeries.length === 0 ? (
+            <EmptyState icon={Award} title="No rankings yet" description="Scores come directly from the backend." />
+          ) : (
+            <div className="h-[250px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={sustainabilitySeries} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="scoreGoldGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={CHAMPAGNE} />
+                      <stop offset="60%" stopColor={GOLD} />
+                      <stop offset="100%" stopColor={BRONZE} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(212,175,55,0.12)" />
+                  <XAxis dataKey="dept" tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <YAxis domain={[0, 100]} tick={{ fill: '#A8A396', fontSize: 10 }} />
+                  <Tooltip />
+                  <Bar dataKey="score" name="Eco Score" fill="url(#scoreGoldGrad)" radius={[8, 8, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </SectionCard>
+      </div>
+
+      {/* Additional Sections Row 1: Department Performance + Recent Alerts + Pending Actions */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <SectionCard
+          title="Department-wise Performance"
+          subtitle={isMainAdmin ? 'All campus departments' : `Role view: ${roleCfg?.label}`}
+          icon={Building2}
+          className="lg:col-span-2"
+        >
+          {deptPerformance.length === 0 ? (
+            <EmptyState icon={Building2} title="No departments loaded" description="Check backend connectivity." />
+          ) : (
+            <div className="overflow-x-auto -mx-2 px-2">
+              <table className="w-full text-xs border-collapse min-w-[480px]">
+                <thead>
+                  <tr className="border-y border-[#D4AF37]/16 text-[10.5px] uppercase tracking-wider text-[#D4AF37]/80">
+                    <th className="py-2.5 px-2 text-left font-semibold">Department</th>
+                    <th className="py-2.5 px-2 text-right font-semibold">Electricity</th>
+                    <th className="py-2.5 px-2 text-right font-semibold">Water</th>
+                    <th className="py-2.5 px-2 text-right font-semibold">Waste</th>
+                    <th className="py-2.5 px-2 text-right font-semibold">Eco Score</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#D4AF37]/10">
+                  {deptPerformance.map((d) => (
+                    <tr key={d.id} className="hover:bg-[#D4AF37]/6 transition-colors">
+                      <td className="py-3 px-2">
+                        <span className="font-bold text-[#F8F6F0]">{d.code}</span>
+                        <span className="block text-[10.5px] text-[#9E9B90] truncate max-w-[180px]">{d.name}</span>
+                      </td>
+                      <td className="py-3 px-2 text-right tabular-nums text-[#F2DFA8]">
+                        {canSeeElectricity ? `${formatNumber(d.kwh, 1)} kWh` : '—'}
+                      </td>
+                      <td className="py-3 px-2 text-right tabular-nums text-[#D4CFC0]">
+                        {canSeeWater ? `${formatNumber(d.liters, 0)} L` : '—'}
+                      </td>
+                      <td className="py-3 px-2 text-right tabular-nums text-[#D4CFC0]">
+                        {canSeeWaste ? `${formatNumber(d.wasteKg, 1)} kg` : '—'}
+                      </td>
+                      <td className="py-3 px-2 text-right">
+                        {d.score !== null ? (
+                          <span className="inline-flex items-center rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/12 px-2 py-0.5 font-bold tabular-nums text-[#F2DFA8]">
+                            {formatNumber(d.score, 1)}
+                          </span>
+                        ) : (
+                          <span className="text-[#7E7C73]">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </SectionCard>
+
+        <SectionCard
+          title="Recent Alerts"
+          subtitle="Active backend spikes & leakages"
+          icon={AlertTriangle}
+          action={
+            <Link to="/notifications" className="text-[11px] font-semibold text-[#F2DFA8] hover:text-white inline-flex items-center gap-1">
+              Inbox <ArrowRight className="w-3 h-3" aria-hidden="true" />
+            </Link>
+          }
+        >
+          {recentAlerts.length === 0 ? (
+            <div className="rounded-xl border border-[#D4AF37]/15 bg-black/25 p-6 text-center">
+              <CheckCircle2 className="w-6 h-6 text-[#D4AF37] mx-auto mb-2" aria-hidden="true" />
+              <p className="text-xs font-semibold text-[#F8F6F0]">No active alerts</p>
+              <p className="text-[11px] text-[#9E9B90] mt-0.5">All monitored resources are within limits.</p>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {recentAlerts.map((a) => (
+                <Link
+                  key={a.id}
+                  to={a.to}
+                  className="block rounded-xl border border-[#D4AF37]/16 bg-black/30 hover:border-[#D4AF37]/42 p-3 transition-colors"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="text-xs font-bold text-[#F8F6F0] truncate">{a.title}</span>
+                    <Badge tone={a.severity === 'Critical' ? 'rose' : 'amber'}>{a.severity}</Badge>
+                  </div>
+                  <p className="text-[11px] text-[#9E9B90] line-clamp-2">{a.detail}</p>
+                </Link>
+              ))}
+            </div>
+          )}
+        </SectionCard>
+      </div>
+
+      {/* Additional Sections Row 2: Pending Actions + Recent Activities + System Status + Sustainability Goals */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+        <SectionCard
+          title="Pending Actions"
+          subtitle={`${openComplaints.length} open ticket${openComplaints.length === 1 ? '' : 's'}`}
+          icon={ClipboardCheck}
+          action={
+            <Link to="/actions" className="text-[11px] font-semibold text-[#F2DFA8] hover:text-white inline-flex items-center gap-1">
+              Manage <ArrowRight className="w-3 h-3" aria-hidden="true" />
+            </Link>
+          }
+        >
+          {openComplaints.length === 0 ? (
+            <p className="text-xs text-[#9E9B90] py-6 text-center">No open complaints right now.</p>
+          ) : (
+            <div className="space-y-2.5">
+              {openComplaints.slice(0, 4).map((c) => (
+                <div key={c.id} className="rounded-xl border border-[#D4AF37]/14 bg-black/30 p-3 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#F8F6F0] truncate">{c.title}</span>
+                    <Badge tone={priorityTone(c.priority)}>{c.priority}</Badge>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-[10.5px] text-[#9E9B90]">
+                    <span className="truncate">{c.location || c.department_code}</span>
+                    <Badge tone={statusTone(c.status)}>{c.status}</Badge>
                   </div>
                 </div>
-                <div className="flex flex-col items-end gap-2 shrink-0">
-                  {alertCount > 0 ? (
-                    <Badge tone={role.id === 'water_admin' ? 'rose' : 'amber'}>
-                      {alertCount} alert{alertCount > 1 ? 's' : ''}
-                    </Badge>
-                  ) : (
-                    <Badge tone="emerald">Healthy</Badge>
-                  )}
-                  <ArrowRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#7C3AED]" />
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Customizable Dashboard Widgets Toolbar */}
-      <div className="space-y-3">
-        <div
-          className={cn(
-            'flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition-colors',
-            editingWidgets
-              ? 'bg-[#211A35] border-[#C4B5FD]'
-              : 'bg-white border-[#29293E] shadow-[0_1px_2px_rgba(124,58,237,0.03)]'
-          )}
-        >
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <span className="w-8 h-8 rounded-xl bg-[#211A35] text-[#7C3AED] border border-[#2E1F4D] flex items-center justify-center shrink-0">
-              <LayoutGrid className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm font-bold text-[#F8FAFC]">Dashboard Widgets</h3>
-                <Badge tone={editingWidgets ? 'emerald' : 'slate'} className="!py-0.5 !px-2 !text-[10.5px]">
-                  {widgetPrefs.activeIds.length}/{WIDGET_CATALOG.length} active
-                </Badge>
-              </div>
-              <p className="text-xs text-[#94A3B8] leading-snug">
-                {editingWidgets
-                  ? 'Drag widget bars to rearrange · Pull bottom-right corners to resize · Saved automatically'
-                  : 'Personalize this grid — rearrange, resize, add or hide optional widgets'}
-              </p>
+              ))}
             </div>
-          </div>
+          )}
+        </SectionCard>
 
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => setCatalogOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#34344A] bg-white px-3 py-1.5 text-xs font-semibold text-[#CBD5E1] hover:bg-[#0B0B14] hover:border-[#7C3AED] transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              Add / Remove
-            </button>
-
-            <button
-              type="button"
-              onClick={handleResetLayout}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#34344A] bg-white px-3 py-1.5 text-xs font-semibold text-[#94A3B8] hover:bg-[#0B0B14] hover:text-[#7C3AED] transition-colors"
-              title="Restore default widget layout"
-            >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              Reset Layout
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setEditingWidgets((v) => !v)}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors border',
-                editingWidgets
-                  ? 'bg-[#7C3AED] text-white border-[#7C3AED] hover:bg-[#5B21B6]'
-                  : 'bg-[#211A35] text-[#7C3AED] border-[#C4B5FD] hover:bg-[#2E1F4D]'
-              )}
-            >
-              {editingWidgets ? (
-                <>
-                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                  Done Customizing
-                </>
-              ) : (
-                <>
-                  <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-                  Customize Layout
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Responsive Draggable & Resizable Widget Grid */}
-        {activeCatalogItems.length === 0 ? (
-          <Card>
-            <EmptyState
-              icon={LayoutGrid}
-              title="All dashboard widgets are hidden"
-              description="Add optional widgets back or reset to the default Eco-Nexa AI layout."
-              action={
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setCatalogOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] hover:bg-[#5B21B6] px-4 py-2 text-xs font-bold text-white transition-colors"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    Add Widgets
-                  </button>
-                  <button type="button" onClick={handleResetLayout} className={secondaryBtnClass}>
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    Reset Layout
-                  </button>
+        <SectionCard
+          title="Recent Activities"
+          subtitle="Live Socket.IO + audit logs"
+          icon={Activity}
+        >
+          {recentActivities.length === 0 ? (
+            <p className="text-xs text-[#9E9B90] py-6 text-center">Listening for campus events...</p>
+          ) : (
+            <div className="space-y-2.5">
+              {recentActivities.slice(0, 5).map((ev) => (
+                <div key={ev.id} className="flex items-start gap-2.5 border-b border-[#D4AF37]/10 pb-2.5 last:border-0 last:pb-0">
+                  <span
+                    className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
+                      ev.isLive ? 'bg-[#D4AF37] animate-eco-pulse' : 'bg-[#8E8B80]'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-[#F8F6F0] truncate">{ev.title}</p>
+                    <p className="text-[10.5px] text-[#9E9B90] line-clamp-1">{ev.detail}</p>
+                    <p className="text-[9.5px] text-[#7E7C73] mt-0.5 tabular-nums">
+                      {ev.actor} · {ev.at ? formatDateTime(ev.at) : 'Now'}
+                    </p>
+                  </div>
                 </div>
-              }
-            />
-          </Card>
-        ) : (
-          <DashboardWidgetGrid
-            activeItems={activeCatalogItems}
-            layouts={visibleLayouts}
-            editing={editingWidgets}
-            onPersistLayout={persistBreakpointUpdate}
-            onRemoveWidget={handleRemoveWidget}
-            renderWidgetContent={renderWidgetContent}
-          />
-        )}
-      </div>
+              ))}
+            </div>
+          )}
+        </SectionCard>
 
-      {/* Add / Remove Optional Widgets Modal */}
-      <WidgetCatalogModal
-        open={catalogOpen}
-        onClose={() => setCatalogOpen(false)}
-        catalog={WIDGET_CATALOG}
-        activeIds={widgetPrefs.activeIds}
-        onToggle={handleToggleWidget}
-        onReset={handleResetLayout}
-      />
+        <SectionCard
+          title="System Status"
+          subtitle="Real backend & stream health"
+          icon={Server}
+          action={
+            <Link to="/settings" className="text-[11px] font-semibold text-[#F2DFA8] hover:text-white">
+              Settings
+            </Link>
+          }
+        >
+          <div className="space-y-2.5 text-xs">
+            {[
+              {
+                label: 'REST API',
+                value: backendOnline === null ? 'Checking' : backendOnline ? 'Online' : 'Offline',
+                ok: Boolean(backendOnline),
+                icon: Server,
+              },
+              {
+                label: 'Socket.IO Live',
+                value: socketConnected ? 'Connected' : 'Syncing',
+                ok: socketConnected,
+                icon: Radio,
+              },
+              {
+                label: 'Database Mode',
+                value: health?.database === 'mysql' ? 'MySQL Live' : 'In-Memory Demo',
+                ok: true,
+                icon: Database,
+              },
+              {
+                label: 'AI Engine',
+                value: health?.ai_configured ? 'Gemini Live' : 'Smart Fallback',
+                ok: true,
+                icon: Sparkles,
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.label}
+                  className="rounded-xl border border-[#D4AF37]/14 bg-black/30 px-3 py-2.5 flex items-center justify-between gap-2"
+                >
+                  <span className="inline-flex items-center gap-2 text-[#D4CFC0]">
+                    <Icon className="w-3.5 h-3.5 text-[#D4AF37]" aria-hidden="true" />
+                    {item.label}
+                  </span>
+                  <span className={`font-semibold text-[11px] ${item.ok ? 'text-[#F2DFA8]' : 'text-rose-300'}`}>
+                    {item.value}
+                  </span>
+                </div>
+              );
+            })}
+            <p className="text-[10px] text-[#7E7C73] pt-1">
+              Last 10s stream:{' '}
+              <span className="font-mono text-[#A8A396]">
+                {lastStreamAt ? new Date(lastStreamAt).toLocaleTimeString() : 'Waiting'}
+              </span>
+            </p>
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          title="Sustainability Goals"
+          subtitle="Live actual vs campus target"
+          icon={Target}
+        >
+          <div className="space-y-3.5">
+            {goals.map((g) => {
+              const pct = Math.max(0, Math.min(100, (g.actual / g.target) * 100));
+              return (
+                <div key={g.title} className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                    <span className="font-semibold text-[#F8F6F0] truncate">{g.title}</span>
+                    <span className="font-bold tabular-nums text-[#F2DFA8] shrink-0">
+                      {formatNumber(g.actual, 0)}/{g.target}%
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-white/8 overflow-hidden border border-[#D4AF37]/15">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#A77C16] via-[#D4AF37] to-[#F2DFA8] transition-all duration-500"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <p className="text-[10px] text-[#9E9B90] truncate">{g.note}</p>
+                </div>
+              );
+            })}
+          </div>
+        </SectionCard>
+      </div>
     </div>
   );
 }

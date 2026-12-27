@@ -21,6 +21,8 @@ import { CarbonFootprintPage } from './pages/CarbonFootprintPage.jsx';
 import { ActionsPage } from './pages/ActionsPage.jsx';
 import { NotificationsPage } from './pages/NotificationsPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
+import { WelcomePage } from './pages/WelcomePage.jsx';
+import { SettingsPage } from './pages/SettingsPage.jsx';
 
 function ShellRoute({ children }) {
   const { user } = useAuth();
@@ -65,6 +67,7 @@ export default function App() {
           <CampusProvider>
             <NotificationProvider>
               <Routes>
+                <Route path="/welcome" element={<WelcomePage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/" element={<ShellRoute><OverviewPage /></ShellRoute>} />
                 <Route path="/electricity" element={<ShellRoute><ElectricityPage /></ShellRoute>} />
@@ -76,6 +79,7 @@ export default function App() {
                 <Route path="/carbon" element={<ShellRoute><CarbonFootprintPage /></ShellRoute>} />
                 <Route path="/actions" element={<ShellRoute><ActionsPage /></ShellRoute>} />
                 <Route path="/notifications" element={<ShellRoute><NotificationsPage /></ShellRoute>} />
+                <Route path="/settings" element={<ShellRoute><SettingsPage /></ShellRoute>} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
               <ToastContainer />

@@ -12,6 +12,8 @@ import {
   Cloud,
   ClipboardCheck,
   Bell,
+  FileText,
+  Settings,
   Leaf,
   Menu,
   X,
@@ -21,6 +23,7 @@ import {
   PanelLeftOpen,
   Search,
   Download,
+  User as UserIcon,
 } from 'lucide-react';
 import { useCampus } from '../context/CampusContext.jsx';
 import { GlassActionButton } from './liquid-glass.jsx';
@@ -35,43 +38,45 @@ import { ExportDownloadModal } from './ExportDownloadModal.jsx';
 
 const NAV_GROUPS = [
   {
-    label: 'Main Admin',
+    label: 'Core Operations',
     items: [
-      { to: '/', label: 'Admin Panel', icon: LayoutDashboard, end: true },
-      { to: '/electricity', label: 'Electricity', icon: Zap, nested: true },
-      { to: '/water', label: 'Water', icon: Droplets, nested: true },
-      { to: '/waste', label: 'Waste', icon: Recycle, nested: true },
+      { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+      { to: '/electricity', label: 'Electricity', icon: Zap },
+      { to: '/water', label: 'Water', icon: Droplets },
+      { to: '/waste', label: 'Waste Management', icon: Recycle },
     ],
   },
   {
     label: 'Intelligence',
     items: [
-      { to: '/ai', label: 'AI Insights & Chat', icon: Sparkles },
+      { to: '/ai', label: 'AI Center', icon: Sparkles, end: true },
+      { to: '/leaderboard', label: 'Green Champions', icon: Trophy },
       { to: '/impact', label: 'Impact Calculator', icon: Calculator },
       { to: '/carbon', label: 'Carbon Footprint', icon: Cloud },
     ],
   },
   {
-    label: 'Community & Ops',
+    label: 'Management',
     items: [
-      { to: '/leaderboard', label: 'Green Leaderboard', icon: Trophy },
-      { to: '/actions', label: 'Actions & Issues', icon: ClipboardCheck },
-      { to: '/notifications', label: 'Notifications', icon: Bell },
+      { to: '/actions', label: 'Action Management', icon: ClipboardCheck },
+      { to: '/ai?tab=report', label: 'Reports', icon: FileText },
+      { to: '/settings', label: 'Settings', icon: Settings },
     ],
   },
 ];
 
 const PAGE_TITLES = {
-  '/': { title: 'Admin Panel', subtitle: 'Unified campus sustainability overview' },
+  '/': { title: 'Dashboard', subtitle: 'EcoCampus AI Command Center' },
   '/electricity': { title: 'Electricity', subtitle: 'Room-level kWh monitoring & spikes' },
   '/water': { title: 'Water', subtitle: 'Tank levels, usage & leak alerts' },
-  '/waste': { title: 'Waste', subtitle: 'Wet, dry & recyclable smart bins' },
-  '/ai': { title: 'AI Insights', subtitle: 'Alerts, reports & eco-chatbot' },
-  '/impact': { title: 'Impact Calc', subtitle: 'Savings simulator & verified audits' },
+  '/waste': { title: 'Waste Management', subtitle: 'Wet, dry & recyclable smart bins' },
+  '/ai': { title: 'AI Center', subtitle: 'Alerts, reports & eco-chatbot' },
+  '/impact': { title: 'Impact Calculator', subtitle: 'Savings simulator & verified audits' },
   '/carbon': { title: 'Carbon Footprint', subtitle: 'Estimated CO₂e & assumptions' },
-  '/leaderboard': { title: 'Leaderboard', subtitle: 'Eco scores, badges & rewards' },
-  '/actions': { title: 'Actions', subtitle: 'Maintenance tickets & resolution' },
+  '/leaderboard': { title: 'Green Champions', subtitle: 'Eco scores, badges & rewards' },
+  '/actions': { title: 'Action Management', subtitle: 'Maintenance tickets & resolution' },
   '/notifications': { title: 'Notifications', subtitle: 'Live alerts & unread inbox' },
+  '/settings': { title: 'Settings', subtitle: 'System status, roles & preferences' },
 };
 
 export function Layout({ children }) {
@@ -85,16 +90,13 @@ export function Layout({ children }) {
       return false;
     }
   });
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { health, overview, departments, backendOnline, socketConnected, triggerRefresh } = useCampus();
   const { user } = useAuth();
   const roleCfg = user ? getRoleConfig(user.role) : null;
 
-  const showNestedIndent = !user || user.role === 'main_admin';
-
   const visibleNavGroups = NAV_GROUPS.map((group) => ({
     ...group,
-    label: group.label === 'Main Admin' && !showNestedIndent ? 'My Workspace' : group.label,
     items: group.items.filter((item) => canAccessRoute(user?.role, item.to)),
   })).filter((group) => group.items.length > 0);
 
@@ -137,10 +139,10 @@ export function Layout({ children }) {
   };
 
   const renderSidebar = (isCompact) => (
-    <div className="flex flex-col h-full bg-[#7C3AED] text-[#E2E8F0] select-none">
+    <div className="flex flex-col h-full bg-[#0B0D0C] text-[#D4CFC0] border-r border-[#D4AF37]/15 select-none">
       {/* Brand Header */}
       <div
-        className={`flex items-center h-16 border-b border-white/10 shrink-0 ${
+        className={`flex items-center h-16 border-b border-[#D4AF37]/15 shrink-0 ${
           isCompact ? 'justify-center px-2' : 'justify-between px-5'
         }`}
       >
@@ -148,18 +150,18 @@ export function Layout({ children }) {
           to="/"
           className="flex items-center gap-2.5 min-w-0"
           onClick={() => setSidebarOpen(false)}
-          title="Eco-Nexa AI — Admin Command Center"
+          title="EcoCampus AI — Admin Panel"
         >
-          <div className="w-9 h-9 rounded-xl bg-[#2E1F4D] flex items-center justify-center shadow-sm shrink-0">
-            <Leaf className="w-5 h-5 text-[#C4B5FD]" strokeWidth={2.5} aria-hidden="true" />
+          <div className="w-9 h-9 rounded-xl border border-[#D4AF37]/45 bg-[#D4AF37]/12 flex items-center justify-center shadow-[0_0_24px_rgba(212,175,55,0.16)] shrink-0">
+            <Leaf className="w-5 h-5 text-[#F2DFA8]" strokeWidth={2.1} aria-hidden="true" />
           </div>
           {!isCompact && (
             <div className="min-w-0">
               <p className="text-[15.5px] font-bold tracking-tight text-white leading-none truncate">
-                Eco-Nexa <span className="text-[#C4B5FD]">AI</span>
+                EcoCampus <span className="text-[#D4AF37]">AI</span>
               </p>
-              <p className="text-[10.5px] text-[#A78BFA]/80 font-medium mt-1 truncate">
-                Enterprise SaaS Suite
+              <p className="text-[9.5px] uppercase tracking-[0.22em] text-[#F2DFA8]/70 font-semibold mt-1 truncate">
+                Admin Panel
               </p>
             </div>
           )}
@@ -168,7 +170,7 @@ export function Layout({ children }) {
         {/* Mobile close button */}
         <button
           type="button"
-          className="lg:hidden p-1.5 rounded-lg text-[#CBD5E1] hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]/60"
+          className="lg:hidden p-1.5 rounded-lg text-[#D4CFC0] hover:text-white hover:bg-[#D4AF37]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60"
           onClick={() => setSidebarOpen(false)}
           aria-label="Close navigation menu"
         >
@@ -186,7 +188,7 @@ export function Layout({ children }) {
         {visibleNavGroups.map((group) => (
           <div key={group.label}>
             {!isCompact && (
-              <p className="px-3 mb-2 text-[10.5px] font-semibold uppercase tracking-wider text-[#A78BFA]/55 truncate">
+              <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D4AF37]/65 truncate">
                 {group.label}
               </p>
             )}
@@ -201,6 +203,13 @@ export function Layout({ children }) {
                     : item.to === '/water'
                     ? waterCount
                     : 0;
+                const isReportLink = item.to === '/ai?tab=report';
+                const currentFull = `${pathname}${search}`;
+                const customActive = isReportLink
+                  ? currentFull.includes('tab=report')
+                  : item.to === '/ai'
+                  ? pathname === '/ai' && !search.includes('tab=report')
+                  : undefined;
 
                 return (
                   <NavLink
@@ -209,55 +218,51 @@ export function Layout({ children }) {
                     end={item.end}
                     title={isCompact ? item.label : undefined}
                     onClick={() => setSidebarOpen(false)}
-                    className={({ isActive }) =>
-                      `group relative flex items-center rounded-xl text-[13.5px] font-medium transition-all ${
-                        isCompact
-                          ? 'justify-center p-2.5'
-                          : `gap-3 px-3 py-2.5 ${
-                              item.nested && showNestedIndent ? 'ml-4 pl-3' : ''
-                            }`
+                    className={({ isActive }) => {
+                      const active = customActive !== undefined ? customActive : isActive;
+                      return `group relative flex items-center rounded-xl text-[13px] font-medium transition-all ${
+                        isCompact ? 'justify-center p-2.5' : 'gap-3 px-3 py-2.5'
                       } ${
-                        isActive
-                          ? 'bg-[#2E1F4D] text-white shadow-sm font-semibold'
-                          : 'text-[#CBD5E1] hover:text-white hover:bg-[#7C3AED]/65'
-                      }`
-                    }
+                        active
+                          ? 'border border-[#D4AF37]/45 bg-gradient-to-r from-[#D4AF37]/20 to-[#D4AF37]/6 text-[#F2DFA8] shadow-[0_0_20px_rgba(212,175,55,0.12)] font-semibold'
+                          : 'border border-transparent text-[#A8A396] hover:text-[#F8F6F0] hover:bg-[#D4AF37]/8 hover:border-[#D4AF37]/15'
+                      }`;
+                    }}
                   >
-                    {({ isActive }) => (
-                      <>
-                        <Icon
-                          className={`w-[18px] h-[18px] shrink-0 ${
-                            isActive ? 'text-[#C4B5FD]' : 'text-[#A78BFA] group-hover:text-white'
-                          }`}
-                          aria-hidden="true"
-                        />
-                        {!isCompact && <span className="truncate">{item.label}</span>}
+                    {({ isActive }) => {
+                      const active = customActive !== undefined ? customActive : isActive;
+                      return (
+                        <>
+                          <Icon
+                            className={`w-[17px] h-[17px] shrink-0 ${
+                              active ? 'text-[#D4AF37]' : 'text-[#8E8B80] group-hover:text-[#F2DFA8]'
+                            }`}
+                            aria-hidden="true"
+                          />
+                          {!isCompact && <span className="truncate">{item.label}</span>}
 
-                        {alertCount > 0 &&
-                          (isCompact ? (
-                            <span
-                              aria-label={`${alertCount} active alert${alertCount > 1 ? 's' : ''}`}
-                              className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ring-2 ring-[#151525] ${
-                                item.to === '/water' ? 'bg-rose-400' : 'bg-amber-400'
-                              }`}
-                            />
-                          ) : (
-                            <span
-                              className={`ml-auto px-1.5 py-0.5 text-[10px] font-bold rounded-full tabular-nums ${
-                                item.to === '/water'
-                                  ? isActive
-                                    ? 'bg-rose-100 text-rose-700'
-                                    : 'bg-rose-400/25 text-rose-200'
-                                  : isActive
-                                  ? 'bg-amber-100 text-amber-800'
-                                  : 'bg-amber-400/25 text-amber-200'
-                              }`}
-                            >
-                              {alertCount}
-                            </span>
-                          ))}
-                      </>
-                    )}
+                          {alertCount > 0 &&
+                            (isCompact ? (
+                              <span
+                                aria-label={`${alertCount} active alert${alertCount > 1 ? 's' : ''}`}
+                                className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ring-2 ring-[#0B0D0C] ${
+                                  item.to === '/water' ? 'bg-rose-400' : 'bg-[#D4AF37]'
+                                }`}
+                              />
+                            ) : (
+                              <span
+                                className={`ml-auto px-1.5 py-0.5 text-[10px] font-bold rounded-full tabular-nums ${
+                                  item.to === '/water'
+                                    ? 'bg-rose-500/20 text-rose-300 border border-rose-400/35'
+                                    : 'bg-[#D4AF37]/20 text-[#F2DFA8] border border-[#D4AF37]/35'
+                                }`}
+                              >
+                                {alertCount}
+                              </span>
+                            ))}
+                        </>
+                      );
+                    }}
                   </NavLink>
                 );
               })}
@@ -266,52 +271,56 @@ export function Layout({ children }) {
         ))}
       </nav>
 
-      {/* Sidebar Footer */}
-      <div className={`border-t border-white/10 space-y-2.5 shrink-0 ${isCompact ? 'p-2' : 'p-3.5'}`}>
-        {roleCfg && !isCompact && (
-          <div className="rounded-xl bg-[#2E1F4D]/12 border border-[#A78BFA]/25 px-3 py-2 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <roleCfg.icon className="w-3.5 h-3.5 text-[#C4B5FD] shrink-0" />
-              <span className="text-[11px] font-semibold text-white truncate">
-                {roleCfg.label}
-              </span>
+      {/* Sidebar Footer: Admin Profile + System Status + Collapse */}
+      <div className={`border-t border-[#D4AF37]/15 space-y-2.5 shrink-0 ${isCompact ? 'p-2' : 'p-3.5'}`}>
+        <Link
+          to="/login"
+          onClick={() => setSidebarOpen(false)}
+          title="Switch Admin Profile / Sign In"
+          className={`rounded-xl border border-[#D4AF37]/25 bg-gradient-to-br from-[#D4AF37]/10 to-black/35 flex items-center hover:border-[#D4AF37]/50 transition-colors ${
+            isCompact ? 'justify-center p-2' : 'gap-2.5 px-3 py-2.5'
+          }`}
+        >
+          <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#D4AF37] to-[#A77C16] text-[#111414] text-xs font-extrabold flex items-center justify-center shrink-0">
+            {user?.name ? user.name.charAt(0).toUpperCase() : <UserIcon className="w-4 h-4" aria-hidden="true" />}
+          </span>
+          {!isCompact && (
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold text-[#F8F6F0] truncate">
+                {user?.name || 'Admin Profile'}
+              </p>
+              <p className="text-[10px] text-[#F2DFA8]/75 truncate">
+                {roleCfg ? roleCfg.label : 'Guest Preview'}
+                {user?.isDemo ? ' · Demo' : ''}
+              </p>
             </div>
-            {user?.isDemo && (
-              <span className="px-1.5 py-0.5 rounded bg-amber-300/20 text-amber-200 text-[9.5px] font-bold uppercase tracking-wide shrink-0">
-                Demo
-              </span>
-            )}
-          </div>
-        )}
+          )}
+        </Link>
 
         <div
-          className={`rounded-xl bg-[#5B21B6] border border-white/10 flex items-center ${
-            isCompact ? 'justify-center p-2.5' : 'justify-between gap-2 px-3 py-2.5'
+          className={`rounded-xl bg-black/40 border border-[#D4AF37]/15 flex items-center ${
+            isCompact ? 'justify-center p-2.5' : 'justify-between gap-2 px-3 py-2'
           }`}
           title={isCompact ? `${health?.database === 'mysql' ? 'MySQL Live' : 'In-Memory Demo'} · ${socketConnected ? 'Socket Live' : 'Syncing'}` : undefined}
         >
           {isCompact ? (
             <span
               className={`w-2.5 h-2.5 rounded-full ${
-                socketConnected ? 'bg-[#3B82F6] animate-eco-pulse' : 'bg-amber-300'
+                socketConnected ? 'bg-[#D4AF37] animate-eco-pulse' : 'bg-amber-300'
               }`}
             />
           ) : (
             <>
               <div className="flex items-center gap-2 min-w-0">
-                <Database className="w-3.5 h-3.5 text-[#C4B5FD] shrink-0" />
-                <span className="text-[11px] font-medium text-[#E2E8F0]/90 truncate">
+                <Database className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" aria-hidden="true" />
+                <span className="text-[10.5px] font-medium text-[#D4CFC0] truncate">
                   {health?.database === 'mysql' ? 'MySQL Live' : 'In-Memory Demo'}
                 </span>
               </div>
-              <span
-                className={`inline-flex items-center gap-1.5 text-[10.5px] font-semibold ${
-                  socketConnected ? 'text-[#C4B5FD]' : 'text-amber-300'
-                }`}
-              >
+              <span className={`inline-flex items-center gap-1.5 text-[10px] font-semibold ${socketConnected ? 'text-[#F2DFA8]' : 'text-amber-300'}`}>
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
-                    socketConnected ? 'bg-[#3B82F6] animate-eco-pulse' : 'bg-amber-300'
+                    socketConnected ? 'bg-[#D4AF37] animate-eco-pulse' : 'bg-amber-300'
                   }`}
                 />
                 {socketConnected ? 'Live' : 'Sync'}
@@ -325,7 +334,7 @@ export function Layout({ children }) {
           type="button"
           onClick={toggleCollapse}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className={`hidden lg:flex w-full items-center rounded-xl border border-white/10 text-[#CBD5E1] hover:text-white hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]/60 ${
+          className={`hidden lg:flex w-full items-center rounded-xl border border-[#D4AF37]/15 text-[#A8A396] hover:text-[#F2DFA8] hover:border-[#D4AF37]/40 hover:bg-[#D4AF37]/8 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60 ${
             isCompact ? 'justify-center py-2' : 'justify-center gap-2 py-2 px-3 text-xs font-semibold'
           }`}
         >
@@ -451,8 +460,8 @@ export function Layout({ children }) {
               pendingLabel="Refreshing"
               successLabel="Updated"
               errorLabel="Retry refresh"
-              sweep={{ from: 'center', colors: ['#0b3fb8', '#0a6cff', '#5aa9ff', '#d6e9ff'] }}
-              className="px-2 sm:px-2.5 py-2 text-xs font-semibold text-[#CBD5E1]"
+              sweep={{ from: 'center', colors: ['#7d5b10', '#d4af37', '#f2dfa8', '#fff5d6'] }}
+              className="px-2 sm:px-2.5 py-2 text-xs font-semibold text-[#F2DFA8]"
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Refresh</span>

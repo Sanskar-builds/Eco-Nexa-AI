@@ -40,6 +40,7 @@ const COMMAND_ITEMS = [
   { id: 'page-leaderboard', group: 'Pages', label: 'Green Leaderboard', hint: 'Rankings, eco scores & rewards', route: '/leaderboard', icon: Trophy, keywords: 'leaderboard ranking green score badges rewards' },
   { id: 'page-actions', group: 'Pages', label: 'Actions & Issues', hint: 'Complaints, staff assign & history', route: '/actions', icon: ClipboardCheck, keywords: 'actions complaints tickets maintenance staff' },
   { id: 'page-notifications', group: 'Pages', label: 'Notification Center', hint: 'Alerts, unread inbox & history', route: '/notifications', icon: Bell, keywords: 'notifications alerts bell unread history live' },
+  { id: 'page-settings', group: 'Pages', label: 'Admin Settings', hint: 'Backend status, auth mode & preferences', route: '/settings', icon: Sparkles, keywords: 'settings preferences backend api role' },
 
   // Dashboard Sections & Shortcuts
   { id: 'sec-alerts', group: 'Sections', label: 'Active Anomalies & Alerts', hint: 'Electricity spikes & water leakages', route: '/', icon: AlertTriangle, keywords: 'alerts anomalies spikes leakage warnings' },
