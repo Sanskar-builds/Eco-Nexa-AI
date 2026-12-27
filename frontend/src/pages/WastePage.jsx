@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { GlassActionButton } from '../components/liquid-glass.jsx';
+import DepartmentWasteBarChart from '../components/DepartmentWasteBarChart.jsx';
 import {
   Recycle,
   Plus,
