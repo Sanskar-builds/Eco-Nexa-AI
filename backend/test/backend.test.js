@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
-import { after, before, describe, it } from 'node:test';
+import { after, before, describe, it, mock } from 'node:test';
 import bcrypt from 'bcryptjs';
 import express from 'express';
+import mysql from 'mysql2/promise';
 
 import authRoutes from '../src/routes/authRoutes.js';
 import electricityRoutes from '../src/routes/electricityRoutes.js';
@@ -277,6 +278,39 @@ describe('backend auth, routes, and database fallback', () => {
       else process.env.DB_PORT = originalDatabaseEnv.DB_PORT;
       if (originalDatabaseEnv.DB_PASSWORD === undefined) delete process.env.DB_PASSWORD;
       else process.env.DB_PASSWORD = originalDatabaseEnv.DB_PASSWORD;
+    }
+  });
+
+  it('can explicitly reinitialize the pool and use MySQL after a prior connection failure', async () => {
+    const recoveredDepartments = [{
+      id: 91,
+      name: 'Isolated recovered database department',
+      code: 'TEST-RECOVERY',
+      building: 'Test fixture',
+    }];
+    const fakeConnection = {
+      async ping() {},
+      async query() { return [[]]; },
+      release() {},
+    };
+    const fakePool = {
+      async getConnection() { return fakeConnection; },
+      async query(sql) {
+        assert.match(sql, /SELECT \* FROM departments/);
+        return [recoveredDepartments];
+      },
+    };
+    const createPoolMock = mock.method(mysql, 'createPool', () => fakePool);
+    process.env.DB_HOST = 'isolated-test-db.invalid';
+
+    try {
+      assert.equal(await initDb(), true);
+      assert.equal(isMySqlConnected(), true);
+      assert.deepEqual(await getDepartments(), recoveredDepartments);
+    } finally {
+      createPoolMock.mock.restore();
+      if (originalDatabaseEnv.DB_HOST === undefined) delete process.env.DB_HOST;
+      else process.env.DB_HOST = originalDatabaseEnv.DB_HOST;
     }
   });
 });
