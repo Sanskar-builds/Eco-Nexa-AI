@@ -59,6 +59,8 @@ import { CsitComparisonPanel } from '../components/leaderboard/CsitComparisonPan
 import { CertificatesRewardsPanel } from '../components/leaderboard/CertificatesRewardsPanel.jsx';
 import { GlassDateReelField, toLocalMonthString } from '../components/liquid-glass.jsx';
 import { GlassBubbleCard } from '../components/liquid-glass/GlassBubbleCard.jsx';
+import { DataSourceSwitch } from '../components/DataSourceSwitch.jsx';
+import { DepartmentEmptyState } from '../components/DepartmentEmptyState.jsx';
 import { cn } from '../lib/utils.js';
 
 const TABS = [
@@ -70,7 +72,15 @@ const TABS = [
 ];
 
 export function LeaderboardPage() {
-  const { departments, refreshTick, pushToast, triggerRefresh } = useCampus();
+  const {
+    departments,
+    isDepartmentMode,
+    departmentDashboard,
+    departmentLoading,
+    refreshTick,
+    pushToast,
+    triggerRefresh,
+  } = useCampus();
   const { isDark } = useTheme();
 
   const [tab, setTab] = useState('departments');
@@ -96,6 +106,15 @@ export function LeaderboardPage() {
   });
 
   const loadData = useCallback(() => {
+    if (isDepartmentMode) {
+      setLoading(departmentLoading);
+      setError('');
+      setDeptRankings(departmentDashboard?.hasData ? departmentDashboard.leaderboard || [] : []);
+      setClassRankings([]);
+      setRewards([]);
+      return;
+    }
+
     setLoading(true);
     setError('');
     const params = monthFilter ? { month: monthFilter } : {};
@@ -111,14 +130,14 @@ export function LeaderboardPage() {
       })
       .catch((err) => setError(err.message || 'Failed to load leaderboard data.'))
       .finally(() => setLoading(false));
-  }, [monthFilter]);
+  }, [monthFilter, isDepartmentMode, departmentDashboard, departmentLoading]);
 
   useEffect(() => {
     loadData();
   }, [loadData, refreshTick]);
 
   // Strictly rank highest points -> Rank #1 automatically whenever points change
-  const isWeeklyDemo = competitionMode === 'weekly';
+  const isWeeklyDemo = !isDepartmentMode && competitionMode === 'weekly';
   const activeDeptRows = useMemo(() => {
     const base = isWeeklyDemo ? DEMO_DEPARTMENT_RANKINGS.weekly : deptRankings;
     return [...base]
@@ -237,11 +256,21 @@ export function LeaderboardPage() {
             Official rankings &amp; scores come strictly from the backend (<code className="font-mono">/api/rankings/*</code>) — never calculated in the frontend.
           </span>
         </div>
-        <button type="button" onClick={() => setModalOpen(true)} className={primaryBtnClass}>
-          <Plus className="w-4 h-4" />
-          Submit Score
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <DataSourceSwitch />
+          {!isDepartmentMode && (
+            <button type="button" onClick={() => setModalOpen(true)} className={primaryBtnClass}>
+              <Plus className="w-4 h-4" />
+              Submit Score
+            </button>
+          )}
+        </div>
       </div>
+
+      {isDepartmentMode && !departmentLoading && !departmentDashboard?.hasData ? (
+        <DepartmentEmptyState section="Green Champions Leaderboard" />
+      ) : (
+        <>
 
       {/* Green Champion of the Month / Week Spotlight */}
       {!loading && !error && champion && (
@@ -875,6 +904,8 @@ export function LeaderboardPage() {
           </div>
         </form>
       </Modal>
+        </>
+      )}
     </div>
   );
 }

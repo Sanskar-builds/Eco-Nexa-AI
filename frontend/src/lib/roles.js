@@ -20,6 +20,7 @@ export const ROLES = {
     tier: 'Primary',
     isParent: true,
     parentId: null,
+    departmentId: 1,
     description: 'Top-level campus admin overseeing Electricity, Water & Waste admins with full access.',
     demoEmail: 'main.admin@econexa.edu',
     demoName: 'Ananya Deshmukh',
@@ -36,6 +37,7 @@ export const ROLES = {
       '/actions',
       '/notifications',
       '/settings',
+      '/department-data',
     ],
     badgeTone: 'emerald',
     accentBg: 'bg-[#EEF9F0] text-[#1B4332] border-[#B7E4C7]',
@@ -48,11 +50,12 @@ export const ROLES = {
     tier: 'Department',
     isParent: false,
     parentId: ROLE_IDS.MAIN_ADMIN,
+    departmentId: 1,
     description: 'Room-level kWh monitoring, spike alerts, impact & energy issues.',
     demoEmail: 'electricity.admin@econexa.edu',
     demoName: 'Rohan Kulkarni',
     defaultRoute: '/electricity',
-    allowedRoutes: ['/electricity', '/ai', '/impact', '/carbon', '/actions', '/notifications', '/settings'],
+    allowedRoutes: ['/electricity', '/ai', '/impact', '/carbon', '/actions', '/notifications', '/settings', '/department-data'],
     badgeTone: 'amber',
     accentBg: 'bg-amber-50 text-amber-800 border-amber-200',
     icon: Zap,
@@ -64,11 +67,12 @@ export const ROLES = {
     tier: 'Department',
     isParent: false,
     parentId: ROLE_IDS.MAIN_ADMIN,
+    departmentId: 2,
     description: 'Tank levels, consumption, leakage alerts & water complaints.',
     demoEmail: 'water.admin@econexa.edu',
     demoName: 'Meera Nair',
     defaultRoute: '/water',
-    allowedRoutes: ['/water', '/ai', '/impact', '/carbon', '/actions', '/notifications', '/settings'],
+    allowedRoutes: ['/water', '/ai', '/impact', '/carbon', '/actions', '/notifications', '/settings', '/department-data'],
     badgeTone: 'sky',
     accentBg: 'bg-sky-50 text-sky-800 border-sky-200',
     icon: Droplets,
@@ -80,11 +84,12 @@ export const ROLES = {
     tier: 'Department',
     isParent: false,
     parentId: ROLE_IDS.MAIN_ADMIN,
+    departmentId: 3,
     description: 'Wet, dry & recyclable waste logs, leaderboard & waste actions.',
     demoEmail: 'waste.admin@econexa.edu',
     demoName: 'Kabir Joshi',
     defaultRoute: '/waste',
-    allowedRoutes: ['/waste', '/leaderboard', '/ai', '/carbon', '/actions', '/notifications', '/settings'],
+    allowedRoutes: ['/waste', '/leaderboard', '/ai', '/carbon', '/actions', '/notifications', '/settings', '/department-data'],
     badgeTone: 'emerald',
     accentBg: 'bg-[#EEF9F0] text-[#2D6A4F] border-[#B7E4C7]',
     icon: Recycle,
@@ -133,6 +138,13 @@ export function canAccessRoute(userRole, pathname) {
   const cfg = getRoleConfig(userRole);
   const cleanPath = String(pathname || '/').split('?')[0];
   return cfg.allowedRoutes.includes(cleanPath);
+}
+
+export function canEditDepartmentData(rawRole) {
+  if (!rawRole) return false;
+  const key = String(rawRole).toLowerCase().trim();
+  if (key === 'student' || key === 'viewer' || key === 'read_only') return false;
+  return isAdminRole(key) || key === 'staff';
 }
 
 /**

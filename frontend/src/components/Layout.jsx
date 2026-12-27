@@ -14,6 +14,7 @@ import {
   Bell,
   FileText,
   Settings,
+  ClipboardEdit,
   Leaf,
   Menu,
   X,
@@ -31,7 +32,8 @@ import { api } from '../lib/api.js';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { GlassActionButton } from './liquid-glass.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { canAccessRoute, getRoleConfig } from '../lib/roles.js';
+import { canAccessRoute, canEditDepartmentData, getRoleConfig } from '../lib/roles.js';
+import { DataSourceSwitch } from './DataSourceSwitch.jsx';
 import { OfflineBanner } from './ui/EmptyState.jsx';
 import { NotificationDropdown } from './NotificationDropdown.jsx';
 import { ProfileDropdown } from './ProfileDropdown.jsx';
@@ -66,6 +68,7 @@ const NAV_GROUPS = [
       { to: '/actions', label: 'Action Management', icon: ClipboardCheck },
       { to: '/ai?tab=report', label: 'Reports', icon: FileText },
       { to: '/settings', label: 'Settings', icon: Settings },
+      { to: '/department-data', label: 'Weekly Department Data', icon: ClipboardEdit },
     ],
   },
 ];
@@ -84,6 +87,7 @@ const PAGE_TITLES = {
   '/actions': { title: 'Action Management', subtitle: 'Maintenance tickets & resolution' },
   '/notifications': { title: 'Notifications', subtitle: 'Live alerts & unread inbox' },
   '/settings': { title: 'Settings', subtitle: 'System status, roles & preferences' },
+  '/department-data': { title: 'Weekly Department Data', subtitle: 'Submit & edit weekly department readings' },
 };
 
 export function Layout({ children }) {
@@ -143,7 +147,10 @@ export function Layout({ children }) {
 
   const visibleNavGroups = NAV_GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter((item) => canAccessRoute(user?.role, item.to)),
+    items: group.items.filter((item) => {
+      if (item.to === '/department-data' && !canEditDepartmentData(user?.role)) return false;
+      return canAccessRoute(user?.role, item.to);
+    }),
   })).filter((group) => group.items.length > 0);
 
   const toggleCollapse = () => {
@@ -340,6 +347,9 @@ export function Layout({ children }) {
             </div>
           </div>
         ))}
+        <div className={isCompact ? 'pt-1' : 'pt-2 px-1'}>
+          <DataSourceSwitch variant="sidebar" compact={isCompact} />
+        </div>
       </nav>
 
       {/* Sidebar Footer: Admin Profile + System Status + Collapse */}

@@ -59,6 +59,8 @@ import { Badge } from '../components/ui/Badge.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
 import { SmartBinCard } from '../components/waste/SmartBinCard.jsx';
 import { SchedulePickupModal } from '../components/waste/SchedulePickupModal.jsx';
+import { DataSourceSwitch } from '../components/DataSourceSwitch.jsx';
+import { DepartmentEmptyState } from '../components/DepartmentEmptyState.jsx';
 import {
   EmptyState,
   FormField,
@@ -81,6 +83,9 @@ const SCHEDULE_STATUS_TONE = {
 export function WastePage() {
   const {
     departments,
+    isDepartmentMode,
+    departmentDashboard,
+    departmentLoading,
     refreshTick,
     pushToast,
     triggerRefresh,
@@ -137,6 +142,26 @@ export function WastePage() {
   }, [deptFilter, departments]);
 
   const loadData = useCallback(() => {
+    if (isDepartmentMode) {
+      setLoading(departmentLoading);
+      setError('');
+      let list = departmentDashboard?.hasData ? [...(departmentDashboard.waste || [])] : [];
+      if (backendDeptId) {
+        list = list.filter((r) => Number(r.department_id) === Number(backendDeptId));
+      }
+      const totalWet = +list.reduce((s, r) => s + Number(r.wet_waste_kg || 0), 0).toFixed(2);
+      const totalDry = +list.reduce((s, r) => s + Number(r.dry_waste_kg || 0), 0).toFixed(2);
+      const totalRecyc = +list.reduce((s, r) => s + Number(r.recyclable_kg || 0), 0).toFixed(2);
+      setRecords(list);
+      setSummary({
+        total_wet_kg: totalWet,
+        total_dry_kg: totalDry,
+        total_recyclable_kg: totalRecyc,
+        recycling_opportunities: [],
+      });
+      return;
+    }
+
     setLoading(true);
     setError('');
     api
@@ -154,7 +179,7 @@ export function WastePage() {
       })
       .catch((err) => setError(err.message || 'Failed to load waste records.'))
       .finally(() => setLoading(false));
-  }, [backendDeptId]);
+  }, [backendDeptId, isDepartmentMode, departmentDashboard, departmentLoading]);
 
   useEffect(() => {
     loadData();
@@ -376,11 +401,21 @@ export function WastePage() {
             Backend totals from <code className="font-mono">/api/waste</code>; smart bins, pickup schedule &amp; period trends are clearly labelled simulated data.
           </span>
         </div>
-        <button type="button" onClick={() => setModalOpen(true)} className={primaryBtnClass}>
-          <Plus className="w-4 h-4" />
-          Log Waste Entry
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <DataSourceSwitch />
+          {!isDepartmentMode && (
+            <button type="button" onClick={() => setModalOpen(true)} className={primaryBtnClass}>
+              <Plus className="w-4 h-4" />
+              Log Waste Entry
+            </button>
+          )}
+        </div>
       </div>
+
+      {isDepartmentMode && !departmentLoading && !departmentDashboard?.hasData ? (
+        <DepartmentEmptyState section="Waste Management" />
+      ) : (
+        <>
 
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -1058,6 +1093,8 @@ export function WastePage() {
           );
         }}
       />
+        </>
+      )}
     </div>
   );
 }

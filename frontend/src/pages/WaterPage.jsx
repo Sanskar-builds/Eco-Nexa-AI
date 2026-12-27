@@ -36,6 +36,8 @@ import { Modal } from '../components/ui/Modal.jsx';
 import { AnimatedWaterTankCard } from '../components/water/AnimatedWaterTankCard.jsx';
 import { TankHistoryModal } from '../components/water/TankHistoryModal.jsx';
 import { LOW_LEVEL_THRESHOLD } from '../lib/waterTankMeta.js';
+import { DataSourceSwitch } from '../components/DataSourceSwitch.jsx';
+import { DepartmentEmptyState } from '../components/DepartmentEmptyState.jsx';
 import {
   EmptyState,
   FormField,
@@ -47,6 +49,9 @@ import {
 export function WaterPage() {
   const {
     departments,
+    isDepartmentMode,
+    departmentDashboard,
+    departmentLoading,
     refreshTick,
     pushToast,
     triggerRefresh,
@@ -87,6 +92,30 @@ export function WaterPage() {
   });
 
   const loadData = useCallback(() => {
+    if (isDepartmentMode) {
+      setLoading(departmentLoading);
+      setError('');
+      let allRecords = departmentDashboard?.hasData ? [...(departmentDashboard.water || [])] : [];
+      if (deptFilter) {
+        allRecords = allRecords.filter((r) => Number(r.department_id) === Number(deptFilter));
+      }
+      if (leakageOnly) {
+        allRecords = allRecords.filter((r) => r.leakage_detected);
+      }
+      const totalConsumed = +allRecords.reduce((s, r) => s + Number(r.liters_consumed || 0), 0).toFixed(2);
+      const totalWasted = +allRecords.reduce((s, r) => s + Number(r.liters_wasted || 0), 0).toFixed(2);
+      const allLeakages = allRecords.filter((r) => r.leakage_detected);
+      setRecords(allRecords);
+      setSummary({
+        total_liters_consumed: totalConsumed,
+        total_liters_wasted: totalWasted,
+        leakages_count: allLeakages.length,
+      });
+      setTanks(allRecords);
+      setLeakages(allLeakages);
+      return;
+    }
+
     setLoading(true);
     setError('');
     Promise.all([
@@ -149,7 +178,7 @@ export function WaterPage() {
       })
       .catch((err) => setError(err.message || 'Failed to load water telemetry.'))
       .finally(() => setLoading(false));
-  }, [deptFilter, leakageOnly]);
+  }, [deptFilter, leakageOnly, isDepartmentMode, departmentDashboard, departmentLoading]);
 
   useEffect(() => {
     loadData();
@@ -246,11 +275,21 @@ export function WaterPage() {
             Powered by <code className="font-mono">/api/water</code>, <code className="font-mono">/api/water/tanks</code>, <code className="font-mono">/api/water/leakages</code> &amp; Socket.IO <code className="font-mono">iot:water</code>.
           </span>
         </div>
-        <button type="button" onClick={() => setModalOpen(true)} className={primaryBtnClass}>
-          <Plus className="w-4 h-4" />
-          Log Tank Reading
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <DataSourceSwitch />
+          {!isDepartmentMode && (
+            <button type="button" onClick={() => setModalOpen(true)} className={primaryBtnClass}>
+              <Plus className="w-4 h-4" />
+              Log Tank Reading
+            </button>
+          )}
+        </div>
       </div>
+
+      {isDepartmentMode && !departmentLoading && !departmentDashboard?.hasData ? (
+        <DepartmentEmptyState section="Water" />
+      ) : (
+        <>
 
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -627,6 +666,8 @@ export function WaterPage() {
           </div>
         </form>
       </Modal>
+        </>
+      )}
     </div>
   );
 }

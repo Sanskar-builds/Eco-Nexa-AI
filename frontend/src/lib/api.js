@@ -156,4 +156,12 @@ export const api = {
     http.get(`/actions/qr/${encodeURIComponent(room)}`),
   submitQrComplaint: (room, payload) =>
     http.post(`/actions/qr/${encodeURIComponent(room)}`, payload),
+
+  // Weekly Department Data (persistent, strictly separate from demo data)
+  getDepartmentData: (params) =>
+    http.get('/department-data', { params: cleanParams(params) }),
+  getDepartmentDashboard: (params) =>
+    http.get('/department-data/dashboard', { params: cleanParams(params) }),
+  createDepartmentRecord: (payload) => http.post('/department-data', payload),
+  updateDepartmentRecord: (id, payload) => http.put(`/department-data/${id}`, payload),
 };
