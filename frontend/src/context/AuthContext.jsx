@@ -30,6 +30,23 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem(STORAGE_TOKEN_KEY));
   const [loading, setLoading] = useState(false);
 
+  // Hydrate backend JWT token for existing demo sessions that lack a token
+  useEffect(() => {
+    if (!IS_DEMO_AUTH || !user?.isDemo || token) return;
+    const roleCfg = getRoleConfig(user.role);
+    api
+      .login({ email: roleCfg.demoEmail, password: 'password123' })
+      .then((res) => {
+        if (res?.token) {
+          localStorage.setItem(STORAGE_TOKEN_KEY, res.token);
+          setToken(res.token);
+        }
+      })
+      .catch(() => {
+        // ignore if backend offline
+      });
+  }, [user?.isDemo, user?.role, token]);
+
   // Only verify token against the real backend when running in API auth mode
   useEffect(() => {
     if (IS_DEMO_AUTH || !token) return;
@@ -102,9 +119,17 @@ export function AuthProvider({ children }) {
             email: trimmedEmail,
             role: roleCfg.id,
             roleLabel: roleCfg.label,
+            department_id: roleCfg.departmentId || 1,
             isDemo: true,
           };
-          persistSession(demoUser, null);
+          let demoToken = null;
+          try {
+            const authRes = await api.login({ email: roleCfg.demoEmail, password: 'password123' });
+            if (authRes?.token) demoToken = authRes.token;
+          } catch {
+            // fallback without token if backend offline
+          }
+          persistSession(demoUser, demoToken);
           return demoUser;
         }
 
@@ -142,9 +167,17 @@ export function AuthProvider({ children }) {
           email: roleCfg.demoEmail,
           role: roleCfg.id,
           roleLabel: roleCfg.label,
+          department_id: roleCfg.departmentId || 1,
           isDemo: true,
         };
-        persistSession(demoUser, null);
+        let demoToken = null;
+        try {
+          const authRes = await api.login({ email: roleCfg.demoEmail, password: 'password123' });
+          if (authRes?.token) demoToken = authRes.token;
+        } catch {
+          // fallback without token if backend offline
+        }
+        persistSession(demoUser, demoToken);
         return demoUser;
       } finally {
         setLoading(false);

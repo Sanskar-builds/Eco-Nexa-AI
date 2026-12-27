@@ -35,6 +35,8 @@ import { CombinedResourceAnalysisPanel } from '../components/ai/CombinedResource
 import { UnusualConsumptionAlertsPanel } from '../components/ai/UnusualConsumptionAlertsPanel.jsx';
 import { ResourceForecastPanel } from '../components/ai/ResourceForecastPanel.jsx';
 import { RecommendedActionsPanel } from '../components/ai/RecommendedActionsPanel.jsx';
+import { DataSourceSwitch } from '../components/DataSourceSwitch.jsx';
+import { DepartmentEmptyState } from '../components/DepartmentEmptyState.jsx';
 import { cn } from '../lib/utils.js';
 
 const TABS = [
@@ -48,7 +50,13 @@ const TABS = [
 ];
 
 export function AiPage() {
-  const { refreshTick, pushToast } = useCampus();
+  const {
+    refreshTick,
+    pushToast,
+    isDepartmentMode,
+    departmentDashboard,
+    departmentLoading,
+  } = useCampus();
   const [searchParams] = useSearchParams();
   const tabParam = searchParams.get('tab');
   const [tab, setTab] = useState(() =>
@@ -398,6 +406,7 @@ export function AiPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <DataSourceSwitch />
             <div className="rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-center min-w-[82px]">
               <p className="text-[10px] text-[#2E1F4D]/75 uppercase font-semibold">Alerts</p>
               <p className="text-xl font-extrabold tabular-nums text-white">{activeAlertCount}</p>
@@ -419,6 +428,10 @@ export function AiPage() {
       </SpotlightHero>
 
       {/* Provenance & Tab Bar */}
+      {isDepartmentMode && !departmentLoading && !departmentDashboard?.hasData && tab !== 'chat' ? (
+        <DepartmentEmptyState section="AI Center" />
+      ) : (
+        <>
       <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 no-print">
         <div
           className="inline-flex flex-wrap p-1 rounded-2xl bg-white border border-[#29293E] shadow-[0_1px_2px_rgba(124,58,237,0.04)] gap-1 max-w-full"
@@ -602,6 +615,8 @@ export function AiPage() {
             </p>
           )}
         </div>
+      )}
+        </>
       )}
     </div>
   );

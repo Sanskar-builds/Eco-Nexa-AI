@@ -18,6 +18,7 @@ import impactRoutes from './routes/impactRoutes.js';
 import actionRoutes from './routes/actionRoutes.js';
 import rankingRoutes from './routes/rankingRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
+import departmentDataRoutes from './routes/departmentDataRoutes.js';
 
 const app = express();
 const server = http.createServer(app);
@@ -64,6 +65,7 @@ app.use('/api/actions', actionRoutes);
 app.use('/api/rankings', rankingRoutes);
 app.use('/api/ranking', rankingRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/department-data', departmentDataRoutes);
 
 // 404 & Error Handlers
 app.use((req, res) => {

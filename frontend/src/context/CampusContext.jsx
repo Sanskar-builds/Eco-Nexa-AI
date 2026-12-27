@@ -3,8 +3,32 @@ import { api } from '../lib/api.js';
 import { getSocket } from '../lib/socket.js';
 
 const CampusContext = createContext(null);
+const DATA_SOURCE_STORAGE_KEY = 'econexa_data_source';
+
+function readStoredDataSource() {
+  try {
+    const saved = localStorage.getItem(DATA_SOURCE_STORAGE_KEY);
+    return saved === 'department' ? 'department' : 'demo';
+  } catch {
+    return 'demo';
+  }
+}
 
 export function CampusProvider({ children }) {
+  const [dataSource, setDataSourceState] = useState(readStoredDataSource);
+  const [departmentDashboard, setDepartmentDashboard] = useState({
+    source: 'department',
+    hasData: false,
+    records: [],
+    overview: null,
+    electricity: [],
+    water: [],
+    waste: [],
+    leaderboard: [],
+    impact: { records: [], totals: null },
+  });
+  const [departmentLoading, setDepartmentLoading] = useState(false);
+  const [departmentError, setDepartmentError] = useState('');
   const [health, setHealth] = useState(null);
   const [departments, setDepartments] = useState([]);
   const [overview, setOverview] = useState(null);
@@ -47,6 +71,56 @@ export function CampusProvider({ children }) {
     );
   }, []);
 
+  const setDataSource = useCallback((nextMode) => {
+    const normalized = nextMode === 'department' ? 'department' : 'demo';
+    setDataSourceState(normalized);
+    try {
+      localStorage.setItem(DATA_SOURCE_STORAGE_KEY, normalized);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const toggleDataSource = useCallback(() => {
+    setDataSourceState((prev) => {
+      const next = prev === 'department' ? 'demo' : 'department';
+      try {
+        localStorage.setItem(DATA_SOURCE_STORAGE_KEY, next);
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const refreshDepartmentData = useCallback(async (params = {}) => {
+    setDepartmentLoading(true);
+    setDepartmentError('');
+    try {
+      const res = await api.getDepartmentDashboard(params);
+      if (res?.data) {
+        setDepartmentDashboard(res.data);
+      }
+      return res?.data || null;
+    } catch (err) {
+      setDepartmentError(err.message || 'Unable to load department data');
+      setDepartmentDashboard({
+        source: 'department',
+        hasData: false,
+        records: [],
+        overview: null,
+        electricity: [],
+        water: [],
+        waste: [],
+        leaderboard: [],
+        impact: { records: [], totals: null },
+      });
+      return null;
+    } finally {
+      setDepartmentLoading(false);
+    }
+  }, []);
+
   const refreshCore = useCallback(async () => {
     try {
       const [h, d, o] = await Promise.all([
@@ -67,12 +141,19 @@ export function CampusProvider({ children }) {
 
   const triggerRefresh = useCallback(() => {
     setRefreshTick((t) => t + 1);
+    refreshDepartmentData();
     return refreshCore();
-  }, [refreshCore]);
+  }, [refreshCore, refreshDepartmentData]);
 
   useEffect(() => {
     refreshCore();
   }, [refreshCore]);
+
+  useEffect(() => {
+    if (dataSource === 'department') {
+      refreshDepartmentData();
+    }
+  }, [dataSource, refreshDepartmentData]);
 
   useEffect(() => {
     const socket = getSocket();
@@ -160,6 +241,17 @@ export function CampusProvider({ children }) {
       );
     };
 
+    const onDepartmentDataUpdated = (payload) => {
+      const rec = payload?.record;
+      const msg = rec
+        ? `${rec.department_code || 'Dept'} (${rec.week_start} → ${rec.week_end}) ${payload.action || 'updated'}`
+        : 'Department weekly submission updated';
+      pushToast('Department Data Updated', msg, 'success');
+      pushLiveEvent('department', 'Weekly department submission', msg, 'success');
+      refreshDepartmentData();
+      setRefreshTick((t) => t + 1);
+    };
+
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('iot:electricity', onElectricity);
@@ -172,6 +264,7 @@ export function CampusProvider({ children }) {
     socket.on('classroom-power-alert', onClassroomPowerAlert);
     socket.on('action:new_complaint', onNewComplaint);
     socket.on('action:updated', onActionUpdated);
+    socket.on('department_data:updated', onDepartmentDataUpdated);
 
     if (socket.connected) setSocketConnected(true);
 
@@ -188,12 +281,21 @@ export function CampusProvider({ children }) {
       socket.off('classroom-power-alert', onClassroomPowerAlert);
       socket.off('action:new_complaint', onNewComplaint);
       socket.off('action:updated', onActionUpdated);
+      socket.off('department_data:updated', onDepartmentDataUpdated);
     };
-  }, [pushToast, pushLiveEvent, triggerRefresh]);
+  }, [pushToast, pushLiveEvent, triggerRefresh, refreshDepartmentData]);
 
   return (
     <CampusContext.Provider
       value={{
+        dataSource,
+        isDepartmentMode: dataSource === 'department',
+        setDataSource,
+        toggleDataSource,
+        departmentDashboard,
+        departmentLoading,
+        departmentError,
+        refreshDepartmentData,
         health,
         departments,
         overview,

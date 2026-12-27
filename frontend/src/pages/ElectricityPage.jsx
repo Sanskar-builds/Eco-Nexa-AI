@@ -35,6 +35,8 @@ import { Modal } from '../components/ui/Modal.jsx';
 import { ElectricityRoomHeatmap } from '../components/electricity/ElectricityRoomHeatmap.jsx';
 import { GlassDateReelField, toLocalMonthString } from '../components/liquid-glass.jsx';
 import { BASE_ROOM_SENSORS } from '../data/electricityHeatmapData.js';
+import { DataSourceSwitch } from '../components/DataSourceSwitch.jsx';
+import { DepartmentEmptyState } from '../components/DepartmentEmptyState.jsx';
 import {
   EmptyState,
   FormField,
@@ -65,6 +67,9 @@ const WEEK_DAYS = [
 export function ElectricityPage() {
   const {
     departments,
+    isDepartmentMode,
+    departmentDashboard,
+    departmentLoading,
     refreshTick,
     pushToast,
     triggerRefresh,
@@ -99,6 +104,24 @@ export function ElectricityPage() {
   });
 
   const loadData = useCallback(() => {
+    if (isDepartmentMode) {
+      setLoading(departmentLoading);
+      setError('');
+      let list = departmentDashboard?.hasData ? [...(departmentDashboard.electricity || [])] : [];
+      if (deptFilter) {
+        list = list.filter((r) => Number(r.department_id) === Number(deptFilter));
+      }
+      if (monthFilter) {
+        list = list.filter((r) => String(r.month || '').includes(monthFilter));
+      }
+      const totalKwh = +list.reduce((s, r) => s + Number(r.kwh_used || 0), 0).toFixed(2);
+      const unusual = list.filter((r) => r.is_unusual);
+      setRecords(list);
+      setSummary({ total_kwh: totalKwh, alerts_count: unusual.length });
+      setUnusualRecords(unusual);
+      return;
+    }
+
     setLoading(true);
     setError('');
     const params = { department_id: deptFilter, month: monthFilter };
@@ -115,7 +138,7 @@ export function ElectricityPage() {
         setError(err.message || 'Failed to load electricity records.');
       })
       .finally(() => setLoading(false));
-  }, [deptFilter, monthFilter]);
+  }, [deptFilter, monthFilter, isDepartmentMode, departmentDashboard, departmentLoading]);
 
   useEffect(() => {
     loadData();
@@ -278,11 +301,21 @@ export function ElectricityPage() {
             <code className="font-mono">/api/electricity/unusual</code> &amp; Socket.IO <code className="font-mono">iot:electricity</code>.
           </span>
         </div>
-        <button type="button" onClick={() => setModalOpen(true)} className={primaryBtnClass}>
-          <Plus className="w-4 h-4" />
-          Log Meter Reading
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <DataSourceSwitch />
+          {!isDepartmentMode && (
+            <button type="button" onClick={() => setModalOpen(true)} className={primaryBtnClass}>
+              <Plus className="w-4 h-4" />
+              Log Meter Reading
+            </button>
+          )}
+        </div>
       </div>
+
+      {isDepartmentMode && !departmentLoading && !departmentDashboard?.hasData ? (
+        <DepartmentEmptyState section="Electricity" />
+      ) : (
+        <>
 
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -780,6 +813,8 @@ export function ElectricityPage() {
           </div>
         </form>
       </Modal>
+        </>
+      )}
     </div>
   );
 }

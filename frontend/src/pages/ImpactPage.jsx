@@ -31,6 +31,8 @@ import { SeriesFilterBar, resolveSingleSelection } from '../components/ui/Series
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
+import { DataSourceSwitch } from '../components/DataSourceSwitch.jsx';
+import { DepartmentEmptyState } from '../components/DepartmentEmptyState.jsx';
 import {
   FormField,
   inputClass,
@@ -48,7 +50,15 @@ const IMPROVEMENT_PRESETS = [
 ];
 
 export function ImpactPage() {
-  const { departments, refreshTick, pushToast, triggerRefresh } = useCampus();
+  const {
+    departments,
+    isDepartmentMode,
+    departmentDashboard,
+    departmentLoading,
+    refreshTick,
+    pushToast,
+    triggerRefresh,
+  } = useCampus();
   const [records, setRecords] = useState([]);
   const [totals, setTotals] = useState({
     estimated_kwh_saved: 0,
@@ -103,6 +113,32 @@ export function ImpactPage() {
   const [verifying, setVerifying] = useState(false);
 
   useEffect(() => {
+    if (isDepartmentMode) {
+      if (departmentDashboard?.hasData) {
+        setRecords(departmentDashboard.impact?.records || []);
+        const t = departmentDashboard.impact?.totals;
+        setTotals({
+          estimated_kwh_saved: t?.total_kwh_saved || 0,
+          verified_kwh_saved: t?.total_kwh_saved || 0,
+          estimated_water_saved_liters: t?.total_water_saved_liters || 0,
+          verified_water_saved_liters: t?.total_water_saved_liters || 0,
+          estimated_cost_savings_inr: t?.estimated_cost_savings_inr || 0,
+          co2_reduced_kg: t?.total_co2_saved_kg || 0,
+        });
+      } else {
+        setRecords([]);
+        setTotals({
+          estimated_kwh_saved: 0,
+          verified_kwh_saved: 0,
+          estimated_water_saved_liters: 0,
+          verified_water_saved_liters: 0,
+          estimated_cost_savings_inr: 0,
+          co2_reduced_kg: 0,
+        });
+      }
+      return;
+    }
+
     api
       .getImpact()
       .then((res) => {
@@ -110,7 +146,7 @@ export function ImpactPage() {
         if (res.totals) setTotals(res.totals);
       })
       .catch((err) => pushToast('Load Failed', err.message, 'danger'));
-  }, [refreshTick]);
+  }, [refreshTick, isDepartmentMode, departmentDashboard]);
 
   // Debounced call to backend calculation endpoint (POST /api/impact/calculate)
   useEffect(() => {
@@ -258,10 +294,18 @@ export function ImpactPage() {
             </p>
           </div>
         </div>
-        <Badge tone={calcSource === 'backend' ? 'emerald' : 'amber'} dot>
-          {calcSource === 'backend' ? 'Backend API Calculator' : 'API Offline'}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <DataSourceSwitch />
+          <Badge tone={calcSource === 'backend' ? 'emerald' : 'amber'} dot>
+            {calcSource === 'backend' ? 'Backend API Calculator' : 'API Offline'}
+          </Badge>
+        </div>
       </div>
+
+      {isDepartmentMode && !departmentLoading && !departmentDashboard?.hasData ? (
+        <DepartmentEmptyState section="Impact Calculator" />
+      ) : (
+        <>
 
       {/* Clear Two-Track Summary: Estimated Potential vs Measured & Verified */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -857,6 +901,8 @@ export function ImpactPage() {
           </div>
         </form>
       </Modal>
+        </>
+      )}
     </div>
   );
 }

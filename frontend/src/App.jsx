@@ -25,6 +25,7 @@ import { NotificationsPage } from './pages/NotificationsPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { WelcomePage } from './pages/WelcomePage.jsx';
 import { SettingsPage } from './pages/SettingsPage.jsx';
+import { WeeklyDepartmentDataPage } from './pages/WeeklyDepartmentDataPage.jsx';
 
 function ShellRoute({ children }) {
   const { user } = useAuth();
@@ -85,6 +86,7 @@ export default function App() {
                 <Route path="/actions" element={<ShellRoute><ActionsPage /></ShellRoute>} />
                 <Route path="/notifications" element={<ShellRoute><NotificationsPage /></ShellRoute>} />
                 <Route path="/settings" element={<ShellRoute><SettingsPage /></ShellRoute>} />
+                <Route path="/department-data" element={<ShellRoute><WeeklyDepartmentDataPage /></ShellRoute>} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
               </div>
