@@ -15,8 +15,8 @@ export function ShimmerButton({
 }) {
   const styles =
     variant === 'forest'
-      ? 'bg-[#1B4332] text-white border-[#2D6A4F] hover:bg-[#235340]'
-      : 'bg-[#D8F3DC] text-[#1B4332] border-white/60 hover:bg-white shadow-lg shadow-black/15';
+      ? 'glass-button--tinted text-white'
+      : 'glass-button text-[#F8FAFC]';
 
   return (
     <motion.button
@@ -27,7 +27,7 @@ export function ShimmerButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'group relative overflow-hidden inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#95D5B2] disabled:opacity-60',
+        'glass-button group relative overflow-hidden inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] disabled:opacity-60',
         styles,
         className
       )}

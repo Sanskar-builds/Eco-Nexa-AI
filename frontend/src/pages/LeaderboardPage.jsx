@@ -1,9 +1,38 @@
-import { useEffect, useState } from 'react';
-import { Trophy, Award, Medal, Plus, Star } from 'lucide-react';
+import { useEffect, useState, useCallback } from 'react';
+import {
+  Trophy,
+  Award,
+  Medal,
+  Plus,
+  Star,
+  Building2,
+  GraduationCap,
+  Gift,
+  RefreshCw,
+  ServerOff,
+  TrendingUp,
+  Users,
+} from 'lucide-react';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+} from 'recharts';
 import { api } from '../lib/api.js';
 import { useCampus } from '../context/CampusContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
 import { formatNumber, MONTHS_OPTIONS } from '../lib/format.js';
-import { Card } from '../components/ui/Card.jsx';
+import {
+  DEMO_DEPARTMENT_RANKINGS,
+  RANKING_HISTORY_SERIES,
+  REWARDS_HISTORY,
+} from '../data/leaderboardDemoData.js';
+import { Card, CardHeader } from '../components/ui/Card.jsx';
 import { DataTable } from '../components/ui/DataTable.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Modal } from '../components/ui/Modal.jsx';
@@ -15,15 +44,40 @@ import {
   primaryBtnClass,
   secondaryBtnClass,
 } from '../components/ui/EmptyState.jsx';
+import {
+  AchievementBadge,
+  DemoPill,
+  LivePill,
+  ScoreProgressBar,
+} from '../components/leaderboard/LeaderboardBadges.jsx';
+import { ChampionSpotlight } from '../components/leaderboard/ChampionSpotlight.jsx';
+import { CsitComparisonPanel } from '../components/leaderboard/CsitComparisonPanel.jsx';
+import { CertificatesRewardsPanel } from '../components/leaderboard/CertificatesRewardsPanel.jsx';
+import { cn } from '../lib/utils.js';
+
+const TABS = [
+  { id: 'departments', label: 'Department Rankings', icon: Building2 },
+  { id: 'classes', label: 'Class Rankings', icon: GraduationCap },
+  { id: 'csit', label: 'CSIT A–D', icon: Users },
+  { id: 'history', label: 'Ranking History', icon: TrendingUp },
+  { id: 'rewards', label: 'Rewards & Certificates', icon: Gift },
+];
 
 export function LeaderboardPage() {
   const { departments, refreshTick, pushToast, triggerRefresh } = useCampus();
-  const [rankings, setRankings] = useState([]);
+  const { isDark } = useTheme();
+
+  const [tab, setTab] = useState('departments');
+  const [competitionMode, setCompetitionMode] = useState('monthly'); // 'monthly' (live) | 'weekly' (demo)
+  const [monthFilter, setMonthFilter] = useState('');
+  const [deptRankings, setDeptRankings] = useState([]);
+  const [classRankings, setClassRankings] = useState([]);
+  const [rewards, setRewards] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [monthFilter, setMonthFilter] = useState('2026-12');
+  const [error, setError] = useState('');
+
   const [modalOpen, setModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-
   const [form, setForm] = useState({
     department_id: '1',
     class_or_room: '',
@@ -34,24 +88,38 @@ export function LeaderboardPage() {
     action_bonus: '5',
   });
 
-  useEffect(() => {
-    let active = true;
+  const loadData = useCallback(() => {
     setLoading(true);
-    api
-      .getLeaderboard({ month: monthFilter })
-      .then((res) => {
-        if (active) setRankings(res.data || []);
+    setError('');
+    const params = monthFilter ? { month: monthFilter } : {};
+    Promise.all([
+      api.getDepartmentRankings(params),
+      api.getClassRankings(params),
+      api.getRewards(params),
+    ])
+      .then(([dRes, cRes, rRes]) => {
+        setDeptRankings(dRes.data || []);
+        setClassRankings(cRes.data || []);
+        setRewards(rRes.data || []);
       })
-      .catch((err) => {
-        if (active) pushToast('Load Failed', err.message, 'danger');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [monthFilter, refreshTick]);
+      .catch((err) => setError(err.message || 'Failed to load leaderboard data.'))
+      .finally(() => setLoading(false));
+  }, [monthFilter]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData, refreshTick]);
+
+  // Monthly uses live backend rankings directly; Weekly falls back to clearly labelled DEMO dataset
+  const isWeeklyDemo = competitionMode === 'weekly';
+  const activeDeptRows = isWeeklyDemo
+    ? DEMO_DEPARTMENT_RANKINGS.weekly
+    : deptRankings;
+  const activeRewardsRows = isWeeklyDemo
+    ? DEMO_DEPARTMENT_RANKINGS.weekly
+    : rewards;
+  const champion = activeDeptRows[0] || null;
+  const top3 = activeDeptRows.slice(0, 3);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -66,202 +134,395 @@ export function LeaderboardPage() {
         waste_score: Number(form.waste_score),
         action_bonus: Number(form.action_bonus || 0),
       });
-      pushToast('Score Updated', 'Leaderboard rankings refreshed!', 'success');
+      pushToast(
+        'Scores Submitted',
+        'Backend calculated the final Green Score & updated rankings.',
+        'success'
+      );
       setModalOpen(false);
+      setForm({
+        department_id: '1',
+        class_or_room: '',
+        month: '2026-12',
+        electricity_score: '85',
+        water_score: '85',
+        waste_score: '85',
+        action_bonus: '5',
+      });
       triggerRefresh();
     } catch (err) {
-      pushToast('Update Failed', err.message, 'danger');
+      pushToast('Submit Failed', err.message, 'danger');
     } finally {
       setSubmitting(false);
     }
   }
 
-  const top3 = rankings.slice(0, 3);
-
   const podiumStyles = [
     {
-      ring: 'ring-amber-300 border-amber-300 bg-gradient-to-b from-amber-50/90 to-white',
+      ring: 'ring-amber-400/40 border-amber-400/50 bg-[#1F1A24]',
       icon: Trophy,
       iconCls: 'bg-amber-500 text-white',
       label: 'Rank #1',
-      scoreCls: 'text-amber-700',
+      scoreCls: 'text-amber-300',
     },
     {
-      ring: 'ring-slate-200 border-slate-300 bg-gradient-to-b from-slate-50 to-white',
+      ring: 'ring-[#8B5CF6]/40 border-[#8B5CF6]/45 bg-[#1B1830]',
       icon: Medal,
-      iconCls: 'bg-slate-500 text-white',
+      iconCls: 'bg-[#7C3AED] text-white',
       label: 'Rank #2',
-      scoreCls: 'text-slate-700',
+      scoreCls: 'text-[#C4B5FD]',
     },
     {
-      ring: 'ring-orange-200 border-orange-200 bg-gradient-to-b from-orange-50/70 to-white',
+      ring: 'ring-orange-400/35 border-orange-400/45 bg-[#241B1E]',
       icon: Award,
       iconCls: 'bg-orange-500 text-white',
       label: 'Rank #3',
-      scoreCls: 'text-orange-700',
+      scoreCls: 'text-orange-300',
     },
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Toolbar */}
-      <Card padding="p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <select
-              value={monthFilter}
-              onChange={(e) => setMonthFilter(e.target.value)}
-              className="rounded-xl border border-[#D4E0DA] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F241C]"
-            >
-              {MONTHS_OPTIONS.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-            <span className="text-xs text-[#647D72]">
-              {rankings.length} participating group{rankings.length !== 1 ? 's' : ''}
-            </span>
-          </div>
-          <button type="button" onClick={() => setModalOpen(true)} className={primaryBtnClass}>
-            <Plus className="w-4 h-4" />
-            Submit / Update Score
-          </button>
+    <div className="space-y-6 min-w-0 max-w-full overflow-x-clip">
+      {/* Live API vs Demo Notice Bar */}
+      <div className="rounded-2xl border border-[#A78BFA] bg-[#211A35] px-4 py-3 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#7C3AED]">
+          <LivePill label="LIVE MONTHLY BACKEND" />
+          <DemoPill label="DEMO: WEEKLY, CSIT & HISTORY" />
+          <span className="font-medium">
+            Official rankings &amp; scores come strictly from the backend (<code className="font-mono">/api/rankings/*</code>) — never calculated in the frontend.
+          </span>
         </div>
-      </Card>
+        <button type="button" onClick={() => setModalOpen(true)} className={primaryBtnClass}>
+          <Plus className="w-4 h-4" />
+          Submit Score
+        </button>
+      </div>
 
-      {loading ? (
-        <Card><LoadingState label="Calculating green rankings..." /></Card>
-      ) : rankings.length === 0 ? (
-        <Card>
-          <EmptyState
-            icon={Trophy}
-            title="No rankings for this month"
-            description="Submit department or class sustainability scores to launch the leaderboard."
-          />
-        </Card>
-      ) : (
-        <>
-          {/* Top 3 Podium */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {top3.map((entry, idx) => {
-              const style = podiumStyles[idx];
-              const Icon = style.icon;
+      {/* Green Champion of the Month / Week Spotlight */}
+      {!loading && !error && champion && (
+        <ChampionSpotlight
+          champion={champion}
+          isDemo={isWeeklyDemo}
+          modeLabel={competitionMode}
+        />
+      )}
+
+      {/* Navigation Tabs + Weekly/Monthly Competition Toggle + Month Filter */}
+      <Card padding="p-4" className="no-print">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Leaderboard sections">
+            {TABS.map((t) => {
+              const Icon = t.icon;
+              const active = tab === t.id;
               return (
-                <div
-                  key={entry.id}
-                  className={`rounded-2xl border p-5 ring-1 shadow-sm flex flex-col justify-between ${style.ring}`}
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTab(t.id)}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all',
+                    active
+                      ? 'bg-[#7C3AED] text-white shadow-xs'
+                      : 'bg-[#1B1B30] text-[#94A3B8] hover:bg-[#211A35] hover:text-[#7C3AED]'
+                  )}
                 >
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F241C]">
-                        <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${style.iconCls}`}>
-                          <Icon className="w-4 h-4" />
-                        </span>
-                        {style.label}
-                      </span>
-                      <Badge tone="emerald">{entry.badge}</Badge>
-                    </div>
-                    <h3 className="text-base font-bold text-[#0F241C]">{entry.department_name}</h3>
-                    <p className="text-xs text-[#5B7469] mt-0.5">{entry.class_or_room}</p>
-
-                    <div className="mt-4 flex items-baseline gap-1.5">
-                      <span className={`text-3xl font-extrabold tabular-nums ${style.scoreCls}`}>
-                        {formatNumber(entry.total_eco_score, 1)}
-                      </span>
-                      <span className="text-xs font-semibold text-[#647D72]">pts</span>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-[#E2EBE6]/80 flex items-center gap-1.5 text-[11.5px] font-medium text-[#4A6358]">
-                    <Star className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                    <span className="truncate">{entry.reward_title}</span>
-                  </div>
-                </div>
+                  <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                  {t.label}
+                </button>
               );
             })}
           </div>
 
-          {/* Full Table */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              className="inline-flex rounded-xl border border-[#34344A] bg-[#0B0B14] p-0.5"
+              role="group"
+              aria-label="Competition period"
+            >
+              <button
+                type="button"
+                onClick={() => setCompetitionMode('monthly')}
+                className={cn(
+                  'rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
+                  competitionMode === 'monthly'
+                    ? 'bg-[#7C3AED] text-white'
+                    : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+                )}
+              >
+                Monthly
+              </button>
+              <button
+                type="button"
+                onClick={() => setCompetitionMode('weekly')}
+                className={cn(
+                  'rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
+                  competitionMode === 'weekly'
+                    ? 'bg-[#7C3AED] text-white'
+                    : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+                )}
+              >
+                Weekly (Demo)
+              </button>
+            </div>
+
+            {!isWeeklyDemo && (
+              <select
+                value={monthFilter}
+                onChange={(e) => setMonthFilter(e.target.value)}
+                aria-label="Filter by month"
+                className="rounded-xl border border-[#34344A] bg-white px-3 py-1.5 text-xs font-semibold text-[#F8FAFC]"
+              >
+                {MONTHS_OPTIONS.map((m) => (
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+        </div>
+      </Card>
+
+      {error && !isWeeklyDemo ? (
+        <Card>
+          <EmptyState
+            icon={ServerOff}
+            title="Could not load leaderboard"
+            description={error}
+            action={
+              <button type="button" onClick={loadData} className={secondaryBtnClass}>
+                <RefreshCw className="w-3.5 h-3.5" /> Retry
+              </button>
+            }
+          />
+        </Card>
+      ) : loading && !isWeeklyDemo ? (
+        <Card>
+          <LoadingState label="Loading live rankings from backend..." />
+        </Card>
+      ) : tab === 'departments' ? (
+        activeDeptRows.length === 0 ? (
+          <Card>
+            <EmptyState
+              icon={Trophy}
+              title="No rankings for this month"
+              description="Submit component scores to populate the backend leaderboard."
+            />
+          </Card>
+        ) : (
+          <div className="space-y-5">
+            {/* Top 3 Podium */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {top3.map((entry, idx) => {
+                const style = podiumStyles[idx];
+                const Icon = style.icon;
+                return (
+                  <div
+                    key={entry.id}
+                    className={`rounded-2xl border p-5 ring-1 shadow-sm flex flex-col justify-between ${style.ring}`}
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F8FAFC]">
+                          <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${style.iconCls}`}>
+                            <Icon className="w-4 h-4" />
+                          </span>
+                          {style.label}
+                        </span>
+                        <AchievementBadge name={entry.badge} />
+                      </div>
+                      <h3 className="text-base font-bold text-[#F8FAFC]">{entry.department_name}</h3>
+                      <p className="text-xs text-[#94A3B8] mt-0.5">{entry.class_or_room}</p>
+                      <div className="mt-4 flex items-baseline gap-1.5">
+                        <span className={`text-3xl font-extrabold tabular-nums ${style.scoreCls}`}>
+                          {formatNumber(entry.total_eco_score, 1)}
+                        </span>
+                        <span className="text-xs font-semibold text-[#94A3B8]">Green Score</span>
+                      </div>
+                      <div className="mt-3">
+                        <ScoreProgressBar
+                          value={entry.total_eco_score}
+                          tone={idx === 0 ? 'amber' : idx === 1 ? 'emerald' : 'sky'}
+                          showValue={false}
+                        />
+                      </div>
+                    </div>
+                    <div className="mt-4 pt-3 border-t border-[#29293E]/80 flex items-center gap-1.5 text-[11.5px] font-medium text-[#94A3B8]">
+                      <Star className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                      <span className="truncate">{entry.reward_title}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Department Rankings Table with Progress Bars */}
+            <DataTable
+              title={`Department-wise Ranking (${isWeeklyDemo ? 'Weekly Competition' : 'Monthly Competition'})`}
+              subtitle={
+                isWeeklyDemo
+                  ? 'Pre-computed demo scores (not calculated on frontend)'
+                  : 'Scores & ranks returned directly by GET /api/rankings/departments'
+              }
+              icon={Trophy}
+              iconTone="emerald"
+              action={isWeeklyDemo ? <DemoPill label="DEMO SCORES" /> : <LivePill label="LIVE BACKEND" />}
+              rows={activeDeptRows}
+              columns={[
+                { key: 'rank', header: 'Rank', cellClassName: 'font-extrabold tabular-nums text-[#7C3AED]', render: (r) => `#${r.rank}` },
+                {
+                  key: 'department_name',
+                  header: 'Department',
+                  render: (r) => (
+                    <>
+                      <p className="font-bold text-[#F8FAFC]">{r.department_name}</p>
+                      <p className="text-xs text-[#94A3B8]">{r.class_or_room}</p>
+                    </>
+                  ),
+                },
+                {
+                  key: 'electricity_score',
+                  header: 'Electricity',
+                  render: (r) => <ScoreProgressBar value={r.electricity_score} tone="amber" />,
+                },
+                {
+                  key: 'water_score',
+                  header: 'Water',
+                  render: (r) => <ScoreProgressBar value={r.water_score} tone="sky" />,
+                },
+                {
+                  key: 'waste_score',
+                  header: 'Waste',
+                  render: (r) => <ScoreProgressBar value={r.waste_score} tone="emerald" />,
+                },
+                {
+                  key: 'total_eco_score',
+                  header: 'Green Score',
+                  align: 'right',
+                  render: (r) => (
+                    <span className="text-base font-extrabold tabular-nums text-[#F8FAFC]">
+                      {formatNumber(r.total_eco_score, 1)}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'badge',
+                  header: 'Badge & Reward',
+                  render: (r) => (
+                    <div className="space-y-1">
+                      <AchievementBadge name={r.badge} />
+                      <p className="text-[11px] text-[#94A3B8]">{r.reward_title}</p>
+                    </div>
+                  ),
+                },
+              ]}
+            />
+          </div>
+        )
+      ) : tab === 'classes' ? (
+        <DataTable
+          title="Class & Section-wise Ranking"
+          subtitle="Returned live by GET /api/rankings/classes (official backend order)"
+          icon={GraduationCap}
+          iconTone="emerald"
+          action={<LivePill label="LIVE BACKEND" />}
+          rows={classRankings}
+          keyField="class_or_room"
+          emptyTitle="No class rankings available"
+          emptyDescription="Submit scores via the backend to populate class rankings."
+          columns={[
+            { key: 'rank', header: 'Rank', cellClassName: 'font-extrabold tabular-nums text-[#7C3AED]', render: (r) => `#${r.rank}` },
+            { key: 'class_or_room', header: 'Class / Room', cellClassName: 'font-semibold text-[#F8FAFC]' },
+            { key: 'department_code', header: 'Department', render: (r) => <Badge tone="slate">{r.department_code}</Badge> },
+            {
+              key: 'progress',
+              header: 'Score Progress',
+              render: (r) => <ScoreProgressBar value={r.total_eco_score} tone="emerald" showValue={false} />,
+            },
+            {
+              key: 'total_eco_score',
+              header: 'Green Score',
+              align: 'right',
+              render: (r) => (
+                <span className="font-extrabold tabular-nums text-[#F8FAFC]">
+                  {formatNumber(r.total_eco_score, 1)}
+                </span>
+              ),
+            },
+            { key: 'badge', header: 'Badge', render: (r) => <AchievementBadge name={r.badge} /> },
+          ]}
+        />
+      ) : tab === 'csit' ? (
+        <CsitComparisonPanel mode={competitionMode} />
+      ) : tab === 'history' ? (
+        <div className="space-y-5">
+          <Card>
+            <CardHeader
+              title="6-Month Ranking Score History"
+              subtitle="Historical Green Score trend per department (clearly labelled demo data)"
+              icon={TrendingUp}
+              iconTone="emerald"
+              action={<DemoPill label="DEMO HISTORY" />}
+            />
+            <div className="w-full h-[300px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={RANKING_HISTORY_SERIES} accessibilityLayer>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#29293E" vertical={false} />
+                  <XAxis dataKey="period" tick={{ fill: '#94A3B8', fontSize: 12, fontWeight: 600 }} axisLine={{ stroke: '#29293E' }} tickLine={false} />
+                  <YAxis domain={[60, 100]} tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #34344A', fontSize: 12 }} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Line type="monotone" dataKey="ECE" stroke="#3B82F6" strokeWidth={2.5} dot={{ r: 3.5 }} />
+                  <Line type="monotone" dataKey="CSIT" stroke="#7C3AED" strokeWidth={2.5} dot={{ r: 3.5 }} />
+                  <Line type="monotone" dataKey="CIVIL" stroke="#D97706" strokeWidth={2.5} dot={{ r: 3.5 }} />
+                  <Line type="monotone" dataKey="MECH" stroke="#7C3AED" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="CSE" stroke="#DC2626" strokeWidth={2} dot={{ r: 3 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+
           <DataTable
-            title="Complete Eco Rankings"
-            subtitle="Component breakdown across electricity, water, waste & action bonuses"
+            title="Monthly Champions Archive"
+            subtitle="Pre-computed demo ranking history (official scores come from backend)"
             icon={Trophy}
-            iconTone="emerald"
-            rows={rankings}
+            iconTone="amber"
+            action={<DemoPill label="DEMO ARCHIVE" />}
+            rows={REWARDS_HISTORY}
             columns={[
+              { key: 'period', header: 'Month', cellClassName: 'font-bold text-[#7C3AED]' },
+              { key: 'winner', header: 'Winner', cellClassName: 'font-semibold text-[#F8FAFC]' },
+              { key: 'badge', header: 'Badge', render: (r) => <AchievementBadge name={r.badge} /> },
+              { key: 'reward', header: 'Reward / Certificate', cellClassName: 'text-xs text-[#94A3B8]' },
               {
-                key: 'rank',
-                header: 'Rank',
-                cellClassName: 'font-extrabold tabular-nums text-[#1B4332]',
-                render: (r) => `#${r.rank}`,
-              },
-              {
-                key: 'department_name',
-                header: 'Department / Class',
-                render: (r) => (
-                  <>
-                    <p className="font-semibold text-[#12211B]">{r.department_name}</p>
-                    <p className="text-xs text-[#61736B]">{r.class_or_room}</p>
-                  </>
-                ),
-              },
-              {
-                key: 'electricity_score',
-                header: 'Electricity',
-                align: 'center',
-                cellClassName: 'tabular-nums font-semibold text-amber-700',
-              },
-              {
-                key: 'water_score',
-                header: 'Water',
-                align: 'center',
-                cellClassName: 'tabular-nums font-semibold text-sky-700',
-              },
-              {
-                key: 'waste_score',
-                header: 'Waste',
-                align: 'center',
-                cellClassName: 'tabular-nums font-semibold text-[#1B4332]',
-              },
-              {
-                key: 'action_bonus',
-                header: 'Bonus',
-                align: 'center',
-                cellClassName: 'tabular-nums text-violet-700 font-semibold',
-                render: (r) => `+${r.action_bonus}`,
-              },
-              {
-                key: 'total_eco_score',
-                header: 'Eco Score',
+                key: 'score',
+                header: 'Score',
                 align: 'right',
                 render: (r) => (
-                  <span className="text-base font-extrabold tabular-nums text-[#12211B]">
-                    {formatNumber(r.total_eco_score, 1)}
+                  <span className="font-extrabold tabular-nums text-[#F8FAFC]">
+                    {formatNumber(r.score, 1)}
                   </span>
-                ),
-              },
-              {
-                key: 'badge',
-                header: 'Badge & Reward',
-                render: (r) => (
-                  <>
-                    <Badge tone="emerald">{r.badge}</Badge>
-                    <p className="text-[11px] text-[#61736B] mt-1">{r.reward_title}</p>
-                  </>
                 ),
               },
             ]}
           />
-        </>
+        </div>
+      ) : (
+        <CertificatesRewardsPanel
+          rewards={activeRewardsRows}
+          champion={champion}
+          isDemo={isWeeklyDemo}
+        />
       )}
 
       {/* Submit Score Modal */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title="Submit / Update Eco Score"
-        subtitle="Scores combine automatically into total eco score and assign badges."
+        title="Submit Component Scores to Backend"
+        subtitle="POST /api/rankings — backend computes official total_eco_score and badge."
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -289,7 +550,6 @@ export function LeaderboardPage() {
               />
             </FormField>
           </div>
-
           <FormField label="Month" required>
             <input
               type="month"
@@ -299,59 +559,26 @@ export function LeaderboardPage() {
               required
             />
           </FormField>
-
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <FormField label="Elec (0-100)" required>
-              <input
-                type="number"
-                min="0"
-                max="100"
-                value={form.electricity_score}
-                onChange={(e) => setForm({ ...form, electricity_score: e.target.value })}
-                className={inputClass}
-                required
-              />
+              <input type="number" min="0" max="100" value={form.electricity_score} onChange={(e) => setForm({ ...form, electricity_score: e.target.value })} className={inputClass} required />
             </FormField>
             <FormField label="Water (0-100)" required>
-              <input
-                type="number"
-                min="0"
-                max="100"
-                value={form.water_score}
-                onChange={(e) => setForm({ ...form, water_score: e.target.value })}
-                className={inputClass}
-                required
-              />
+              <input type="number" min="0" max="100" value={form.water_score} onChange={(e) => setForm({ ...form, water_score: e.target.value })} className={inputClass} required />
             </FormField>
             <FormField label="Waste (0-100)" required>
-              <input
-                type="number"
-                min="0"
-                max="100"
-                value={form.waste_score}
-                onChange={(e) => setForm({ ...form, waste_score: e.target.value })}
-                className={inputClass}
-                required
-              />
+              <input type="number" min="0" max="100" value={form.waste_score} onChange={(e) => setForm({ ...form, waste_score: e.target.value })} className={inputClass} required />
             </FormField>
             <FormField label="Bonus">
-              <input
-                type="number"
-                min="0"
-                max="20"
-                value={form.action_bonus}
-                onChange={(e) => setForm({ ...form, action_bonus: e.target.value })}
-                className={inputClass}
-              />
+              <input type="number" min="0" max="20" value={form.action_bonus} onChange={(e) => setForm({ ...form, action_bonus: e.target.value })} className={inputClass} />
             </FormField>
           </div>
-
           <div className="flex items-center justify-end gap-2.5 pt-2">
             <button type="button" onClick={() => setModalOpen(false)} className={secondaryBtnClass}>
               Cancel
             </button>
             <button type="submit" disabled={submitting} className={primaryBtnClass}>
-              {submitting ? 'Saving...' : 'Save Score'}
+              {submitting ? 'Sending...' : 'Send to Backend'}
             </button>
           </div>
         </form>

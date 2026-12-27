@@ -31,8 +31,10 @@ export const ROLES = {
       '/waste',
       '/ai',
       '/impact',
+      '/carbon',
       '/leaderboard',
       '/actions',
+      '/notifications',
     ],
     badgeTone: 'emerald',
     accentBg: 'bg-[#EEF9F0] text-[#1B4332] border-[#B7E4C7]',
@@ -49,7 +51,7 @@ export const ROLES = {
     demoEmail: 'electricity.admin@econexa.edu',
     demoName: 'Rohan Kulkarni',
     defaultRoute: '/electricity',
-    allowedRoutes: ['/electricity', '/ai', '/impact', '/actions'],
+    allowedRoutes: ['/electricity', '/ai', '/impact', '/carbon', '/actions', '/notifications'],
     badgeTone: 'amber',
     accentBg: 'bg-amber-50 text-amber-800 border-amber-200',
     icon: Zap,
@@ -65,7 +67,7 @@ export const ROLES = {
     demoEmail: 'water.admin@econexa.edu',
     demoName: 'Meera Nair',
     defaultRoute: '/water',
-    allowedRoutes: ['/water', '/ai', '/impact', '/actions'],
+    allowedRoutes: ['/water', '/ai', '/impact', '/carbon', '/actions', '/notifications'],
     badgeTone: 'sky',
     accentBg: 'bg-sky-50 text-sky-800 border-sky-200',
     icon: Droplets,
@@ -81,7 +83,7 @@ export const ROLES = {
     demoEmail: 'waste.admin@econexa.edu',
     demoName: 'Kabir Joshi',
     defaultRoute: '/waste',
-    allowedRoutes: ['/waste', '/leaderboard', '/ai', '/actions'],
+    allowedRoutes: ['/waste', '/leaderboard', '/ai', '/carbon', '/actions', '/notifications'],
     badgeTone: 'emerald',
     accentBg: 'bg-[#EEF9F0] text-[#2D6A4F] border-[#B7E4C7]',
     icon: Recycle,
@@ -105,6 +107,20 @@ export function normalizeRole(rawRole) {
   if (key.includes('water')) return ROLE_IDS.WATER_ADMIN;
   if (key.includes('waste')) return ROLE_IDS.WASTE_ADMIN;
   return ROLE_IDS.MAIN_ADMIN;
+}
+
+/** True only for roles that have an administrator workspace in this frontend. */
+export function isAdminRole(rawRole) {
+  if (!rawRole) return false;
+  const key = String(rawRole).toLowerCase().trim();
+  return Boolean(
+    ROLES[key] ||
+      key === 'admin' ||
+      key === 'super_admin' ||
+      key.includes('electric') ||
+      key.includes('water') ||
+      key.includes('waste')
+  );
 }
 
 export function getRoleConfig(rawRole) {

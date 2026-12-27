@@ -1,0 +1,105 @@
+/**
+ * Clearly labelled DEMO notifications for Smart Notification Center.
+ * Real-time Socket.IO events are merged live with source='live' in NotificationContext.
+ */
+
+const minsAgo = (m) => new Date(Date.now() - m * 60 * 1000).toISOString();
+
+export const DEMO_NOTIFICATIONS = [
+  {
+    id: 'demo-elec-1',
+    category: 'electricity',
+    severity: 'critical',
+    title: 'CSE Lab-101 Consumption Spike',
+    detail: 'Usage exceeded baseline by 36% — 4 ACs & 58 workstations active continuously.',
+    timestamp: minsAgo(6),
+    route: '/electricity',
+    source: 'demo',
+    read: false,
+  },
+  {
+    id: 'demo-water-1',
+    category: 'water',
+    severity: 'critical',
+    title: 'Tank-A1 Leakage Alert',
+    detail: '1,450 L wasted detected in Block A overhead tank (level dropped to 42%).',
+    timestamp: minsAgo(14),
+    route: '/water',
+    source: 'demo',
+    read: false,
+  },
+  {
+    id: 'demo-waste-1',
+    category: 'waste',
+    severity: 'warning',
+    title: 'BIN-CNT-W1 Overflow Warning',
+    detail: 'Canteen Kitchen Exit wet-waste bin reached 92% capacity — dispatch pickup.',
+    timestamp: minsAgo(28),
+    route: '/waste',
+    source: 'demo',
+    read: false,
+  },
+  {
+    id: 'demo-action-1',
+    category: 'actions',
+    severity: 'warning',
+    title: 'Maintenance Ticket Assigned',
+    detail: 'Ticket #102 (Tap leakage in Block B washroom) assigned to Plumbing Team.',
+    timestamp: minsAgo(52),
+    route: '/actions',
+    source: 'demo',
+    read: false,
+  },
+  {
+    id: 'demo-elec-2',
+    category: 'electricity',
+    severity: 'warning',
+    title: 'After-Hours Lights Left ON',
+    detail: 'CSIT-202 classroom reported 210 W draw after scheduled class hours.',
+    timestamp: minsAgo(95),
+    route: '/electricity',
+    source: 'demo',
+    read: true,
+  },
+  {
+    id: 'demo-water-2',
+    category: 'water',
+    severity: 'info',
+    title: 'Tank-B1 Refill Completed',
+    detail: 'MECH Block B roof tank reached 84% capacity after automated refill cycle.',
+    timestamp: minsAgo(160),
+    route: '/water',
+    source: 'demo',
+    read: true,
+  },
+  {
+    id: 'demo-waste-2',
+    category: 'waste',
+    severity: 'info',
+    title: 'Morning Recycling Pickup Done',
+    detail: 'MRF Team-2 collected 21.5 kg recyclable waste from CSIT-202 Corridor.',
+    timestamp: minsAgo(240),
+    route: '/waste',
+    source: 'demo',
+    read: true,
+  },
+  {
+    id: 'demo-action-2',
+    category: 'actions',
+    severity: 'info',
+    title: 'Complaint #98 Resolved',
+    detail: 'Fan switch replacement in CIVIL CAD-Hall marked Resolved by Electrical Squad.',
+    timestamp: minsAgo(320),
+    route: '/actions',
+    source: 'demo',
+    read: true,
+  },
+];
+
+export const NOTIFICATION_CATEGORIES = [
+  { id: 'all', label: 'All' },
+  { id: 'electricity', label: 'Electricity' },
+  { id: 'water', label: 'Water' },
+  { id: 'waste', label: 'Waste' },
+  { id: 'actions', label: 'Actions' },
+];

@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react
 import { ShieldAlert, ArrowRight } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { CampusProvider } from './context/CampusContext.jsx';
+import { NotificationProvider } from './context/NotificationContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { Layout } from './components/Layout.jsx';
 import { ToastContainer } from './components/ToastContainer.jsx';
@@ -16,7 +17,9 @@ import { WastePage } from './pages/WastePage.jsx';
 import { AiPage } from './pages/AiPage.jsx';
 import { LeaderboardPage } from './pages/LeaderboardPage.jsx';
 import { ImpactPage } from './pages/ImpactPage.jsx';
+import { CarbonFootprintPage } from './pages/CarbonFootprintPage.jsx';
 import { ActionsPage } from './pages/ActionsPage.jsx';
+import { NotificationsPage } from './pages/NotificationsPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 
 function ShellRoute({ children }) {
@@ -32,8 +35,8 @@ function ShellRoute({ children }) {
             <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center mx-auto mb-4">
               <ShieldAlert className="w-6 h-6" />
             </div>
-            <h2 className="text-lg font-bold text-[#12211B]">Restricted Workspace</h2>
-            <p className="text-sm text-[#54675F] mt-2 leading-relaxed">
+            <h2 className="text-lg font-bold text-[#F8FAFC]">Restricted Workspace</h2>
+            <p className="text-sm text-[#94A3B8] mt-2 leading-relaxed">
               You are signed in as <strong>{roleCfg.label}</strong>. This section is outside your assigned department permissions.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -60,19 +63,23 @@ export default function App() {
       <BrowserRouter>
         <AuthProvider>
           <CampusProvider>
-            <Routes>
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/" element={<ShellRoute><OverviewPage /></ShellRoute>} />
-              <Route path="/electricity" element={<ShellRoute><ElectricityPage /></ShellRoute>} />
-              <Route path="/water" element={<ShellRoute><WaterPage /></ShellRoute>} />
-              <Route path="/waste" element={<ShellRoute><WastePage /></ShellRoute>} />
-              <Route path="/ai" element={<ShellRoute><AiPage /></ShellRoute>} />
-              <Route path="/leaderboard" element={<ShellRoute><LeaderboardPage /></ShellRoute>} />
-              <Route path="/impact" element={<ShellRoute><ImpactPage /></ShellRoute>} />
-              <Route path="/actions" element={<ShellRoute><ActionsPage /></ShellRoute>} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-            <ToastContainer />
+            <NotificationProvider>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/" element={<ShellRoute><OverviewPage /></ShellRoute>} />
+                <Route path="/electricity" element={<ShellRoute><ElectricityPage /></ShellRoute>} />
+                <Route path="/water" element={<ShellRoute><WaterPage /></ShellRoute>} />
+                <Route path="/waste" element={<ShellRoute><WastePage /></ShellRoute>} />
+                <Route path="/ai" element={<ShellRoute><AiPage /></ShellRoute>} />
+                <Route path="/leaderboard" element={<ShellRoute><LeaderboardPage /></ShellRoute>} />
+                <Route path="/impact" element={<ShellRoute><ImpactPage /></ShellRoute>} />
+                <Route path="/carbon" element={<ShellRoute><CarbonFootprintPage /></ShellRoute>} />
+                <Route path="/actions" element={<ShellRoute><ActionsPage /></ShellRoute>} />
+                <Route path="/notifications" element={<ShellRoute><NotificationsPage /></ShellRoute>} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+              <ToastContainer />
+            </NotificationProvider>
           </CampusProvider>
         </AuthProvider>
       </BrowserRouter>

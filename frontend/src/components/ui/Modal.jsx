@@ -21,28 +21,28 @@ export function Modal({ open, onClose, title, subtitle, children, size = 'md' })
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#0E241B]/55 backdrop-blur-[2px] animate-fade-in" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#0B0B14]/55 backdrop-blur-[2px] animate-fade-in" />
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
           <Dialog.Content
             className={cn(
-              'pointer-events-auto w-full bg-white rounded-2xl border border-[#DCE4DF] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col focus:outline-none animate-dropdown-in',
+              'pointer-events-auto w-full bg-white rounded-2xl border border-[#34344A] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col focus:outline-none animate-dropdown-in',
               sizeClass
             )}
           >
-            <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-[#EDF1EF]">
+            <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-[#25253A]">
               <div>
-                <Dialog.Title className="text-base font-bold text-[#12211B]">
+                <Dialog.Title className="text-base font-bold text-[#F8FAFC]">
                   {title}
                 </Dialog.Title>
                 {subtitle && (
-                  <Dialog.Description className="text-xs text-[#61736B] mt-0.5">
+                  <Dialog.Description className="text-xs text-[#94A3B8] mt-0.5">
                     {subtitle}
                   </Dialog.Description>
                 )}
               </div>
               <Dialog.Close
                 aria-label="Close dialog"
-                className="p-1.5 rounded-lg text-[#61736B] hover:bg-[#F2F5F3] hover:text-[#1B4332] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52B788]/50"
+                className="p-1.5 rounded-lg text-[#94A3B8] hover:bg-[#1B1B30] hover:text-[#7C3AED] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]/50"
               >
                 <X className="w-4 h-4" />
               </Dialog.Close>

@@ -1,467 +1,398 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
-  Leaf,
+  AlertCircle,
   ArrowLeft,
+  ArrowRight,
+  Check,
   Eye,
   EyeOff,
-  Loader2,
-  AlertCircle,
-  FlaskConical,
-  ArrowRight,
-  CheckCircle2,
+  Leaf,
+  LockKeyhole,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCampus } from '../context/CampusContext.jsx';
-import { PARENT_ROLE, SUB_ROLES, ROLE_IDS, getRoleConfig } from '../lib/roles.js';
+import { ROLE_LIST, getRoleConfig, isAdminRole } from '../lib/roles.js';
 import { FormField } from '../components/ui/EmptyState.jsx';
 import { Input } from '../components/ui/input.jsx';
-import { SpotlightHero } from '../components/effects/SpotlightHero.jsx';
 import { ShimmerButton } from '../components/effects/ShimmerButton.jsx';
+import { GlassButton } from '../components/liquid-glass.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ROLE_DESCRIPTIONS = {
+  main_admin: 'Full Campus Control',
+  electricity_admin: 'Energy Management',
+  water_admin: 'Water Resources',
+  waste_admin: 'Waste Management',
+};
+
+function CampusIllustration() {
+  return (
+    <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1100 900" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="campus-sky" x1="550" y1="210" x2="550" y2="850" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#D4AF37" stopOpacity=".09" />
+          <stop offset=".55" stopColor="#D4AF37" stopOpacity=".025" />
+          <stop offset="1" stopColor="#080A0A" stopOpacity=".7" />
+        </linearGradient>
+        <linearGradient id="campus-glass" x1="500" y1="240" x2="800" y2="680" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#F2DFA8" stopOpacity=".28" />
+          <stop offset="1" stopColor="#D4AF37" stopOpacity=".035" />
+        </linearGradient>
+        <linearGradient id="campus-walk" x1="560" y1="600" x2="570" y2="900" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#F2DFA8" stopOpacity=".2" />
+          <stop offset="1" stopColor="#D4AF37" stopOpacity="0" />
+        </linearGradient>
+        <filter id="campus-glow" x="300" y="140" width="650" height="550" colorInterpolationFilters="sRGB" filterUnits="userSpaceOnUse">
+          <feGaussianBlur stdDeviation="38" />
+        </filter>
+      </defs>
+      <rect width="1100" height="900" fill="url(#campus-sky)" />
+      <ellipse cx="620" cy="434" rx="235" ry="135" fill="#D4AF37" fillOpacity=".11" filter="url(#campus-glow)" />
+      <path d="M0 610C179 577 312 590 465 608c177 22 375 25 635-31v323H0V610Z" fill="#0A0D0C" fillOpacity=".8" />
+      <path d="m400 630 166-184 164 184 92 270H306l94-270Z" fill="#111615" stroke="#D4AF37" strokeOpacity=".28" />
+      <path d="m397 631 169-188 167 188" stroke="#F2DFA8" strokeOpacity=".32" strokeWidth="2" />
+      <path d="M467 609V488h199v121" fill="url(#campus-glass)" stroke="#D4AF37" strokeOpacity=".3" />
+      <path d="M566 488v122m-99-61h199" stroke="#F2DFA8" strokeOpacity=".24" />
+      <path d="M326 631h480v30H326z" fill="#D4AF37" fillOpacity=".07" />
+      <path d="M352 670h428v155H352z" fill="#0B0F0E" stroke="#D4AF37" strokeOpacity=".23" />
+      <path d="M374 692h52v77h-52zm82 0h52v77h-52zm82 0h52v77h-52zm82 0h52v77h-52zm82 0h52v77h-52z" fill="#F2DFA8" fillOpacity=".13" stroke="#D4AF37" strokeOpacity=".18" />
+      <path d="M522 825v-77h88v77" fill="#D4AF37" fillOpacity=".08" stroke="#D4AF37" strokeOpacity=".26" />
+      <path d="m352 551 67-24 40 20m173-41 78-27 99 27" stroke="#D4AF37" strokeOpacity=".2" strokeWidth="2" />
+      <path d="m450 877 116-195 116 195" fill="url(#campus-walk)" />
+      <g stroke="#D4AF37" strokeOpacity=".2">
+        <path d="M205 835V653m0 42-34-24m34 53 34-28m654 139V623m0 44-31-20m31 57 33-24" strokeWidth="3" />
+        <path d="M143 836v-90m0 22-24-17m24 39 27-17m705 63v-95m0 24-24-18m24 41 26-18" strokeWidth="2" />
+      </g>
+      <g fill="#F2DFA8">
+        <circle cx="181" cy="294" r="1.8" fillOpacity=".6" /><circle cx="323" cy="192" r="1.4" fillOpacity=".8" />
+        <circle cx="769" cy="243" r="1.6" fillOpacity=".55" /><circle cx="904" cy="384" r="1.4" fillOpacity=".75" />
+        <circle cx="269" cy="465" r="1.2" fillOpacity=".55" /><circle cx="832" cy="123" r="1.8" fillOpacity=".7" />
+        <circle cx="671" cy="340" r="1.1" fillOpacity=".7" /><circle cx="112" cy="398" r="1.2" fillOpacity=".5" />
+      </g>
+      <path d="M84 782c170-80 355-104 561-73 149 22 264 10 379-29" stroke="#D4AF37" strokeOpacity=".1" />
+    </svg>
+  );
+}
 
 export function LoginPage() {
-  const { login, demoLoginAsRole, loading, isDemoAuth } = useAuth();
+  const { login, loading, isDemoAuth } = useAuth();
   const { pushToast } = useCampus();
   const navigate = useNavigate();
-
-  const [selectedRole, setSelectedRole] = useState(ROLE_IDS.MAIN_ADMIN);
+  const [selectedRole, setSelectedRole] = useState(ROLE_LIST[0].id);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [authError, setAuthError] = useState('');
-
-  const activeRoleCfg = getRoleConfig(selectedRole);
-
-  function selectRoleCard(roleId) {
-    setSelectedRole(roleId);
-    setAuthError('');
-    setFieldErrors((prev) => ({ ...prev, email: undefined }));
-    if (isDemoAuth) {
-      setEmail(getRoleConfig(roleId).demoEmail);
-    }
-  }
+  const [resetHelpOpen, setResetHelpOpen] = useState(false);
+  const [authView, setAuthView] = useState('signin');
 
   function validateForm() {
-    const errs = {};
+    const errors = {};
     const trimmedEmail = email.trim();
-    if (!trimmedEmail) {
-      errs.email = 'Email address is required.';
-    } else if (!EMAIL_RE.test(trimmedEmail)) {
-      errs.email = 'Enter a valid email address (e.g. name@econexa.edu).';
-    }
-
-    if (!password) {
-      errs.password = 'Password is required.';
-    } else if (password.length < 6) {
-      errs.password = 'Password must be at least 6 characters.';
-    }
-
-    setFieldErrors(errs);
-    return Object.keys(errs).length === 0;
+    if (!trimmedEmail) errors.email = 'Enter your email address.';
+    else if (!EMAIL_RE.test(trimmedEmail)) errors.email = 'Enter a valid email address.';
+    if (!password) errors.password = 'Enter your password.';
+    else if (password.length < 6) errors.password = 'Password must be at least 6 characters.';
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
   }
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
     setAuthError('');
+    if (isDemoAuth) {
+      setAuthError('Admin sign-in requires the backend authentication mode. Set VITE_AUTH_MODE=api and reload the app.');
+      return;
+    }
     if (!validateForm()) return;
 
     try {
-      const signedIn = await login({
-        email: email.trim(),
-        password,
-        selectedRole: isDemoAuth ? selectedRole : undefined,
-      });
-      const targetCfg = getRoleConfig(signedIn.role);
-      pushToast(
-        isDemoAuth ? 'Demo Sign-In Active' : 'Welcome back!',
-        `Signed in as ${targetCfg.label} (${signedIn.name}).`,
-        'success'
-      );
-      navigate(targetCfg.defaultRoute, { replace: true });
-    } catch (err) {
-      setAuthError(err.message || 'Sign-in failed. Please try again.');
+      const signedIn = await login({ email: email.trim(), password });
+      if (!isAdminRole(signedIn.role)) {
+        throw new Error('This account does not have administrator access. Contact your campus administrator.');
+      }
+      const actualRole = getRoleConfig(signedIn.role);
+      pushToast('Welcome back', `Signed in as ${actualRole.label} (${signedIn.name}).`, 'success');
+      navigate(actualRole.defaultRoute, { replace: true });
+    } catch (error) {
+      setAuthError(error.message || 'Sign-in failed. Check your credentials and try again.');
     }
   }
 
-  async function handleInstantDemo(roleId) {
+  function selectRole(roleId) {
+    setSelectedRole(roleId);
     setAuthError('');
-    setFieldErrors({});
-    try {
-      const signedIn = await demoLoginAsRole(roleId);
-      const targetCfg = getRoleConfig(signedIn.role);
-      pushToast(
-        'Demo Mode Active',
-        `Exploring as ${targetCfg.label}.`,
-        'info'
-      );
-      navigate(targetCfg.defaultRoute, { replace: true });
-    } catch (err) {
-      setAuthError(err.message || 'Could not start demo session.');
-    }
+  }
+
+  function handleAuthTabKey(event) {
+    const nextView = event.key === 'ArrowRight' || event.key === 'ArrowDown'
+      ? 'signup'
+      : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+        ? 'signin'
+        : null;
+    if (!nextView) return;
+    event.preventDefault();
+    setAuthView(nextView);
+    event.currentTarget.parentElement?.querySelector(`[data-auth-tab="${nextView}"]`)?.focus();
   }
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-[#F5F7F6]">
-      {/* Left Brand Hero — Aceternity Spotlight + React Bits Particles */}
-      <SpotlightHero className="hidden lg:flex flex-col justify-between p-12 rounded-none border-0 shadow-none">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#D8F3DC] flex items-center justify-center shadow-lg">
-            <Leaf className="w-5 h-5 text-[#1B4332]" strokeWidth={2.5} />
-          </div>
-          <div>
-            <p className="text-lg font-bold tracking-tight">
-              Eco-Nexa <span className="text-[#95D5B2]">AI</span>
-            </p>
-            <p className="text-xs text-[#D8F3DC]/75">Smart Campus Sustainability Platform</p>
-          </div>
-        </div>
+    <main className="login-luxury min-h-screen grid grid-cols-1 lg:grid-cols-[1.04fr_.96fr]">
+      <section className="relative isolate flex min-h-[260px] flex-col justify-between overflow-hidden border-b border-[#D4AF37]/15 px-6 py-7 sm:min-h-[320px] sm:px-10 lg:min-h-screen lg:border-b-0 lg:border-r lg:px-12 xl:px-16 xl:py-10">
+        <div className="login-campus-art" aria-hidden="true" />
+        <CampusIllustration />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#080A0A]/30 via-transparent to-[#080A0A]/70" aria-hidden="true" />
 
-        <div className="max-w-md space-y-5 mt-12">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D8F3DC]/15 border border-[#B7E4C7]/30 text-[#D8F3DC] text-[11px] font-semibold">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            Role-Based Access Control Ready
+        <header className="relative z-10 flex items-center gap-3">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#D4AF37]/35 bg-[#D4AF37]/10 shadow-[0_0_34px_rgba(212,175,55,.12)]">
+            <Leaf className="h-5 w-5 text-[#F2DFA8]" strokeWidth={1.7} aria-hidden="true" />
           </span>
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight">
-            One platform. Four specialized campus admin roles.
+          <span className="flex flex-col">
+            <span className="text-sm font-semibold tracking-[.22em] text-[#F2DFA8]">ECONEXA</span>
+            <span className="text-[10px] uppercase tracking-[.25em] text-white/50">Campus intelligence</span>
+          </span>
+        </header>
+
+        <div className="relative z-10 max-w-xl py-10 lg:py-16">
+          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/25 bg-black/20 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[.2em] text-[#F2DFA8]/80 backdrop-blur-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37] shadow-[0_0_12px_rgba(212,175,55,.6)]" />
+            Intelligent campus operations
+          </span>
+          <h1 className="text-4xl font-semibold tracking-[-.04em] text-white sm:text-5xl xl:text-6xl">
+            EcoCampus <span className="font-light text-[#D4AF37]">AI</span>
           </h1>
-          <p className="text-sm text-[#D8F3DC]/80 leading-relaxed">
-            Each administrator lands straight in their dedicated workspace — Main, Electricity, Water, or Waste — with real-time alerts and sustainability tracking.
+          <p className="mt-4 text-lg font-light tracking-wide text-[#F2DFA8] sm:text-xl">
+            Smart Campus. Sustainable Future.
           </p>
-
-          {/* Visual Hierarchy: Main Admin -> 3 Department Admins */}
-          <div className="pt-2">
-            <div className="rounded-2xl bg-white/[0.12] border border-[#B7E4C7]/35 p-4 backdrop-blur-xs">
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <div className="flex items-center gap-2">
-                  <span className="w-7 h-7 rounded-lg bg-[#D8F3DC] text-[#1B4332] flex items-center justify-center">
-                    <PARENT_ROLE.icon className="w-4 h-4" aria-hidden="true" />
-                  </span>
-                  <span className="text-sm font-bold text-white">{PARENT_ROLE.label}</span>
-                </div>
-                <span className="px-2 py-0.5 rounded-full bg-[#D8F3DC]/20 text-[#D8F3DC] text-[10px] font-semibold">
-                  Top Level
-                </span>
-              </div>
-              <p className="text-[11.5px] text-[#D8F3DC]/75 leading-snug">
-                Full oversight across all 3 department admin workspaces (<code className="font-mono text-[#95D5B2]">/</code>)
-              </p>
-            </div>
-
-            {/* Tree connector */}
-            <div className="flex flex-col items-center">
-              <div className="w-px h-4 bg-[#B7E4C7]/45" />
-              <div className="w-4/5 h-px bg-[#B7E4C7]/45" />
-              <div className="grid grid-cols-3 w-4/5">
-                <div className="flex justify-center"><div className="w-px h-3 bg-[#B7E4C7]/45" /></div>
-                <div className="flex justify-center"><div className="w-px h-3 bg-[#B7E4C7]/45" /></div>
-                <div className="flex justify-center"><div className="w-px h-3 bg-[#B7E4C7]/45" /></div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2.5">
-              {SUB_ROLES.map((role) => {
+          <p className="mt-5 max-w-md text-sm leading-7 text-white/60">
+            A considered view of campus energy, water and waste — helping every team make the next decision count.
+          </p>
+          <div className="mt-8 hidden items-center gap-5 border-t border-white/10 pt-6 sm:flex">
+            <div className="flex -space-x-2">
+              {ROLE_LIST.map((role) => {
                 const Icon = role.icon;
                 return (
-                  <div
-                    key={role.id}
-                    className="rounded-xl bg-white/[0.08] border border-white/[0.14] p-3 text-center backdrop-blur-xs"
-                  >
-                    <div className="w-7 h-7 rounded-lg bg-[#D8F3DC]/15 text-[#D8F3DC] flex items-center justify-center mx-auto mb-1.5">
-                      <Icon className="w-4 h-4" aria-hidden="true" />
-                    </div>
-                    <p className="text-[11px] font-bold text-white leading-tight">
-                      {role.shortLabel}
-                    </p>
-                    <p className="text-[10px] text-[#95D5B2] font-mono mt-0.5">
-                      {role.defaultRoute}
-                    </p>
-                  </div>
+                  <span key={role.id} className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/30 bg-[#111414]/90 text-[#F2DFA8]">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
                 );
               })}
             </div>
+            <p className="text-xs leading-5 text-white/45">One coordinated system.<br />Four dedicated admin workspaces.</p>
           </div>
         </div>
 
-        <p className="text-xs text-[#D8F3DC]/60 mt-12">
-          Eco-Nexa AI · Built for cleaner, greener campuses
+        <p className="relative z-10 mt-auto border-t border-white/10 pt-5 text-[11px] tracking-[.12em] text-white/45">
+          Building a Greener Tomorrow.
         </p>
-      </SpotlightHero>
+      </section>
 
-      {/* Right Login Form Panel */}
-      <div className="flex flex-col items-center justify-center p-5 sm:p-8 lg:p-10">
-        <div className="w-full max-w-[460px]">
-          {/* Mobile Brand Header */}
-          <div className="lg:hidden flex items-center gap-2.5 mb-5">
-            <div className="w-9 h-9 rounded-xl bg-[#1B4332] flex items-center justify-center">
-              <Leaf className="w-5 h-5 text-[#D8F3DC]" strokeWidth={2.5} />
-            </div>
-            <p className="text-lg font-bold tracking-tight text-[#12211B]">
-              Eco-Nexa <span className="text-[#2D6A4F]">AI</span>
-            </p>
-          </div>
-
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4B5D55] hover:text-[#1B4332] mb-4 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Back to Dashboard
+      <section className="flex min-h-[calc(100vh-260px)] items-center justify-center px-4 py-8 sm:px-8 lg:min-h-screen lg:px-10 xl:px-16">
+        <div className="w-full max-w-[560px]">
+          <Link to="/" className="mb-5 inline-flex items-center gap-2 text-xs font-medium text-white/45 transition-colors hover:text-[#F2DFA8]">
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Back to campus
           </Link>
 
-          <div className="bg-white rounded-2xl border border-[#E3E8E5] shadow-[0_4px_20px_rgba(27,67,50,0.06)] p-6 sm:p-7">
-            <div className="mb-5">
-              <h2 className="text-2xl font-extrabold text-[#12211B] tracking-tight">
-                Sign in to Eco-Nexa AI
-              </h2>
-              <p className="text-xs text-[#61736B] mt-1">
-                Choose your role workspace and enter credentials to continue.
-              </p>
-            </div>
-
-            {/* Clearly Labelled Demo Mode Banner */}
-            {isDemoAuth && (
-              <div className="mb-5 rounded-xl bg-[#EEF9F0] border border-[#B7E4C7] px-3.5 py-2.5 flex items-start gap-2.5">
-                <FlaskConical className="w-4 h-4 text-[#1B4332] shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="text-[11.5px] text-[#1B4332] leading-snug">
-                  <strong className="font-bold">Demo Authentication Active:</strong> No real passwords are stored in the frontend. Select a role below or enter any valid email and 6+ character password.
-                </div>
-              </div>
-            )}
-
-            {/* Hierarchical Role Selector: Main Admin -> 3 Department Admins */}
-            <div className="mb-5">
-              <p className="text-[11.5px] font-bold uppercase tracking-wider text-[#54675F] mb-2">
-                Select Admin Role
-              </p>
-
-              <div role="radiogroup" aria-label="Admin role hierarchy">
-                {/* 1. Primary Parent: Main Admin */}
-                {(() => {
-                  const Icon = PARENT_ROLE.icon;
-                  const active = selectedRole === PARENT_ROLE.id;
-                  return (
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => selectRoleCard(PARENT_ROLE.id)}
-                      className={`w-full text-left rounded-xl border p-3.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52B788]/50 ${
-                        active
-                          ? 'bg-[#EEF9F0] border-[#1B4332] ring-1 ring-[#1B4332]/25 shadow-xs'
-                          : 'bg-[#FAFBFB] border-[#D8E1DC] hover:border-[#2D6A4F] hover:bg-white'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <div className="flex items-center gap-2.5">
-                          <span
-                            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                              active
-                                ? 'bg-[#1B4332] text-[#D8F3DC]'
-                                : 'bg-white border border-[#DCE4DF] text-[#1B4332]'
-                            }`}
-                          >
-                            <Icon className="w-4 h-4" aria-hidden="true" />
-                          </span>
-                          <div>
-                            <span className="block text-[13px] font-extrabold text-[#12211B] leading-tight">
-                              {PARENT_ROLE.label}
-                            </span>
-                            <span className="block text-[10.5px] text-[#54675F]">
-                              Master access · Controls all 3 departments
-                            </span>
-                          </div>
-                        </div>
-                        <span className="px-2 py-0.5 rounded-full bg-[#1B4332] text-[#D8F3DC] text-[10px] font-bold shrink-0">
-                          Primary
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })()}
-
-                {/* Tree connector into 3 sub-admins */}
-                <div className="relative pt-3 pl-5">
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-3 top-0 bottom-5 w-px bg-[#C7D6CE]"
-                  />
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#61736B]">
-                      Under Main Admin
-                    </span>
-                    <span className="flex-1 h-px bg-[#E6ECE9]" />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {SUB_ROLES.map((role) => {
-                      const Icon = role.icon;
-                      const active = selectedRole === role.id;
-                      return (
-                        <button
-                          key={role.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          onClick={() => selectRoleCard(role.id)}
-                          className={`text-left rounded-xl border p-2.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52B788]/50 ${
-                            active
-                              ? 'bg-[#EEF9F0] border-[#2D6A4F] ring-1 ring-[#2D6A4F]/30 shadow-xs'
-                              : 'bg-[#FAFBFB] border-[#E3E8E5] hover:border-[#B7E4C7] hover:bg-white'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2 sm:flex-col sm:items-start sm:gap-1.5">
-                            <span
-                              className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
-                                active
-                                  ? 'bg-[#1B4332] text-[#D8F3DC]'
-                                  : 'bg-white border border-[#DCE4DF] text-[#4B5D55]'
-                              }`}
-                            >
-                              <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                            </span>
-                            <div className="min-w-0">
-                              <span className="block text-[11.5px] font-bold text-[#12211B] leading-tight">
-                                {role.shortLabel}
-                              </span>
-                              <span className="block text-[10px] text-[#61736B]">
-                                Admin
-                              </span>
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+          <div className="login-card rounded-[26px] border p-5 shadow-[0_24px_90px_rgba(0,0,0,.5)] sm:p-7 lg:p-8">
+            <div className="mb-6 flex items-center gap-3">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#D4AF37]/40 bg-gradient-to-br from-[#D4AF37]/20 to-[#F2DFA8]/5 text-[#F2DFA8] shadow-[0_0_28px_rgba(212,175,55,.1)]">
+                <ShieldCheck className="h-6 w-6" strokeWidth={1.6} aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[.22em] text-[#D4AF37]">Admin portal</p>
+                <h2 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-[28px]">{authView === 'signin' ? 'Welcome Back' : 'Admin account access'}</h2>
+                <p className="mt-1 text-xs text-white/50">{authView === 'signin' ? 'Login to your Admin Account' : 'Create an account with help from your campus administrator.'}</p>
               </div>
             </div>
 
-            {/* Auth Error Banner */}
-            {authError && (
-              <div
-                role="alert"
-                className="mb-4 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 flex items-start gap-2 text-xs font-medium text-rose-700"
+            <div role="tablist" aria-label="Account access" className="mb-5 grid grid-cols-2 rounded-xl border border-[#D4AF37]/15 bg-black/25 p-1">
+              <button
+                type="button"
+                role="tab"
+                data-auth-tab="signin"
+                tabIndex={authView === 'signin' ? 0 : -1}
+                aria-selected={authView === 'signin'}
+                onKeyDown={handleAuthTabKey}
+                onClick={() => setAuthView('signin')}
+                className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${authView === 'signin' ? 'bg-[#D4AF37] text-[#111414] shadow-sm' : 'text-white/45 hover:text-white/75'}`}
               >
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                Sign In
+              </button>
+              <button
+                type="button"
+                role="tab"
+                data-auth-tab="signup"
+                tabIndex={authView === 'signup' ? 0 : -1}
+                aria-selected={authView === 'signup'}
+                onKeyDown={handleAuthTabKey}
+                onClick={() => setAuthView('signup')}
+                className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${authView === 'signup' ? 'bg-[#D4AF37] text-[#111414] shadow-sm' : 'text-white/45 hover:text-white/75'}`}
+              >
+                Sign Up
+              </button>
+            </div>
+
+            {authView === 'signup' ? (
+              <div role="tabpanel" className="rounded-2xl border border-[#D4AF37]/18 bg-black/20 px-4 py-5 text-center">
+                <span className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#D4AF37]/25 bg-[#D4AF37]/8 text-[#F2DFA8]">
+                  <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="text-sm font-semibold text-white">Admin accounts are provisioned by your campus</h3>
+                <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-white/50">
+                  Self-service admin registration is not enabled. Contact your campus administrator to receive an account with the right workspace permissions.
+                </p>
+                <button type="button" onClick={() => setAuthView('signin')} className="mt-4 text-xs font-semibold text-[#F2DFA8] underline-offset-4 hover:underline">
+                  Return to Sign In
+                </button>
+              </div>
+            ) : (
+              <div role="tabpanel">
+            <div className="mb-5 rounded-xl border border-[#D4AF37]/15 bg-black/20 px-3.5 py-3 text-[11px] leading-5 text-white/55">
+              <span className="font-semibold text-[#F2DFA8]">Secure sign-in.</span> Your authenticated backend role determines your access and dashboard.
+            </div>
+
+            <fieldset className="mb-5 border-0 p-0">
+              <legend id="role-selection-label" className="mb-2.5 text-[10px] font-semibold uppercase tracking-[.2em] text-white/45">Choose workspace</legend>
+              <div role="radiogroup" aria-labelledby="role-selection-label" className="grid grid-cols-2 gap-2.5">
+                {ROLE_LIST.map((role) => {
+                  const Icon = role.icon;
+                  const selected = selectedRole === role.id;
+                  return (
+                    <label key={role.id} className="login-role-card relative cursor-pointer rounded-2xl p-3 text-left sm:min-h-[102px] sm:p-3.5">
+                      <input
+                        className="sr-only"
+                        type="radio"
+                        name="admin-workspace"
+                        value={role.id}
+                        checked={selected}
+                        onChange={() => selectRole(role.id)}
+                      />
+                      <span className={`mb-2.5 inline-flex h-8 w-8 items-center justify-center rounded-xl border ${selected ? 'border-[#D4AF37]/45 bg-[#D4AF37]/12 text-[#F2DFA8]' : 'border-white/10 bg-black/20 text-white/50'}`}>
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <span className="block pr-5 text-xs font-semibold text-white sm:text-[13px]">{role.label}</span>
+                      <span className="mt-1 block text-[10px] leading-4 text-white/45">{ROLE_DESCRIPTIONS[role.id]}</span>
+                      {selected && (
+                        <span className="absolute right-2.5 top-2.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#D4AF37] text-[#111414]" aria-hidden="true">
+                          <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                        </span>
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-[10px] leading-4 text-white/35">Workspace selection is a preference. Backend permissions always take priority.</p>
+            </fieldset>
+
+            {authError && (
+              <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-rose-300/20 bg-rose-400/5 px-3.5 py-3 text-xs text-rose-200">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{authError}</span>
               </div>
             )}
 
-            {/* Login Form */}
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              <FormField label="Email Address" required>
+              <FormField label="Email Address" htmlFor="login-email" required>
                 <Input
                   id="login-email"
                   type="email"
-                  autoComplete="email"
-                  placeholder={activeRoleCfg.demoEmail}
+                  autoComplete="username"
+                  placeholder="name@ecocampus.edu"
                   value={email}
                   aria-invalid={Boolean(fieldErrors.email)}
                   aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (fieldErrors.email) {
-                      setFieldErrors((prev) => ({ ...prev, email: undefined }));
-                    }
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
                     if (authError) setAuthError('');
                   }}
-                  className={fieldErrors.email ? 'border-rose-400 focus-visible:ring-rose-500/25 focus-visible:border-rose-500' : ''}
+                  className={`h-11 rounded-xl px-3.5 ${fieldErrors.email ? 'border-rose-300/60 focus-visible:ring-rose-300/20' : ''}`}
                 />
-                {fieldErrors.email && (
-                  <p id="login-email-error" role="alert" className="text-[11px] font-medium text-rose-600 mt-1">
-                    {fieldErrors.email}
-                  </p>
-                )}
+                {fieldErrors.email && <p id="login-email-error" role="alert" className="mt-1.5 text-[11px] text-rose-200">{fieldErrors.email}</p>}
               </FormField>
 
-              <FormField label="Password" required>
+              <FormField label="Password" htmlFor="login-password" required>
                 <div className="relative">
                   <Input
                     id="login-password"
                     type={showPassword ? 'text' : 'password'}
                     autoComplete="current-password"
-                    placeholder="Enter password (min. 6 chars)"
+                    placeholder="Enter your password"
                     value={password}
                     aria-invalid={Boolean(fieldErrors.password)}
                     aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      if (fieldErrors.password) {
-                        setFieldErrors((prev) => ({ ...prev, password: undefined }));
-                      }
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                      if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }));
                       if (authError) setAuthError('');
                     }}
-                    className={`pr-11 ${
-                      fieldErrors.password
-                        ? 'border-rose-400 focus-visible:ring-rose-500/25 focus-visible:border-rose-500'
-                        : ''
-                    }`}
+                    className={`h-11 rounded-xl px-3.5 pr-12 ${fieldErrors.password ? 'border-rose-300/60 focus-visible:ring-rose-300/20' : ''}`}
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPassword((v) => !v)}
+                    onClick={() => setShowPassword((visible) => !visible)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     aria-pressed={showPassword}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#61736B] hover:text-[#1B4332] hover:bg-[#F2F5F3] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52B788]/50"
+                    className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-white/45 transition-colors hover:bg-white/5 hover:text-[#F2DFA8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/50"
                   >
-                    {showPassword ? (
-                      <EyeOff className="w-4 h-4" aria-hidden="true" />
-                    ) : (
-                      <Eye className="w-4 h-4" aria-hidden="true" />
-                    )}
+                    {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                   </button>
                 </div>
-                {fieldErrors.password && (
-                  <p id="login-password-error" role="alert" className="text-[11px] font-medium text-rose-600 mt-1">
-                    {fieldErrors.password}
-                  </p>
-                )}
+                {fieldErrors.password && <p id="login-password-error" role="alert" className="mt-1.5 text-[11px] text-rose-200">{fieldErrors.password}</p>}
               </FormField>
 
-              <ShimmerButton
-                variant="forest"
-                type="submit"
-                disabled={loading}
-                className="w-full py-2.5"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    Signing in...
-                  </>
-                ) : (
-                  <>
-                    Sign in as {activeRoleCfg.label}
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </>
-                )}
+              <div className="flex items-center justify-end">
+                <button
+                  type="button"
+                  onClick={() => setResetHelpOpen((open) => !open)}
+                  aria-expanded={resetHelpOpen}
+                  className="text-[11px] font-medium text-[#F2DFA8]/80 underline-offset-4 transition-colors hover:text-[#F2DFA8] hover:underline"
+                >
+                  Forgot password?
+                </button>
+              </div>
+
+              {resetHelpOpen && (
+                <p role="status" className="rounded-xl border border-[#D4AF37]/15 bg-[#D4AF37]/5 px-3 py-2.5 text-[11px] leading-5 text-white/55">
+                  Password recovery is not configured for this backend. Please contact your campus administrator.
+                </p>
+              )}
+
+              <ShimmerButton variant="forest" type="submit" disabled={loading} className="mt-1 h-12 w-full justify-center rounded-xl text-[13px] font-bold tracking-wide">
+                {loading ? 'Signing in securely…' : 'Login'}
+                {!loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
               </ShimmerButton>
             </form>
 
-            {/* Instant 1-Click Demo Switch */}
-            {isDemoAuth && (
-              <div className="mt-5 pt-4 border-t border-[#EDF1EF]">
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => handleInstantDemo(selectedRole)}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#B7E4C7] bg-[#EEF9F0] hover:bg-[#D8F3DC] px-4 py-2 text-xs font-bold text-[#1B4332] transition-colors disabled:opacity-60"
-                >
-                  <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
-                  Skip password — Quick Demo as {activeRoleCfg.label}
-                </button>
+            <div className="mt-4">
+              <div className="mb-3 flex items-center gap-3 text-[9px] uppercase tracking-[.2em] text-white/25">
+                <span className="h-px flex-1 bg-white/[.07]" />
+                Or continue with
+                <span className="h-px flex-1 bg-white/[.07]" />
+              </div>
+              <GlassButton disabled aria-describedby="google-login-unavailable" className="h-11 w-full justify-center text-xs">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/20 text-[11px] font-bold text-white/65" aria-hidden="true">G</span>
+                Continue with Google
+                <span className="ml-auto rounded-full border border-[#D4AF37]/15 px-2 py-0.5 text-[8px] uppercase tracking-wider text-[#F2DFA8]/60">Unavailable</span>
+              </GlassButton>
+              <p id="google-login-unavailable" className="mt-2 text-center text-[10px] text-white/35">
+                Google sign-in is unavailable until an OAuth provider is configured.
+              </p>
+            </div>
+
+            <div className="mt-5 flex items-center justify-center gap-2 border-t border-white/[.07] pt-4 text-[10px] text-white/35">
+              <LockKeyhole className="h-3.5 w-3.5 text-[#D4AF37]/70" aria-hidden="true" />
+              <span>Protected by EcoCampus access control</span>
+            </div>
               </div>
             )}
-
-            <p className="mt-4 text-center text-[11px] text-[#73857D]">
-              Ready for real backend auth via <code className="font-mono bg-[#F2F5F3] px-1.5 py-0.5 rounded text-[#4B5D55]">VITE_AUTH_MODE=api</code>
-            </p>
           </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

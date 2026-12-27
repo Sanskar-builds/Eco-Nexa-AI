@@ -3,6 +3,7 @@ import { api } from '../lib/api.js';
 import {
   getRoleConfig,
   inferDemoRoleFromEmail,
+  isAdminRole,
   normalizeRole,
 } from '../lib/roles.js';
 
@@ -35,7 +36,7 @@ export function AuthProvider({ children }) {
     api
       .me()
       .then((res) => {
-        if (res?.user) {
+        if (res?.user && isAdminRole(res.user.role)) {
           const normalized = {
             ...res.user,
             role: normalizeRole(res.user.role),
@@ -43,6 +44,11 @@ export function AuthProvider({ children }) {
           };
           setUser(normalized);
           localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(normalized));
+        } else {
+          localStorage.removeItem(STORAGE_TOKEN_KEY);
+          localStorage.removeItem(STORAGE_USER_KEY);
+          setToken(null);
+          setUser(null);
         }
       })
       .catch(() => {
@@ -103,6 +109,9 @@ export function AuthProvider({ children }) {
         }
 
         const res = await api.login({ email, password });
+        if (!isAdminRole(res?.user?.role)) {
+          throw new Error('This account does not have administrator access. Contact your campus administrator.');
+        }
         const normalized = {
           ...res.user,
           role: normalizeRole(res.user.role),
