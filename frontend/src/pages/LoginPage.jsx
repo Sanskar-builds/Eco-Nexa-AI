@@ -23,7 +23,6 @@ import { FormField } from '../components/ui/EmptyState.jsx';
 import { Input } from '../components/ui/input.jsx';
 import { GlassActionButton, GlassButton } from '../components/liquid-glass.jsx';
 import { RoleSelectionGrid } from '../components/login/RoleSelectionGrid.jsx';
-import AeroShards from '../components/effects/AeroShards.jsx';
 import { CampusIllustration } from './WelcomePage.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -46,7 +45,6 @@ export function LoginPage() {
   const [authError, setAuthError] = useState('');
   const [resetHelpOpen, setResetHelpOpen] = useState(false);
   const [authView, setAuthView] = useState('signin');
-  const [shardsUnavailable, setShardsUnavailable] = useState(false);
   const selectedRoleConfig = getRoleConfig(selectedRole);
   const SelectedRoleIcon = selectedRoleConfig.icon;
 
@@ -215,51 +213,55 @@ export function LoginPage() {
 
   return (
     <main
-      className="relative isolate flex min-h-screen w-full flex-col overflow-x-clip px-4 py-6 sm:px-8 sm:py-8 transition-colors duration-500"
-      style={{ backgroundColor: baseBg }}
+      className="relative isolate flex min-h-screen w-full flex-col overflow-x-clip px-4 py-6 sm:px-8 sm:py-8 transition-colors duration-500 bg-transparent"
     >
-      {/* Subtle layered ambient backdrop (theme-aware Noir Gold / Pulse Cyan) */}
-      <div className="login-campus-art opacity-35" aria-hidden="true" />
-      <CampusIllustration />
+      {/* Subtle translucent readability veil letting global AeroShards glow through */}
       <div
         className="pointer-events-none fixed inset-0"
         aria-hidden="true"
         style={{
-          background: noir
-            ? 'radial-gradient(ellipse 60% 50% at 18% 22%, rgba(212,175,55,0.14), transparent 62%), radial-gradient(ellipse 55% 45% at 85% 75%, rgba(242,223,168,0.08), transparent 62%), linear-gradient(to bottom, rgba(7,8,8,0.82), rgba(7,8,8,0.94))'
-            : 'radial-gradient(ellipse 60% 50% at 18% 22%, rgba(0,229,255,0.15), transparent 62%), radial-gradient(ellipse 55% 45% at 85% 75%, rgba(0,184,212,0.10), transparent 62%), linear-gradient(to bottom, rgba(5,9,13,0.82), rgba(5,9,13,0.95))',
+          background: 'linear-gradient(to bottom, rgba(7,5,12,0.12), rgba(7,5,12,0.34))',
         }}
       />
-      {!shardsUnavailable && (
-        <div
-          className="fixed inset-0 z-[1] pointer-events-none"
-          aria-hidden="true"
-          data-aero-shards={noir ? 'noir' : 'pulse'}
-        >
-          <AeroShards
-            shardColor={noir ? '#D4AF37' : '#00B8D4'}
-            accentColor={noir ? '#F2DFA8' : '#00E5FF'}
-            placement="full"
-            material="glass"
-            markers="plus"
-            count={900}
-            depthOfField={0.75}
-            vignette={0.3}
-            mouseInteraction
-            pulseOnClick
-            holdToGather
-            paused={Boolean(reducedMotion)}
-            onError={() => setShardsUnavailable(true)}
-            style={{ width: '100%', height: '100%' }}
-          />
-        </div>
-      )}
 
       {/* Minimal Top Bar */}
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-3">
+      <header
+        className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 overflow-hidden rounded-2xl px-4 py-3 sm:px-5"
+        style={{
+          background: noir
+            ? 'linear-gradient(110deg, rgba(105, 82, 35, 0.22), rgba(190, 151, 65, 0.13), rgba(70, 53, 30, 0.20))'
+            : 'linear-gradient(110deg, rgba(0, 96, 118, 0.24), rgba(0, 229, 255, 0.11), rgba(8, 36, 52, 0.22))',
+          borderTop: noir
+            ? '1px solid rgba(242, 223, 168, 0.10)'
+            : '1px solid rgba(158, 244, 255, 0.12)',
+          borderBottom: noir
+            ? '1px solid rgba(218, 183, 105, 0.25)'
+            : '1px solid rgba(0, 229, 255, 0.25)',
+          borderLeft: noir
+            ? '1px solid rgba(218, 183, 105, 0.12)'
+            : '1px solid rgba(0, 229, 255, 0.12)',
+          borderRight: noir
+            ? '1px solid rgba(218, 183, 105, 0.12)'
+            : '1px solid rgba(0, 229, 255, 0.12)',
+          backdropFilter: 'blur(18px)',
+          WebkitBackdropFilter: 'blur(18px)',
+          boxShadow: noir
+            ? '0 8px 28px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(242, 223, 168, 0.12)'
+            : '0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(158, 244, 255, 0.14)',
+        }}
+      >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 top-0 h-px"
+          style={{
+            background: noir
+              ? 'linear-gradient(90deg, transparent, rgba(242, 223, 168, 0.38), rgba(212, 175, 55, 0.24), transparent)'
+              : 'linear-gradient(90deg, transparent, rgba(158, 244, 255, 0.38), rgba(0, 229, 255, 0.24), transparent)',
+          }}
+        />
         <Link
           to="/welcome"
-          className="flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2"
+          className="relative z-10 flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2"
           style={{ outlineColor: accent }}
         >
           <span
@@ -282,7 +284,7 @@ export function LoginPage() {
           </span>
         </Link>
 
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="relative z-10 flex items-center gap-2 sm:gap-2.5">
           {/* Quick Theme Switcher (Noir / Pulse) */}
           <button
             type="button"
@@ -306,7 +308,7 @@ export function LoginPage() {
 
           <Link
             to="/welcome"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-xs font-medium text-white/80 backdrop-blur-md transition-colors hover:border-white/35 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-3 py-1.5 text-xs font-medium text-white/85 backdrop-blur-md transition-colors hover:border-white/35 hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Welcome</span>

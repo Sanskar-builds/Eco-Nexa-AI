@@ -11,6 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { ROLE_LIST } from '../lib/roles.js';
+import { useCurtainReveal } from '../context/CurtainRevealContext.jsx';
 import { GlassSlideToConfirm } from '@/components/liquid-glass';
 
 const HERO_SLIDES = [
@@ -113,39 +114,91 @@ export function CampusIllustration() {
   );
 }
 
+const SLIDE_VARIANTS = {
+  enter: (direction) => ({
+    opacity: 0,
+    x: direction >= 0 ? 64 : -64,
+  }),
+  center: {
+    opacity: 1,
+    x: 0,
+  },
+  exit: (direction) => ({
+    opacity: 0,
+    x: direction >= 0 ? -64 : 64,
+  }),
+};
+
+const AUTOPLAY_INTERVAL_MS = 3000;
+const SLIDE_DURATION_S = 0.65;
+
 export function WelcomePage() {
   const navigate = useNavigate();
+  const { enterWithCurtain } = useCurtainReveal();
   const reducedMotion = useReducedMotion();
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [carouselPaused, setCarouselPaused] = useState(false);
+  const [slideState, setSlideState] = useState({ index: 0, direction: 1 });
+  const activeSlide = slideState.index;
+  const direction = slideState.direction;
 
   useEffect(() => {
-    if (carouselPaused || reducedMotion) return undefined;
+    if (reducedMotion) return undefined;
     const timer = window.setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 4500);
+      setSlideState((prev) => ({
+        index: (prev.index + 1) % HERO_SLIDES.length,
+        direction: 1,
+      }));
+    }, AUTOPLAY_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [carouselPaused, reducedMotion]);
+  }, [reducedMotion, activeSlide]);
 
   const currentSlide = HERO_SLIDES[activeSlide];
   const SlideIcon = currentSlide.icon;
 
-  function goToSlide(index) {
-    setActiveSlide((index + HERO_SLIDES.length) % HERO_SLIDES.length);
+  function goToSlide(index, explicitDirection) {
+    const nextIndex = (index + HERO_SLIDES.length) % HERO_SLIDES.length;
+    setSlideState((prev) => {
+      if (nextIndex === prev.index) return prev;
+      const inferredDirection =
+        explicitDirection !== undefined
+          ? explicitDirection
+          : nextIndex > prev.index
+            ? 1
+            : -1;
+      return { index: nextIndex, direction: inferredDirection };
+    });
   }
 
   return (
-    <main className="login-luxury relative isolate flex min-h-screen w-full flex-col justify-between overflow-x-clip px-5 py-6 sm:px-10 sm:py-8 lg:px-14">
-      <div className="login-campus-art" aria-hidden="true" />
-      <CampusIllustration />
+    <main className="relative isolate flex min-h-screen w-full flex-col justify-between overflow-x-clip bg-transparent px-5 py-6 sm:px-10 sm:py-8 lg:px-14">
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#080A0A]/55 via-[#080A0A]/20 to-[#080A0A]/92"
+        className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#07050c]/15 via-transparent to-[#07050c]/45"
         aria-hidden="true"
       />
 
       {/* Top Header */}
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <header
+        className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-4 overflow-hidden rounded-2xl px-4 py-3 sm:px-5"
+        style={{
+          background:
+            'linear-gradient(110deg, rgba(105, 82, 35, 0.22), rgba(190, 151, 65, 0.13), rgba(70, 53, 30, 0.20))',
+          borderTop: '1px solid rgba(242, 223, 168, 0.10)',
+          borderBottom: '1px solid rgba(218, 183, 105, 0.25)',
+          borderLeft: '1px solid rgba(218, 183, 105, 0.12)',
+          borderRight: '1px solid rgba(218, 183, 105, 0.12)',
+          backdropFilter: 'blur(18px)',
+          WebkitBackdropFilter: 'blur(18px)',
+          boxShadow: '0 8px 28px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(242, 223, 168, 0.12)',
+        }}
+      >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 top-0 h-px"
+          style={{
+            background:
+              'linear-gradient(90deg, transparent, rgba(242, 223, 168, 0.38), rgba(212, 175, 55, 0.24), transparent)',
+          }}
+        />
+        <div className="relative z-10 flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 shadow-[0_0_30px_rgba(212,175,55,.16)] sm:h-11 sm:w-11">
             <Leaf className="h-5 w-5 text-[#F2DFA8]" strokeWidth={1.7} aria-hidden="true" />
           </span>
@@ -157,7 +210,7 @@ export function WelcomePage() {
 
         <Link
           to="/"
-          className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/25 bg-black/30 px-3.5 py-2 text-xs font-medium text-[#F2DFA8]/85 backdrop-blur-md transition-colors hover:border-[#D4AF37]/60 hover:text-[#FFF7DE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60"
+          className="relative z-10 inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-black/25 px-3.5 py-2 text-xs font-medium text-[#F2DFA8]/90 backdrop-blur-md transition-colors hover:border-[#D4AF37]/65 hover:text-[#FFF7DE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back to campus</span>
@@ -168,53 +221,53 @@ export function WelcomePage() {
       <section
         aria-roledescription="carousel"
         aria-label="Eco-Nexa AI Highlights"
-        onMouseEnter={() => setCarouselPaused(true)}
-        onMouseLeave={() => setCarouselPaused(false)}
-        onFocusCapture={() => setCarouselPaused(true)}
-        onBlurCapture={() => setCarouselPaused(false)}
         className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center py-10 text-center sm:py-12"
       >
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentSlide.id}
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -12 }}
-            transition={{ duration: reducedMotion ? 0 : 0.36, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col items-center"
-            aria-live="polite"
-          >
-            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-black/35 px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[.22em] text-[#F2DFA8]/90 backdrop-blur-md">
-              <SlideIcon className="h-3.5 w-3.5 text-[#D4AF37]" aria-hidden="true" />
-              {currentSlide.eyebrow}
-            </span>
+        <div className="relative flex min-h-[290px] w-full items-center justify-center overflow-hidden sm:min-h-[325px] lg:min-h-[345px]">
+          <AnimatePresence initial={false} mode="sync" custom={direction}>
+            <motion.div
+              key={currentSlide.id}
+              custom={direction}
+              variants={reducedMotion ? undefined : SLIDE_VARIANTS}
+              initial={reducedMotion ? { opacity: 1 } : 'enter'}
+              animate={reducedMotion ? { opacity: 1 } : 'center'}
+              exit={reducedMotion ? { opacity: 1 } : 'exit'}
+              transition={{ duration: reducedMotion ? 0 : SLIDE_DURATION_S, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-0 flex flex-col items-center justify-center px-2 will-change-transform"
+              aria-live="polite"
+            >
+              <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-black/35 px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[.22em] text-[#F2DFA8]/90 backdrop-blur-md">
+                <SlideIcon className="h-3.5 w-3.5 text-[#D4AF37]" aria-hidden="true" />
+                {currentSlide.eyebrow}
+              </span>
 
-            <h1 className="text-4xl font-semibold tracking-[-.04em] text-white sm:text-6xl lg:text-7xl">
-              {currentSlide.titleLead}{' '}
-              <span className="font-light text-[#D4AF37]">{currentSlide.titleAccent}</span>
-            </h1>
+              <h1 className="text-4xl font-semibold tracking-[-.04em] text-white sm:text-6xl lg:text-7xl">
+                {currentSlide.titleLead}{' '}
+                <span className="font-light text-[#D4AF37]">{currentSlide.titleAccent}</span>
+              </h1>
 
-            <p className="mt-4 text-base font-light tracking-wide text-[#F2DFA8] sm:text-2xl">
-              {currentSlide.tagline}
-            </p>
+              <p className="mt-4 text-base font-light tracking-wide text-[#F2DFA8] sm:text-2xl">
+                {currentSlide.tagline}
+              </p>
 
-            <p className="mt-4 max-w-xl text-sm leading-6 text-white/70 sm:text-base sm:leading-7">
-              {currentSlide.description}
-            </p>
+              <p className="mt-4 max-w-xl text-sm leading-6 text-white/70 sm:text-base sm:leading-7">
+                {currentSlide.description}
+              </p>
 
-            <div className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-[#D4AF37]/25 bg-black/35 px-4 py-1.5 backdrop-blur-md">
-              <span className="text-xs font-semibold tracking-wider text-[#F2DFA8]">{currentSlide.metric}</span>
-              <span className="h-3 w-px bg-[#D4AF37]/35" aria-hidden="true" />
-              <span className="text-[11px] text-white/60">{currentSlide.metricLabel}</span>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+              <div className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-[#D4AF37]/25 bg-black/35 px-4 py-1.5 backdrop-blur-md">
+                <span className="text-xs font-semibold tracking-wider text-[#F2DFA8]">{currentSlide.metric}</span>
+                <span className="h-3 w-px bg-[#D4AF37]/35" aria-hidden="true" />
+                <span className="text-[11px] text-white/60">{currentSlide.metricLabel}</span>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
 
         {/* Carousel Controls */}
-        <div className="mt-8 flex items-center justify-center gap-4 sm:gap-5">
+        <div className="mt-6 flex items-center justify-center gap-4 sm:gap-5">
           <button
             type="button"
-            onClick={() => goToSlide(activeSlide - 1)}
+            onClick={() => goToSlide(activeSlide - 1, -1)}
             aria-label="Previous slide"
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/30 bg-black/35 text-[#F2DFA8]/85 backdrop-blur-md transition-colors hover:border-[#F2DFA8]/75 hover:bg-[#D4AF37]/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60"
           >
@@ -232,7 +285,7 @@ export function WelcomePage() {
                   aria-selected={isCurrent}
                   aria-label={`Go to slide ${idx + 1}: ${slide.titleLead} ${slide.titleAccent}`}
                   onClick={() => goToSlide(idx)}
-                  className={`h-2 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70 ${
+                  className={`h-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/70 ${
                     isCurrent
                       ? 'w-8 bg-gradient-to-r from-[#D4AF37] to-[#F2DFA8] shadow-[0_0_12px_rgba(212,175,55,0.65)]'
                       : 'w-2 bg-white/30 hover:bg-[#D4AF37]/65'
@@ -244,7 +297,7 @@ export function WelcomePage() {
 
           <button
             type="button"
-            onClick={() => goToSlide(activeSlide + 1)}
+            onClick={() => goToSlide(activeSlide + 1, 1)}
             aria-label="Next slide"
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/30 bg-black/35 text-[#F2DFA8]/85 backdrop-blur-md transition-colors hover:border-[#F2DFA8]/75 hover:bg-[#D4AF37]/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60"
           >
@@ -257,7 +310,10 @@ export function WelcomePage() {
           <GlassSlideToConfirm
             label="Continue to admin sign-in"
             displayLabel="✨ PLEASE WELCOME ✨"
-            onConfirm={() => navigate('/login')}
+            onConfirm={() => enterWithCurtain(
+              () => navigate('/login'),
+              { label: 'Admin Access', subtitle: 'Choose your campus workspace' }
+            )}
             className="w-full"
           />
         </div>

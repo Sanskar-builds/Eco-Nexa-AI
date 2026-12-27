@@ -5,6 +5,7 @@ import { CampusProvider } from './context/CampusContext.jsx';
 import { NotificationProvider } from './context/NotificationContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { CurtainRevealProvider } from './context/CurtainRevealContext.jsx';
+import { GlobalLightTunnel } from './components/effects/GlobalLightTunnel.jsx';
 import { Layout } from './components/Layout.jsx';
 import { ToastContainer } from './components/ToastContainer.jsx';
 import { Card } from './components/ui/Card.jsx';
@@ -67,7 +68,9 @@ export default function App() {
         <AuthProvider>
           <CampusProvider>
             <NotificationProvider>
+              <GlobalLightTunnel />
               <CurtainRevealProvider>
+              <div className="relative z-10 min-h-screen">
               <Routes>
                 <Route path="/welcome" element={<WelcomePage />} />
                 <Route path="/login" element={<LoginPage />} />
@@ -84,6 +87,7 @@ export default function App() {
                 <Route path="/settings" element={<ShellRoute><SettingsPage /></ShellRoute>} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
+              </div>
               <ToastContainer />
               </CurtainRevealProvider>
             </NotificationProvider>
