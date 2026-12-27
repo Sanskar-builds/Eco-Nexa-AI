@@ -73,9 +73,10 @@ export default function App() {
               <CurtainRevealProvider>
               <div className="relative z-10 min-h-screen">
               <Routes>
+                <Route path="/" element={<Navigate to="/welcome" replace />} />
                 <Route path="/welcome" element={<WelcomePage />} />
                 <Route path="/login" element={<LoginPage />} />
-                <Route path="/" element={<ShellRoute><OverviewPage /></ShellRoute>} />
+                <Route path="/dashboard" element={<ShellRoute><OverviewPage /></ShellRoute>} />
                 <Route path="/electricity" element={<ShellRoute><ElectricityPage /></ShellRoute>} />
                 <Route path="/water" element={<ShellRoute><WaterPage /></ShellRoute>} />
                 <Route path="/waste" element={<ShellRoute><WastePage /></ShellRoute>} />
@@ -87,7 +88,7 @@ export default function App() {
                 <Route path="/notifications" element={<ShellRoute><NotificationsPage /></ShellRoute>} />
                 <Route path="/settings" element={<ShellRoute><SettingsPage /></ShellRoute>} />
                 <Route path="/department-data" element={<ShellRoute><WeeklyDepartmentDataPage /></ShellRoute>} />
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<Navigate to="/welcome" replace />} />
               </Routes>
               </div>
               <ToastContainer />

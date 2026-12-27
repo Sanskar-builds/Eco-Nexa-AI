@@ -46,7 +46,7 @@ const NAV_GROUPS = [
   {
     label: 'Core Operations',
     items: [
-      { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+      { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
       { to: '/electricity', label: 'Electricity', icon: Zap },
       { to: '/water', label: 'Water', icon: Droplets },
       { to: '/waste', label: 'Waste Management', icon: Recycle },
@@ -75,6 +75,7 @@ const NAV_GROUPS = [
 const MotionNavLink = motion.create(NavLink);
 
 const PAGE_TITLES = {
+  '/dashboard': { title: 'Dashboard', subtitle: 'Eco-Nexa AI Command Center' },
   '/': { title: 'Dashboard', subtitle: 'Eco-Nexa AI Command Center' },
   '/electricity': { title: 'Electricity', subtitle: 'Room-level kWh monitoring & spikes' },
   '/water': { title: 'Water', subtitle: 'Tank levels, usage & leak alerts' },
@@ -199,7 +200,7 @@ export function Layout({ children }) {
         }`}
       >
         <Link
-          to="/"
+          to="/dashboard"
           className="flex items-center gap-2.5 min-w-0"
           onClick={() => setSidebarOpen(false)}
           title="Eco-Nexa AI — Dashboard"
