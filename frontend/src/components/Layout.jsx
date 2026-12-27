@@ -24,6 +24,7 @@ import {
   Search,
   Download,
   UserPlus,
+  User as UserIcon,
 } from 'lucide-react';
 import { useCampus } from '../context/CampusContext.jsx';
 import { GlassActionButton } from './liquid-glass.jsx';

@@ -120,6 +120,9 @@ export function LoginPage() {
         const client = window.google.accounts.oauth2.initTokenClient({
           client_id: googleClientId,
           scope: 'email profile openid',
+          error_callback: () => {
+            setGoogleModalOpen(true);
+          },
           callback: async (tokenResponse) => {
             if (!tokenResponse?.access_token) return;
             setAuthError('');
@@ -418,13 +421,18 @@ export function LoginPage() {
                   Or continue with
                   <span className="h-px flex-1 bg-white/[.07]" />
                 </div>
-                <GlassButton disabled aria-describedby="google-login-unavailable" className="h-11 w-full justify-center text-xs">
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/20 text-[11px] font-bold text-white/65" aria-hidden="true">G</span>
-                  Continue with Google
-                  <span className="ml-auto rounded-full border border-[#D4AF37]/15 px-2 py-0.5 text-[8px] uppercase tracking-wider text-[#F2DFA8]/60">Unavailable</span>
+                <GlassButton
+                  type="button"
+                  onClick={openGoogleSignIn}
+                  disabled={loading}
+                  className="h-11 w-full justify-center text-xs hover:border-emerald-400/40"
+                >
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/25 bg-white/10 text-[11px] font-bold text-white" aria-hidden="true">G</span>
+                  {loading ? 'Connecting Google…' : 'Continue with Google'}
+                  <span className="ml-auto rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 text-[8px] uppercase tracking-wider text-emerald-200">Ready</span>
                 </GlassButton>
-                <p id="google-login-unavailable" className="mt-2 text-center text-[10px] text-white/40">
-                  Google sign-in is unavailable until an OAuth provider is configured.
+                <p className="mt-2 text-center text-[10px] text-white/45">
+                  Fetches your Google email &amp; opens your matching campus section
                 </p>
               </div>
 
