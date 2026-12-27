@@ -87,6 +87,14 @@ export function Layout({ children }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [emailsOpen, setEmailsOpen] = useState(false);
+  const [smartFallbackEnabled, setSmartFallbackEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem('econexa_smart_fallback_enabled');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem('econexa_sidebar_collapsed') === 'true';
@@ -487,11 +495,25 @@ export function Layout({ children }) {
               </button>
             )}
 
-            <span
-              className={`hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border ${
-                health?.ai_configured
-                  ? 'bg-[#211A35] text-[#C4B5FD] border-[#A78BFA]/45'
-                  : 'bg-[#151525] text-[#CBD5E1] border-[#29293E]'
+            <button
+              type="button"
+              role="switch"
+              aria-checked={smartFallbackEnabled}
+              aria-label={`Toggle Smart Fallback (${smartFallbackEnabled ? 'enabled' : 'disabled'})`}
+              title={
+                backendOnline === false
+                  ? `Smart Fallback ${smartFallbackEnabled ? 'ON' : 'OFF'} — Backend offline (local preference)`
+                  : health?.ai_configured
+                  ? `Gemini AI configured on backend · Fallback preference ${smartFallbackEnabled ? 'ON' : 'OFF'}`
+                  : `Smart Fallback preference ${smartFallbackEnabled ? 'ON' : 'OFF'} — click to toggle`
+              }
+              onClick={toggleSmartFallback}
+              className={`relative z-10 pointer-events-auto cursor-pointer inline-flex items-center gap-1.5 h-9 px-2 sm:px-2.5 rounded-full text-[11px] font-semibold border transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 ${
+                smartFallbackEnabled
+                  ? isPulse
+                    ? 'border-[#00E5FF]/55 bg-[#00E5FF]/14 text-[#00E5FF] shadow-[0_0_14px_rgba(0,229,255,0.2)] hover:bg-[#00E5FF]/22 focus-visible:ring-[#00E5FF]/60'
+                    : 'border-[#D4AF37]/60 bg-[#D4AF37]/16 text-[#F2DFA8] shadow-[0_0_14px_rgba(212,175,55,0.2)] hover:bg-[#D4AF37]/24 focus-visible:ring-[#D4AF37]/60'
+                  : 'border-[var(--border-subtle)] bg-black/30 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-white/25 focus-visible:ring-white/30'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
