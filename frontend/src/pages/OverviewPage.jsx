@@ -511,6 +511,7 @@ export function OverviewPage() {
   const [loading, setLoading] = useState(true);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [error, setError] = useState('');
+  const aiLoadedRef = useRef(false);
 
   const electricity = isDepartmentMode ? (departmentDashboard?.electricity || []) : demoElectricity;
   const water = isDepartmentMode ? (departmentDashboard?.water || []) : demoWater;
@@ -544,7 +545,9 @@ export function OverviewPage() {
       api.getComplaints(),
       api.getActionHistory(),
       api.getLeaderboard(),
-      api.getAiSuggestions().catch(() => ({ data: null })),
+      aiLoadedRef.current
+        ? Promise.resolve(null)
+        : api.getAiSuggestions().catch(() => ({ data: null })),
     ])
       .then(([eRes, wRes, wsRes, tRes, cRes, hRes, lRes, aiRes]) => {
         setDemoElectricity(eRes.data || []);
@@ -555,12 +558,15 @@ export function OverviewPage() {
         setActionHistory(hRes.data || []);
         setDemoLeaderboard(lRes.data || []);
         setHasLoadedOnce(true);
-        const rawSuggestions =
-          aiRes?.data?.suggestions ||
-          aiRes?.data?.recommendations ||
-          aiRes?.data?.recommended_actions ||
-          [];
-        setAiSuggestions(Array.isArray(rawSuggestions) ? rawSuggestions : []);
+        if (aiRes !== null) {
+          aiLoadedRef.current = true;
+          const rawSuggestions =
+            aiRes?.data?.suggestions ||
+            aiRes?.data?.recommendations ||
+            aiRes?.data?.recommended_actions ||
+            [];
+          setAiSuggestions(Array.isArray(rawSuggestions) ? rawSuggestions : []);
+        }
       })
       .catch((err) => setError(err.message || 'Unable to load live campus data.'))
       .finally(() => setLoading(false));

@@ -123,7 +123,7 @@ export function AiPage() {
     saveReviewedAlerts(reviewedMap);
   }, [reviewedMap]);
 
-  const fetchSuggestions = useCallback(() => {
+  const fetchSuggestions = useCallback((forceRefresh = false) => {
     if (isDepartmentMode) {
       setLoadingSuggestions(departmentLoading);
       setSuggestionsError('');
@@ -156,7 +156,7 @@ export function AiPage() {
     setLoadingSuggestions(true);
     setSuggestionsError('');
     api
-      .getAiSuggestions()
+      .getAiSuggestions({ forceRefresh })
       .then((res) => setSuggestionsData(res.data || null))
       .catch((err) => {
         setSuggestionsData(null);
@@ -165,7 +165,7 @@ export function AiPage() {
       .finally(() => setLoadingSuggestions(false));
   }, [isDepartmentMode, departmentDashboard, departmentLoading]);
 
-  const fetchWasteAnalysis = useCallback(() => {
+  const fetchWasteAnalysis = useCallback((forceRefresh = false) => {
     if (isDepartmentMode) {
       setLoadingWaste(departmentLoading);
       setWasteError('');
@@ -190,7 +190,7 @@ export function AiPage() {
 
     setLoadingWaste(true);
     setWasteError('');
-    Promise.all([api.runWasteAnalysis({}), api.getWaste()])
+    Promise.all([api.runWasteAnalysis({}, { forceRefresh }), api.getWaste()])
       .then(([aiRes, wasteRes]) => {
         setWasteAnalysis(aiRes.data || null);
         setWasteRecords(wasteRes.data || []);
@@ -202,7 +202,7 @@ export function AiPage() {
       .finally(() => setLoadingWaste(false));
   }, [isDepartmentMode, departmentDashboard, departmentLoading]);
 
-  const fetchReport = useCallback((targetMonth) => {
+  const fetchReport = useCallback((targetMonth, forceRefresh = false) => {
     if (isDepartmentMode) {
       setLoadingReport(departmentLoading);
       setReportError('');
@@ -234,7 +234,7 @@ export function AiPage() {
     setLoadingReport(true);
     setReportError('');
     api
-      .getMonthlyReport(targetMonth)
+      .getMonthlyReport(targetMonth, { forceRefresh })
       .then((res) => setReport(res.data || null))
       .catch((err) => {
         setReport(null);
@@ -243,7 +243,7 @@ export function AiPage() {
       .finally(() => setLoadingReport(false));
   }, [isDepartmentMode, departmentDashboard, departmentLoading]);
 
-  const fetchCombined = useCallback(() => {
+  const fetchCombined = useCallback((forceRefresh = false) => {
     if (isDepartmentMode) {
       setLoadingCombined(departmentLoading);
       setCombinedError('');
@@ -282,7 +282,7 @@ export function AiPage() {
     setLoadingCombined(true);
     setCombinedError('');
     Promise.all([
-      api.getAiAnalysis(),
+      api.getAiAnalysis({ forceRefresh }),
       api.getElectricity(),
       api.getWater(),
       api.getWaste(),
@@ -306,10 +306,10 @@ export function AiPage() {
       .finally(() => setLoadingCombined(false));
   }, [isDepartmentMode, departmentDashboard, departmentLoading]);
 
-  // Load core Command Center data immediately
+  // Load core Command Center data using backend cache by default (never forces fresh Gemini calls on mount/switch)
   useEffect(() => {
-    fetchSuggestions();
-    fetchCombined();
+    fetchSuggestions(false);
+    fetchCombined(false);
   }, [fetchSuggestions, fetchCombined, refreshTick]);
 
   const fetchWeeklyReport = useCallback(() => {
@@ -333,11 +333,11 @@ export function AiPage() {
       .finally(() => setLoadingWeekly(false));
   }, [pushToast]);
 
-  // Lazy-load heavier tabs when opened
+  // Lazy-load heavier tabs from cache when opened (fresh Gemini calls require manual button click)
   useEffect(() => {
-    if (tab === 'waste') fetchWasteAnalysis();
+    if (tab === 'waste') fetchWasteAnalysis(false);
     if (tab === 'report') {
-      fetchReport(month);
+      fetchReport(month, false);
       fetchWeeklyReport();
     }
   }, [tab, month, fetchWasteAnalysis, fetchReport, fetchWeeklyReport, refreshTick]);
@@ -446,10 +446,11 @@ export function AiPage() {
   }
 
   const refreshAll = () => {
-    fetchSuggestions();
-    fetchCombined();
-    if (tab === 'waste') fetchWasteAnalysis();
-    if (tab === 'report') fetchReport(month);
+    // Manual Refresh AI button explicitly requests a fresh Gemini call (still guarded by backend 429 cooldown)
+    fetchSuggestions(true);
+    fetchCombined(false); // shares cached 'analysis:campus' result without double-billing quota
+    if (tab === 'waste') fetchWasteAnalysis(true);
+    if (tab === 'report') fetchReport(month, true);
   };
 
   const activeSource =
@@ -625,7 +626,7 @@ export function AiPage() {
             data={suggestionsData}
             loading={loadingSuggestions}
             error={suggestionsError}
-            onRetry={fetchSuggestions}
+            onRetry={() => fetchSuggestions(true)}
           />
           <UnusualConsumptionAlertsPanel
             alerts={unusualAlerts}
@@ -653,7 +654,7 @@ export function AiPage() {
           wasteRecords={wasteRecords}
           loading={loadingWaste}
           error={wasteError}
-          onRetry={fetchWasteAnalysis}
+          onRetry={() => fetchWasteAnalysis(true)}
         />
       )}
 
@@ -664,7 +665,7 @@ export function AiPage() {
           report={report}
           loading={loadingReport}
           error={reportError}
-          onGenerate={() => fetchReport(month)}
+          onGenerate={() => fetchReport(month, true)}
           electricityRows={elecRows}
           waterRows={waterRows}
           wasteRows={combinedWasteRows}

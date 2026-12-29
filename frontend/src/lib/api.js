@@ -1,6 +1,10 @@
 import axios from 'axios';
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+const API_BASE =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV
+    ? '/api'
+    : 'https://eco-nexa-ai.onrender.com/api');
 
 export class ApiError extends Error {
   constructor(message, status, data) {
@@ -104,14 +108,24 @@ export const api = {
   getWaste: (params) => http.get('/waste', { params: cleanParams(params) }),
   addWaste: (payload) => http.post('/waste', payload),
 
-  // AI
-  getAiAnalysis: () => http.get('/ai/analysis'),
-  getAiSuggestions: () => http.get('/ai/suggestions'),
-  runWasteAnalysis: (payload = {}) => http.post('/ai/waste-analysis', payload),
-  getMonthlyReport: (month) =>
-    http.get('/ai/report/monthly', { params: cleanParams({ month }) }),
+  // AI (cached by default; pass { forceRefresh: true } only on manual button clicks)
+  getAiAnalysis: (options = {}) =>
+    http.get('/ai/analysis', { params: cleanParams({ forceRefresh: options.forceRefresh ? 'true' : undefined }) }),
+  getAiSuggestions: (options = {}) =>
+    http.get('/ai/suggestions', { params: cleanParams({ forceRefresh: options.forceRefresh ? 'true' : undefined }) }),
+  runWasteAnalysis: (payload = {}, options = {}) =>
+    http.post('/ai/waste-analysis', payload, {
+      params: cleanParams({ forceRefresh: options.forceRefresh ? 'true' : undefined }),
+    }),
+  getMonthlyReport: (month, options = {}) =>
+    http.get('/ai/report/monthly', {
+      params: cleanParams({ month, forceRefresh: options.forceRefresh ? 'true' : undefined }),
+    }),
   getWeeklyReport: () => http.get('/ai/report/weekly'),
-  refreshWeeklyReport: () => http.post('/ai/report/weekly/refresh'),
+  refreshWeeklyReport: (options = {}) =>
+    http.post('/ai/report/weekly/refresh', null, {
+      params: cleanParams({ forceRefresh: options.forceRefresh === false ? 'false' : 'true' }),
+    }),
   exportReportCsvUrl: (month) => {
     const qs = month ? `?month=${encodeURIComponent(month)}` : '';
     return `${API_BASE}/ai/report/export${qs}`;

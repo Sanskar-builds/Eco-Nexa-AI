@@ -8,9 +8,179 @@ import { getDepartmentDashboardBundle } from './departmentDataService.js';
 
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
 
+// Quota-protection defaults tuned for Gemini free tier (20 req/day)
+const ANALYSIS_CACHE_TTL_MS = Number(process.env.AI_CACHE_TTL_MS) || 4 * 60 * 60 * 1000; // 4 hours
+const WASTE_CACHE_TTL_MS = Number(process.env.AI_WASTE_CACHE_TTL_MS) || 4 * 60 * 60 * 1000; // 4 hours
+const REPORT_CACHE_TTL_MS = Number(process.env.AI_REPORT_CACHE_TTL_MS) || 24 * 60 * 60 * 1000; // 24 hours
+const CHAT_CACHE_TTL_MS = Number(process.env.AI_CHAT_CACHE_TTL_MS) || 15 * 60 * 1000; // 15 minutes
+const RATE_LIMIT_COOLDOWN_MS = Number(process.env.AI_RATE_LIMIT_COOLDOWN_MS) || 45 * 60 * 1000; // 45 minutes
+
+let cachedClient = null;
+let cachedClientKey = '';
+let geminiCooldownUntil = 0;
+
+// In-memory TTL cache (stores successful Gemini responses) + stale fallback + in-flight deduplication
+const aiCache = new Map();
+const staleGeminiCache = new Map();
+const inFlightRequests = new Map();
+
 function getClient() {
-  if (!process.env.GEMINI_API_KEY) return null;
-  return new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+  if (!cachedClient || cachedClientKey !== apiKey) {
+    cachedClient = new GoogleGenAI({ apiKey });
+    cachedClientKey = apiKey;
+  }
+  return cachedClient;
+}
+
+function isCooldownActive() {
+  return Date.now() < geminiCooldownUntil;
+}
+
+function getCooldownIso() {
+  return isCooldownActive() ? new Date(geminiCooldownUntil).toISOString() : null;
+}
+
+function isRateLimitError(err) {
+  if (!err) return false;
+  const status = err.status ?? err.code ?? err?.error?.code;
+  if (Number(status) === 429) return true;
+  return /\b429\b|quota|resource_exhausted|rate.?limit|too many requests/i.test(String(err.message || ''));
+}
+
+function tripRateLimitCooldown(tag, err) {
+  const wasCoolingDown = isCooldownActive();
+  geminiCooldownUntil = Date.now() + RATE_LIMIT_COOLDOWN_MS;
+  if (!wasCoolingDown) {
+    const mins = Math.round(RATE_LIMIT_COOLDOWN_MS / 60000);
+    console.warn(`[${tag}] Gemini 429/quota hit — pausing Gemini calls for ${mins} min (until ${new Date(geminiCooldownUntil).toISOString()}): ${err?.message || 'quota exceeded'}`);
+  }
+}
+
+function readFreshCache(key) {
+  const entry = aiCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    aiCache.delete(key);
+    return null;
+  }
+  return { ...entry.value, cached: true, cached_at: entry.cachedAt };
+}
+
+function writeCache(key, value, ttlMs) {
+  const cachedAt = new Date().toISOString();
+  const entry = { value, cachedAt, expiresAt: Date.now() + ttlMs };
+  aiCache.set(key, entry);
+  if (value?.source === 'gemini-ai') {
+    staleGeminiCache.set(key, { value, cachedAt });
+  }
+}
+
+function readStaleOrFallback(key, fallbackValue, rateLimited = false) {
+  const stale = staleGeminiCache.get(key);
+  if (stale) {
+    return {
+      ...stale.value,
+      cached: true,
+      stale: true,
+      cached_at: stale.cachedAt,
+      ...(rateLimited ? { rate_limited: true, cooldown_until: getCooldownIso() } : {}),
+    };
+  }
+  return {
+    ...fallbackValue,
+    ...(rateLimited ? { rate_limited: true, cooldown_until: getCooldownIso() } : {}),
+  };
+}
+
+/**
+ * Shared cache + in-flight dedup + 429 circuit-breaker runner.
+ * Guarantees we never spam Gemini, never crash on 429, and share identical concurrent requests.
+ */
+async function executeCachedGemini({
+  cacheKey,
+  ttlMs,
+  tag,
+  forceRefresh = false,
+  allowGemini = true,
+  fallbackBuilder,
+  geminiRunner,
+}) {
+  if (!forceRefresh) {
+    const hit = readFreshCache(cacheKey);
+    if (hit) return hit;
+  }
+
+  const ai = allowGemini ? getClient() : null;
+  if (!ai) {
+    return readStaleOrFallback(cacheKey, fallbackBuilder(), false);
+  }
+
+  if (isCooldownActive()) {
+    return readStaleOrFallback(cacheKey, fallbackBuilder(), true);
+  }
+
+  const existingPromise = inFlightRequests.get(cacheKey);
+  if (existingPromise) return existingPromise;
+
+  const task = (async () => {
+    try {
+      const result = await geminiRunner(ai);
+      writeCache(cacheKey, result, ttlMs);
+      return { ...result, cached: false };
+    } catch (err) {
+      if (isRateLimitError(err)) {
+        tripRateLimitCooldown(tag, err);
+        return readStaleOrFallback(cacheKey, fallbackBuilder(), true);
+      }
+      console.warn(`[${tag}] Gemini unavailable, using fallback:`, err.message);
+      return readStaleOrFallback(cacheKey, fallbackBuilder(), false);
+    } finally {
+      inFlightRequests.delete(cacheKey);
+    }
+  })();
+
+  inFlightRequests.set(cacheKey, task);
+  return task;
+}
+
+/**
+ * Compact aggregated payload for Gemini prompts — dramatically lowers token usage
+ * compared to sending raw database rows/arrays.
+ */
+function buildCompactMetricsSummary(overview, complaints = [], leaderboard = []) {
+  const openComplaints = complaints.filter((c) => c.status !== 'Resolved');
+  const pendingCount = complaints.filter((c) => c.status === 'Pending').length;
+  const topAnomalies = [
+    ...(overview.electricity?.alerts || []).map((a) => `Elec ${a.department_code || ''}-${a.room_number}: ${a.kwh_used}kWh`),
+    ...(overview.water?.alerts || []).map((w) => `Water ${w.department_code || ''}-${w.tank_name}: ${w.liters_wasted}L leak (${w.tank_level_percent}%)`),
+  ].slice(0, 3);
+
+  return {
+    elec_kwh: overview.electricity?.total_kwh || 0,
+    elec_alerts: overview.electricity?.unusual_alerts_count || 0,
+    water_l: overview.water?.total_liters_consumed || 0,
+    water_wasted_l: overview.water?.total_liters_wasted || 0,
+    water_leaks: overview.water?.leakage_alerts_count || 0,
+    wet_kg: overview.waste?.total_wet_kg || 0,
+    dry_kg: overview.waste?.total_dry_kg || 0,
+    recycling_pct: overview.waste?.recycling_rate_pct || 0,
+    open_complaints: openComplaints.length,
+    pending_complaints: pendingCount,
+    top_anomalies: topAnomalies,
+    top_depts: leaderboard.slice(0, 3).map((d) => `${d.department_code || d.department_name}:${d.total_eco_score}`),
+  };
+}
+
+export function getAiQuotaStatus() {
+  return {
+    configured: Boolean(process.env.GEMINI_API_KEY),
+    model: MODEL,
+    cooldown_active: isCooldownActive(),
+    cooldown_until: getCooldownIso(),
+    cached_entries: aiCache.size,
+  };
 }
 
 function buildFallbackAnalysis(overview, complaints, leaderboard) {
@@ -70,63 +240,64 @@ function buildFallbackReport(month, overview, complaints, leaderboard) {
   };
 }
 
-export async function runAiAnalysis() {
+export async function runAiAnalysis({ forceRefresh = false, allowGemini = true } = {}) {
   const [overview, complaints, leaderboard] = await Promise.all([
     getCampusOverview(),
     listComplaints(),
     getLeaderboard(),
   ]);
 
-  const ai = getClient();
-  if (!ai) return buildFallbackAnalysis(overview, complaints, leaderboard);
+  const fallbackBuilder = () => buildFallbackAnalysis(overview, complaints, leaderboard);
+  const compact = buildCompactMetricsSummary(overview, complaints, leaderboard);
+  const prompt = `Campus sustainability analyst. From this summary return ONLY compact JSON: {"unusual_consumption":[{"type":"electricity|water|waste","location":"str","detail":"short str"}],"recommendations":["max 3 short bullets"],"forecast_next_month":{"electricity_kwh_projected":num,"water_liters_projected":num,"waste_recycling_rate_target_pct":num},"summary":"1 short sentence"}. Data:${JSON.stringify(compact)}`;
 
-  const prompt = `
-You are EcoCampus AI, a campus sustainability analyst.
-Analyze the following live campus metrics and return ONLY valid JSON with keys:
-"unusual_consumption" (array of {type, location, detail}),
-"recommendations" (array of 3-5 actionable strings),
-"forecast_next_month" ({electricity_kwh_projected, water_liters_projected, waste_recycling_rate_target_pct}),
-"summary" (string).
-
-Data:
-${JSON.stringify({ overview, openComplaints: complaints.filter((c) => c.status !== 'Resolved'), topDepartment: leaderboard[0] })}
-`;
-
-  try {
-    const response = await ai.models.generateContent({ model: MODEL, contents: prompt });
-    const cleaned = response.text.replace(/```json|```/g, '').trim();
-    return { source: 'gemini-ai', ...JSON.parse(cleaned) };
-  } catch (err) {
-    console.warn('[AI Analysis] Gemini unavailable, using fallback:', err.message);
-    return buildFallbackAnalysis(overview, complaints, leaderboard);
-  }
+  return executeCachedGemini({
+    cacheKey: 'analysis:campus',
+    ttlMs: ANALYSIS_CACHE_TTL_MS,
+    tag: 'AI Analysis',
+    forceRefresh,
+    allowGemini,
+    fallbackBuilder,
+    geminiRunner: async (ai) => {
+      const response = await ai.models.generateContent({
+        model: MODEL,
+        contents: prompt,
+        config: { maxOutputTokens: 350, temperature: 0.2 },
+      });
+      const cleaned = response.text.replace(/```json|```/g, '').trim();
+      return { source: 'gemini-ai', ...JSON.parse(cleaned) };
+    },
+  });
 }
 
-export async function generateMonthlyReport(month = '2026-12') {
+export async function generateMonthlyReport(month = '2026-12', { forceRefresh = false, allowGemini = true } = {}) {
   const [overview, complaints, leaderboard] = await Promise.all([
     getCampusOverview(),
     listComplaints(),
     getLeaderboard({ month }),
   ]);
 
-  const ai = getClient();
-  if (!ai) return buildFallbackReport(month, overview, complaints, leaderboard);
+  const fallbackBuilder = () => buildFallbackReport(month, overview, complaints, leaderboard);
+  const compact = buildCompactMetricsSummary(overview, complaints, leaderboard);
+  const prompt = `Executive sustainability report for ${month}. Return ONLY compact JSON: {"title":"str","executive_summary":"max 2 short sentences","problem_areas":["max 3 short bullets"],"improvements":["max 3 short bullets"],"recommended_actions":["max 3 short bullets"]}. Data:${JSON.stringify(compact)}`;
 
-  const prompt = `
-Generate a concise, executive Monthly Sustainability Report for ${month} in valid JSON with keys:
-"title", "executive_summary", "problem_areas" (array of strings), "improvements" (array of strings), "recommended_actions" (array of strings).
-Data:
-${JSON.stringify({ overview, complaints, leaderboard })}
-`;
-
-  try {
-    const response = await ai.models.generateContent({ model: MODEL, contents: prompt });
-    const cleaned = response.text.replace(/```json|```/g, '').trim();
-    return { source: 'gemini-ai', month, comparison: overview, ...JSON.parse(cleaned) };
-  } catch (err) {
-    console.warn('[AI Report] Gemini unavailable, using fallback:', err.message);
-    return buildFallbackReport(month, overview, complaints, leaderboard);
-  }
+  return executeCachedGemini({
+    cacheKey: `report:${month}`,
+    ttlMs: REPORT_CACHE_TTL_MS,
+    tag: 'AI Report',
+    forceRefresh,
+    allowGemini,
+    fallbackBuilder,
+    geminiRunner: async (ai) => {
+      const response = await ai.models.generateContent({
+        model: MODEL,
+        contents: prompt,
+        config: { maxOutputTokens: 450, temperature: 0.2 },
+      });
+      const cleaned = response.text.replace(/```json|```/g, '').trim();
+      return { source: 'gemini-ai', month, comparison: overview, ...JSON.parse(cleaned) };
+    },
+  });
 }
 
 function detectChatStyle(message, language) {
@@ -396,61 +567,79 @@ export async function chatWithEcoAi(message, language = 'auto', source = 'demo')
   };
 
   const fallbackReply = buildSmartChatFallback(message, style, context);
+  const topElecDept = getDeptByValue(electricityRecords, (r) => Number(r.kwh_used), 'highest');
+  const topWaterDept = getDeptByValue(waterRecords, (r) => Number(r.liters_consumed), 'highest');
+  const topWasteDept = getDeptByValue(wasteRecords, (r) => Number(r.wet_waste_kg) + Number(r.dry_waste_kg), 'highest');
+  const compactChatCtx = {
+    elec_kwh: overview.electricity?.total_kwh || 0,
+    elec_top: topElecDept ? `${topElecDept.code}:${topElecDept.total}` : null,
+    elec_alerts: overview.electricity?.unusual_alerts_count || 0,
+    water_l: overview.water?.total_liters_consumed || 0,
+    water_wasted_l: overview.water?.total_liters_wasted || 0,
+    water_top: topWaterDept ? `${topWaterDept.code}:${topWaterDept.total}` : null,
+    water_leaks: overview.water?.leakage_alerts_count || 0,
+    wet_kg: overview.waste?.total_wet_kg || 0,
+    dry_kg: overview.waste?.total_dry_kg || 0,
+    recycling_pct: overview.waste?.recycling_rate_pct || 0,
+    waste_top: topWasteDept ? `${topWasteDept.code}:${topWasteDept.total.toFixed(1)}` : null,
+    open_complaints: openComplaints.length,
+    top_dept: leaderboard[0] ? `${leaderboard[0].department_code}:${leaderboard[0].total_eco_score}` : null,
+    top_anomalies: buildCompactMetricsSummary(overview, complaints, leaderboard).top_anomalies,
+  };
 
-  const ai = getClient();
-  if (!ai) return { source: 'rule-based-fallback', reply: fallbackReply };
-
-  try {
-    const response = await ai.models.generateContent({
-      model: MODEL,
-      contents: `You are Pramsathi AI, a warm, friendly human-like campus sustainability teammate.
-Rules:
-1. Mirror the user's exact language and tone:
-   - If the user writes in Hinglish (Hindi words in English letters like "kya haal hai", "bijli kitni hai"), reply in natural, friendly Hinglish!
-   - If the user writes in Hindi (Devanagari), reply in natural conversational Hindi.
-   - If the user writes in English, reply in warm, conversational English.
-2. Answer ONLY what the user specifically asked in 1 concise, natural human sentence—do NOT dump extra unrequested stats.
-3. At the end, politely ask 1 short follow-up question in their language asking if they want to know related details (e.g. "Kya aapko iske alerts ke baare me bhi jaanna hai?"). No markdown asterisks or bullet lists.
-
-Live Campus Data:
-${JSON.stringify(context)}
-
-User message: ${message}`,
-    });
-    return { source: 'gemini-ai', reply: response.text };
-  } catch (err) {
-    console.warn('[AI Chat] Gemini unavailable, using smart fallback:', err.message);
-    return { source: 'rule-based-fallback', reply: fallbackReply };
-  }
+  const normalizedKey = `chat:${style}:${String(message).trim().toLowerCase().slice(0, 120)}`;
+  return executeCachedGemini({
+    cacheKey: normalizedKey,
+    ttlMs: CHAT_CACHE_TTL_MS,
+    tag: 'AI Chat',
+    fallbackBuilder: () => ({ source: 'rule-based-fallback', reply: fallbackReply }),
+    geminiRunner: async (ai) => {
+      const response = await ai.models.generateContent({
+        model: MODEL,
+        contents: `You are Pramsathi AI, a friendly campus sustainability assistant. Mirror user language (${style}). Reply in 1 short sentence answering ONLY what was asked, then 1 brief follow-up question. No markdown or bullets.\nSummary:${JSON.stringify(compactChatCtx)}\nQ:${message}`,
+        config: { maxOutputTokens: 160, temperature: 0.3 },
+      });
+      return { source: 'gemini-ai', reply: response.text };
+    },
+  });
 }
 
-export async function runWasteAnalysis(customPayload = {}) {
+export async function runWasteAnalysis(customPayload = {}, { forceRefresh = false, allowGemini = true } = {}) {
   const overview = await getCampusOverview();
   const wasteData = { ...overview.waste, ...customPayload };
+  const compactWaste = {
+    wet_kg: wasteData.total_wet_kg ?? wasteData.wet_kg ?? 0,
+    dry_kg: wasteData.total_dry_kg ?? wasteData.dry_kg ?? 0,
+    recyclable_kg: wasteData.total_recyclable_kg ?? wasteData.recyclable_kg ?? 0,
+    recycling_pct: wasteData.recycling_rate_pct ?? 0,
+  };
   const fallbackWaste = {
     source: 'rule-based-fallback',
     waste_summary: wasteData,
-    segregation_status: wasteData.recycling_rate_pct >= 50 ? 'Good' : 'Needs Improvement',
+    segregation_status: (wasteData.recycling_rate_pct || 0) >= 50 ? 'Good' : 'Needs Improvement',
     recycling_opportunities: [
       'Compost wet canteen waste into organic fertilizer for campus lawns',
       'Segregate dry paper & PET bottles for weekly MRF recycling pickup',
     ],
   };
 
-  const ai = getClient();
-  if (!ai) return fallbackWaste;
-
-  try {
-    const response = await ai.models.generateContent({
-      model: MODEL,
-      contents: `Analyze this campus waste data and return ONLY valid JSON with keys: "segregation_status" (string), "recycling_opportunities" (array of 3 strings), "estimated_monthly_diversion_kg" (number).\nData: ${JSON.stringify(wasteData)}`,
-    });
-    const cleaned = response.text.replace(/```json|```/g, '').trim();
-    return { source: 'gemini-ai', waste_summary: wasteData, ...JSON.parse(cleaned) };
-  } catch (err) {
-    console.warn('[AI Waste] Gemini unavailable, using fallback:', err.message);
-    return fallbackWaste;
-  }
+  return executeCachedGemini({
+    cacheKey: `waste:${JSON.stringify(compactWaste)}`,
+    ttlMs: WASTE_CACHE_TTL_MS,
+    tag: 'AI Waste',
+    forceRefresh,
+    allowGemini,
+    fallbackBuilder: () => fallbackWaste,
+    geminiRunner: async (ai) => {
+      const response = await ai.models.generateContent({
+        model: MODEL,
+        contents: `Campus waste data:${JSON.stringify(compactWaste)}. Return ONLY compact JSON: {"segregation_status":"str","recycling_opportunities":["max 3 short bullets"],"estimated_monthly_diversion_kg":num}`,
+        config: { maxOutputTokens: 250, temperature: 0.2 },
+      });
+      const cleaned = response.text.replace(/```json|```/g, '').trim();
+      return { source: 'gemini-ai', waste_summary: wasteData, ...JSON.parse(cleaned) };
+    },
+  });
 }
 
 const WEEKLY_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -458,12 +647,35 @@ let weeklyReportState = {
   report: null,
   last_updated_at: null,
   next_auto_update_at: null,
-  trigger_mode: 'auto-weekly',
+  trigger_mode: 'startup-fallback',
 };
 
-export async function refreshWeeklyReport(triggerMode = 'manual', io = null) {
+async function buildInitialWeeklyFallback() {
   const currentMonth = new Date().toISOString().slice(0, 7);
-  const report = await generateMonthlyReport(currentMonth);
+  const [overview, complaints, leaderboard] = await Promise.all([
+    getCampusOverview(),
+    listComplaints(),
+    getLeaderboard({ month: currentMonth }),
+  ]);
+  const fallback = buildFallbackReport(currentMonth, overview, complaints, leaderboard);
+  const now = new Date();
+  weeklyReportState = {
+    report: {
+      ...fallback,
+      title: `EcoCampus AI Weekly Sustainability Report (${now.toISOString().slice(0, 10)})`,
+    },
+    last_updated_at: now.toISOString(),
+    next_auto_update_at: new Date(now.getTime() + WEEKLY_INTERVAL_MS).toISOString(),
+    trigger_mode: 'startup-fallback',
+  };
+  return weeklyReportState;
+}
+
+export async function refreshWeeklyReport(triggerMode = 'manual', io = null, options = {}) {
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const forceRefresh = options.forceRefresh ?? triggerMode === 'manual';
+  const allowGemini = options.allowGemini ?? true;
+  const report = await generateMonthlyReport(currentMonth, { forceRefresh, allowGemini });
   const now = new Date();
   weeklyReportState = {
     report: {
@@ -480,21 +692,23 @@ export async function refreshWeeklyReport(triggerMode = 'manual', io = null) {
 
 export async function getWeeklyReport() {
   if (!weeklyReportState.report) {
-    return refreshWeeklyReport('auto-weekly');
+    // Serve instant rule-based fallback without consuming Gemini quota on first read
+    return buildInitialWeeklyFallback();
   }
   return weeklyReportState;
 }
 
 export function startWeeklyReportScheduler(io) {
-  // Generate initial weekly report on startup, then auto-refresh every 7 days
-  refreshWeeklyReport('auto-weekly', io).catch((err) =>
-    console.warn('[Weekly Report Scheduler] Initial generation failed:', err.message)
+  // Never call Gemini immediately on server startup/restart (protects free-tier daily quota on Render restarts).
+  // Seed initial report locally with rule-based fallback, then schedule weekly updates only.
+  buildInitialWeeklyFallback().catch((err) =>
+    console.warn('[Weekly Report Scheduler] Initial fallback build failed:', err.message)
   );
   const intervalId = setInterval(() => {
-    refreshWeeklyReport('auto-weekly', io).catch((err) =>
+    refreshWeeklyReport('auto-weekly', io, { forceRefresh: false, allowGemini: !isCooldownActive() }).catch((err) =>
       console.warn('[Weekly Report Scheduler] Weekly refresh failed:', err.message)
     );
   }, WEEKLY_INTERVAL_MS);
-  console.log('[Weekly Report] Auto-scheduler active (updates every 7 days; manual refresh available anytime)');
+  console.log('[Weekly Report] Auto-scheduler active (no Gemini call on startup; runs every 7 days)');
   return intervalId;
 }

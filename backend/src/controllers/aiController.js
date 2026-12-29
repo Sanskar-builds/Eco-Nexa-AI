@@ -5,16 +5,21 @@ import {
   runWasteAnalysis,
   getWeeklyReport,
   refreshWeeklyReport,
+  getAiQuotaStatus,
 } from '../services/aiService.js';
 import { buildFullCorporateReport, renderCorporateReportHtml } from '../services/fullReportService.js';
 import { getCampusOverview } from '../services/trackingService.js';
 import { getLeaderboard } from '../services/rankingService.js';
 import { listComplaints } from '../services/actionService.js';
 
-export async function getAiAnalysis(_req, res) {
+function shouldForceRefresh(req) {
+  return req.query?.forceRefresh === 'true' || req.body?.forceRefresh === true;
+}
+
+export async function getAiAnalysis(req, res) {
   try {
-    const data = await runAiAnalysis();
-    res.json({ success: true, data });
+    const data = await runAiAnalysis({ forceRefresh: shouldForceRefresh(req) });
+    res.json({ success: true, data, quota: getAiQuotaStatus() });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -23,8 +28,8 @@ export async function getAiAnalysis(_req, res) {
 export async function getMonthlyReport(req, res) {
   try {
     const month = req.query.month || '2026-12';
-    const data = await generateMonthlyReport(month);
-    res.json({ success: true, data });
+    const data = await generateMonthlyReport(month, { forceRefresh: shouldForceRefresh(req) });
+    res.json({ success: true, data, quota: getAiQuotaStatus() });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -45,8 +50,10 @@ export async function postAiChat(req, res) {
 
 export async function postWasteAnalysis(req, res) {
   try {
-    const data = await runWasteAnalysis(req.body || {});
-    res.json({ success: true, data });
+    const { forceRefresh: bodyForce, ...payload } = req.body || {};
+    const forceRefresh = req.query?.forceRefresh === 'true' || bodyForce === true;
+    const data = await runWasteAnalysis(payload, { forceRefresh });
+    res.json({ success: true, data, quota: getAiQuotaStatus() });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -100,8 +107,9 @@ export async function getWeeklyReportHandler(_req, res) {
 export async function refreshWeeklyReportHandler(req, res) {
   try {
     const io = req.app.get('io');
-    const data = await refreshWeeklyReport('manual', io);
-    res.json({ success: true, message: 'Weekly report manually updated', data });
+    const forceRefresh = req.query?.forceRefresh !== 'false';
+    const data = await refreshWeeklyReport('manual', io, { forceRefresh });
+    res.json({ success: true, message: 'Weekly report manually updated', data, quota: getAiQuotaStatus() });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

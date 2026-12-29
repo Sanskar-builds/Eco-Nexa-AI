@@ -9,8 +9,9 @@ import {
 
 const AuthContext = createContext(null);
 
-// Set VITE_AUTH_MODE=api in .env when connecting login to the live backend API.
-const AUTH_MODE = import.meta.env.VITE_AUTH_MODE || 'demo';
+// Keep local development convenient while using the deployed API by default in production.
+const AUTH_MODE =
+  import.meta.env.VITE_AUTH_MODE || (import.meta.env.DEV ? 'demo' : 'api');
 export const IS_DEMO_AUTH = AUTH_MODE !== 'api';
 
 const STORAGE_USER_KEY = 'ecocampus_user';
